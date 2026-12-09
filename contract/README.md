@@ -290,12 +290,12 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- | --- | --- |
 | GET | `/api/projects/{projectId}/folders` | 文件夹标签 | `id`、`name`、`count`。每个项目自带“默认目录” |
 | POST | `/api/projects/{projectId}/folders` | 新建文件夹 | 新文件夹；同名返回已有文件夹 |
-| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表。参数：`folderId`、`keyword`、`sort`（`uploadedAt_desc` / `uploadedAt_asc`）、`page`、`pageSize` | 见下方“列表项” |
+| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表。参数：`folderId`、`type`（`video` / `image`）、`keyword`（匹配编号或标题）、`sort`（`uploadedAt_desc` / `uploadedAt_asc`）、`page`、`pageSize` | 见下方“列表项” |
 | POST | `/api/projects/{projectId}/uploads` | 创建上传任务（大文件分片 / 断点续传） | `uploadId`、分片大小 |
 | PUT | `/api/uploads/{uploadId}/parts/{n}` | 上传分片 | — |
 | POST | `/api/uploads/{uploadId}/complete` | 完成上传，参数含 `folderId` | 新素材：`id`、`coverUrl`、`duration`、`uploadedAt` |
 
-列表项字段：`id`、`code`、`title`、`coverUrl`、`duration`、`uploadedAt`、`folderId`、`languages[]`。
+列表项字段：`id`、`code`、`title`、`coverUrl`、`originalName`、`mimeType`、`size`、`duration`（图片为 `null`）、`folderId`、`uploadedBy`、`uploadedAt`。`languages[]` 暂不返回，以后广告素材展示语言版本时再加。
 
 `languages[]` 每项：`language`、`latestVersion`、`reviewedCount`、`passedCount`。通过率由前端按 `passedCount ÷ reviewedCount` 计算；`reviewedCount` 为 0 时显示“—”。
 
@@ -336,3 +336,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 暂不开放 Facebook 直链：移除直链接口和拉取次数，新增版本下载和记录审核接口草案。补充后端设计参考：模块划分、项目登记规则、数据表、内网存储与上传流程、素材命名。
 - 超交、顶点合并为一个项目“超交&顶点”，编号前缀 `CJ`。
 - 确定第一版“上传原始素材”：项目用固定 `id` 识别，记录先存文件不接数据库；定义项目列表、上传、素材列表接口，测试上传页和验收项。
+- 项目工作台改为各项目通用：去掉语言版本和审核展示；列表接口增加格式筛选参数 `type`，列表项改为通用字段。
