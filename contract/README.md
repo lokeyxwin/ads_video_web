@@ -31,6 +31,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 成片 | `cut` | `cuts` | 视频、图片 | `AD-P0012` |
 | 封面 | `cover` | `covers` | 只限图片 | `AD-C0012` |
 
+每类素材由自己的接口管理自己的数据：上传、列表、统计都各走各的接口，数据也分文件存放。首页的原素材数、成片数和日历，直接调用对应分类的统计接口。
+
 三类素材本版互不关联。封面属于哪个成片、成片来自哪些原始素材，以后再加。暂不接数据库，记录先存成文件，以后接数据库时导入。
 
 本版不做：文件夹（全部放“默认目录”）、分片和断点续传、自动抽取封面帧和读取时长、三类素材之间的关联、语言版本、审核、首页统计。
@@ -66,11 +68,13 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- |
 | `projects.json` | 项目列表，见上 |
 | `counters.json` | 各项目、各分类已用到的编号流水号，例如 `{ "prj_4k9t2a": { "raw": 12, "cut": 3, "cover": 1 } }` |
-| `materials.jsonl` | 素材记录，每上传成功一个追加一行 JSON |
+| `raw-materials.jsonl` | 原始素材记录，每上传成功一个追加一行 JSON |
+| `cuts.jsonl` | 成片记录，格式同上 |
+| `covers.jsonl` | 封面记录，格式同上 |
 | `storage/YYYY/MM/<文件 id>.<扩展名>` | 文件本体。文件 id 为随机 UUID，不用原始文件名 |
 | `storage/tmp/` | 上传中的临时文件 |
 
-`materials.jsonl` 每行一条：
+三个记录文件每行一条，字段相同：
 
 ```json
 {
@@ -106,8 +110,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表 |
 | GET | `/api/projects/{projectId}/cuts` | 成片列表 |
 | GET | `/api/projects/{projectId}/covers` | 封面列表 |
+| GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 原始素材统计：总数和当月每天的上传数 |
+| GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 成片统计 |
+| GET | `/api/projects/{projectId}/covers/stats?month=YYYY-MM` | 封面统计 |
 
-三个上传接口的处理逻辑相同，只是写入的 `kind`、允许的格式和编号不同，后端用同一套实现。
+每个分类的上传、列表、统计接口只读写自己的记录文件。三个分类的处理逻辑相同，只是记录文件、`kind`、允许的格式和编号不同，后端可以用同一套实现、按分类传参。
 
 所有接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
 
@@ -135,12 +142,27 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
   1. 校验登录、来源、项目、文件名、格式、大小。
   2. 边接收边写入 `storage/tmp/<文件 id>.part`，不把整个文件读进内存。
   3. 接收完成且字节数与 `Content-Length` 一致后，移动到 `storage/YYYY/MM/`。
-  4. 分配编号，更新 `counters.json`，再向 `materials.jsonl` 追加记录。编号分配和写入必须排队依次执行，两个请求同时完成也不能拿到同一个编号。
+  4. 分配编号，更新 `counters.json`，再向对应分类的记录文件追加一行。编号分配和写入必须排队依次执行，两个请求同时完成也不能拿到同一个编号。
   5. 返回 `201` 和新记录。
 - 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
-- 返回字段与 `materials.jsonl` 一行相同，但不返回 `storagePath`。
+- 返回字段与记录文件中的一行相同，但不返回 `storagePath`。
 
 **列表**（三个列表接口相同，只返回对应分类）：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
+
+**统计**（三个统计接口相同，只统计对应分类）：
+
+```json
+{
+  "total": 48,
+  "month": "2026-12",
+  "days": [ { "date": "2026-12-08", "count": 5 } ]
+}
+```
+
+- `total`：该项目该分类的素材总数，首页项目文件夹上的“原素材”“成片”数量直接用它。
+- `days`：`month` 当月每天的上传数，只列有上传的日期。首页日历用原始素材和成片两个统计接口的 `days`。
+- 日期按北京时间（UTC+8）划分，避免晚上上传的素材算到前一天。
+- `month` 不填时默认当月。格式不对返回 `400`。
 
 **错误**（格式沿用 `{ "code", "message" }`）：
 
@@ -170,10 +192,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 新增 `backend/upload.test.mjs`，与登录测试一起运行，至少覆盖：
 
-- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `materials.jsonl`；列表能查到。
+- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `raw-materials.jsonl`；列表能查到。
 - 两个项目分别计数，互不影响。
 - 同一项目的三个分类分别计数：原始素材 `AD-0001`、成片 `AD-P0001`、封面 `AD-C0001`；各列表只返回自己的分类。
 - 向封面接口上传视频返回 `415`。
+- 统计接口：`total` 与列表条数一致；`days` 按北京时间归日，北京时间 0 点前后上传的素材分别算在两天；只统计自己的分类。
 - 同时上传多个文件，编号不重复、不跳号。
 - 服务重启后，列表和编号仍然接着之前的。
 - 未登录返回 `401`；项目不存在返回 `404`；格式不允许返回 `415`；超过上限返回 `413`。
@@ -299,9 +322,12 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 | 方法 | 路径 | 用途 | 返回要点 |
 | --- | --- | --- | --- |
-| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color`、`rawCount`、`versionCount`、`members[]` |
+| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color`、`members[]` |
 | POST | `/api/projects` | 新建项目（导航“项目”右侧 +） | 新项目 |
-| GET | `/api/calendar?month=YYYY-MM` | 上传日历 | `days[]`：`date`、`projectId`、`rawCount`、`versionCount` |
+| GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 每个项目的原素材数和日历数据 | 见第一版“统计” |
+| GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 每个项目的成片数和日历数据 | 同上 |
+
+首页对每个项目分别调用这两个统计接口，前端汇总成文件夹数量和日历。不再单独做 `/api/calendar`。项目多了以后如果请求太多，再加一个合并接口。
 
 ### 项目工作台（通用）
 
@@ -357,3 +383,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 确定第一版“上传原始素材”：项目用固定 `id` 识别，记录先存文件不接数据库；定义项目列表、上传、素材列表接口，测试上传页和验收项。
 - 项目工作台改为各项目通用：去掉语言版本和审核展示；列表接口增加格式筛选参数 `type`，列表项改为通用字段。
 - 第一版上传拆成原始素材、成片、封面三类，各有上传和列表接口，各自编号（`AD-`、`AD-P`、`AD-C`）；封面只允许图片。
+- 三类素材各自管理数据：记录分三个文件存放，每类新增统计接口（总数 + 当月每天上传数）。首页的原素材数、成片数和日历改为直接调用统计接口，去掉 `/api/calendar` 和项目列表里的计数字段。
