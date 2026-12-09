@@ -131,12 +131,12 @@ class Component extends DCLogic {
     const mx = s.px * s.w, my = s.py * s.h;
     const formX = s.w * 0.78, formY = s.h * 0.42;
     // 每个角色在各状态下的表情各不相同：[眼睛, 嘴]
-    // 眼睛：open 睁眼 / wide 睁大 / half 半眯（偷看）/ arcUp 笑眼 / arcDown 闭眼 / squint >< 紧闭 / up 往上看 / side 往旁边看
-    // 嘴：line 一字 / smile 微笑 / grin 咧嘴笑 / o 小圆嘴 / frown 皱眉 / smirk 歪嘴
+    // 眼睛：open 睁眼 / wide 睁大 / half 半眯（偷看）/ sneak 压扁斜瞟（偷看）/ arcUp 笑眼 / arcDown 闭眼 / squint >< 紧闭 / up 往上看 / side 往旁边看
+    // 嘴：tiny 偏向一侧的小圆嘴 / line 一字 / smile 微笑 / grin 咧嘴笑 / o 小圆嘴 / frown 皱眉 / smirk 歪嘴
     const FACES = {
       cobalt: { follow: ['open', 'line'], look: ['wide', 'o'], peek: ['half', 'smirk'], away: ['squint', 'line'], sad: ['wide', 'o'], happy: ['arcUp', 'grin'] },
       coral: { follow: ['open', 'smile'], look: ['open', 'grin'], peek: ['wide', 'o'], away: ['up', 'o'], sad: ['squint', 'o'], happy: ['arcUp', 'grin'] },
-      lilac: { follow: ['open', 'smile'], look: ['open', 'smile'], peek: ['half', 'smile'], away: ['arcDown', 'smile'], sad: ['up', 'smirk'], happy: ['arcUp', 'smile'] },
+      lilac: { follow: ['open', 'smile'], look: ['open', 'smile'], peek: ['sneak', 'tiny'], away: ['arcDown', 'smile'], sad: ['up', 'smirk'], happy: ['arcUp', 'smile'] },
       lemon: { follow: ['open', 'line'], look: ['wide', 'smirk'], peek: ['open', 'line'], away: ['side', 'smirk'], sad: ['wide', 'o'], happy: ['wide', 'grin'] }
     };
     // 显示密码时不偷看（都转开）；输入账号、隐藏状态输入密码时可以看 / 偷看表单
@@ -166,6 +166,7 @@ class Component extends DCLogic {
       let pX = nx * 4, pY = ny * 4;
       if (eyeKind === 'up') { pX = 1.5; pY = -5; }
       if (eyeKind === 'side') { pX = -5.5; pY = 0; }
+      if (eyeKind === 'sneak') { fX = 18; fY = -6; }
       if (mode === 'sad' && eyeKind === 'wide') { pX = 3; pY = 0; }
       const ink = '#16161D';
       const eye = (side) => {
@@ -174,6 +175,10 @@ class Component extends DCLogic {
         }
         if (eyeKind === 'squint') {
           return { outer: 'display: block; width: 10px; height: 10px; box-sizing: border-box; border-top: 3px solid ' + ink + '; border-right: 3px solid ' + ink + '; transform: rotate(' + (side === 0 ? 45 : -135) + 'deg)', pupil: 'display: none' };
+        }
+        if (eyeKind === 'sneak') {
+          // 偷看：眼睛压扁成上平下圆的小缝，整体斜瞟向右侧表单
+          return { outer: 'display: block; width: 12px; height: 7px; border-radius: 1px 1px 7px 7px; background: ' + ink + '; transform: translate(5px, -2px) rotate(' + (side === 0 ? 10 : -6) + 'deg); transition: transform 0.2s ease-out, height 0.2s', pupil: 'display: none' };
         }
         const size = eyeKind === 'wide' ? (white ? 23 : 13) : (white ? 18 : 10);
         const h = eyeKind === 'half' ? Math.round(size * 0.5) : size;
@@ -195,6 +200,7 @@ class Component extends DCLogic {
         grin: m0 + 'width: 22px; height: 11px; border-radius: 0 0 12px 12px; background: ' + ink,
         o: m0 + 'width: 9px; height: 11px; border-radius: 50%; background: ' + ink,
         frown: m0 + 'width: 18px; height: 9px; border: 3px solid ' + ink + '; border-bottom: 0; border-radius: 10px 10px 0 0',
+        tiny: m0 + 'width: 7px; height: 7px; border-radius: 50%; background: ' + ink + '; transform: translateX(7px)',
         smirk: m0 + 'width: 15px; height: 3px; border-radius: 2px; background: ' + ink + '; transform: rotate(-14deg) translateX(3px)'
       };
       let react = '';
