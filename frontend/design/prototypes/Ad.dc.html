@@ -50,7 +50,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 32px; box-sizing: border-box">
 <!-- 广告素材工作台。本页先设计“上传原始素材”：右上角按钮打开右侧上传面板（可复用模块：文件夹选择 + 文件上传队列）
-  业务：录制视频上传为原始素材 → 下载剪辑配字幕 → 按语言上传成片（由原始素材派生，后续页面设计）→ 直链给 Facebook 拉取并计数 → 打审核标签 -->
+  业务：录制视频上传为原始素材 → 下载剪辑配字幕 → 按语言上传成片（由原始素材派生，后续页面设计）→ 下载语言版本传到广告平台 → 回到详情里记录各平台审核结果（直链给 Facebook 拉取暂不开放） -->
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
 <div style="display: flex; align-items: center; gap: 16px">
 <span style="width: 58px; height: 48px; border-radius: 8px 12px 12px 12px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); box-shadow: 0 14px 30px -14px rgba(80,90,230,0.6), inset 0 1px 0 rgba(255,255,255,0.7); flex: none"></span>
@@ -127,7 +127,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="font-size: 12px; color: #5C5A72">{{ dt.folder }} · {{ dt.date }} 上传</div>
 <h2 id="dt-title" style="margin: 2px 0 0; font-size: 22px; font-weight: 800; color: #111318">{{ dt.title }}</h2>
 </div>
-<!-- 下载原始素材：内网直接下载原文件（需后端：原始素材下载接口，返回文件流，内网传输） -->
+<!-- 下载原始素材：内网直接下载原文件。下载文件名由后端生成：编号_标题.扩展名，例如 AD-0312_护肤精华-实拍开箱.mp4（需后端：原始素材下载接口，返回文件流） -->
 <button type="button" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg>下载原始素材</button>
 <button type="button" onClick="{{ closeDetail }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
@@ -169,15 +169,40 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px"><span style="font-size: 14px; font-weight: 800; color: #111318">{{ g.lang }}</span><span style="font-size: 12px; color: #5C5A72">{{ g.count }} 个版本</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ g.vers }}" as="v" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
 <div style="{{ v.rowStyle }}">
 <button type="button" onClick="{{ v.view }}" aria-label="{{ v.viewAria }}" style="{{ v.thumb }}"><span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></span></button>
 <span style="width: 34px; font-size: 14px; font-weight: 800; color: #111318">{{ v.ver }}</span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><sc-for list="{{ v.plats }}" as="pl" hint-placeholder-count="2"><span style="{{ pl.style }}">{{ pl.text }}</span></sc-for></span>
-<span style="font-size: 12px; color: #5C5A72">{{ v.date }} 上传 · 直链拉取 {{ v.pulls }} 次</span>
+<span style="font-size: 12px; color: #5C5A72">{{ v.code }} · {{ v.date }} 上传</span>
 </span>
-<!-- 复制直链：复制该语言版本给 Facebook 用的下载链接（公网下载域名，即使页面从内网 IP 打开）；按钮变为“已复制直链”。拉取次数由后端在公网入口转发时计数 -->
-<button type="button" onClick="{{ v.copy }}" style="{{ v.copyStyle }}">{{ v.copyLabel }}</button>
+<!-- 下载该语言版本：内网直接下载。文件名由后端生成：编号_标题.扩展名，例如 AD-0312-EN-v1_护肤精华-实拍开箱.mp4（需后端：版本下载接口）
+  直链（给 Facebook 拉取）暂不开放，复制直链按钮和拉取次数已去掉 -->
+<button type="button" onClick="{{ v.download }}" aria-label="{{ v.dlAria }}" style="width: 34px; height: 34px; flex: none; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; color: #111318; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg></button>
+<!-- 记录审核：同事把版本传到广告平台后，回来记录该平台的审核结果。选平台 → 通过 / 不通过（不通过必须填原因）→ 保存
+  同一版本同一平台再次记录会覆盖旧结果，后端保留历史（需后端：写入审核记录接口，记录人、时间由后端写入） -->
+<button type="button" onClick="{{ v.rec }}" style="{{ v.recStyle }}">记录审核</button>
+</div>
+<sc-if value="{{ v.recOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1.5px solid #6A5BFF; box-shadow: 0 14px 30px -20px rgba(74,59,214,0.5); animation: fadeIn 0.25s ease">
+<div role="radiogroup" aria-label="平台" style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{ v.recPlats }}" as="rp" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ rp.on }}" onClick="{{ rp.pick }}" style="{{ rp.style }}">{{ rp.name }}</button></sc-for>
+</div>
+<div role="radiogroup" aria-label="审核结果" style="display: flex; gap: 6px">
+<button type="button" role="radio" aria-checked="{{ v.isPass }}" onClick="{{ v.setPass }}" style="{{ v.passStyle }}">✓ 通过</button>
+<button type="button" role="radio" aria-checked="{{ v.isFail }}" onClick="{{ v.setFail }}" style="{{ v.failStyle }}">✕ 不通过</button>
+</div>
+<sc-if value="{{ v.isFail }}" hint-placeholder-val="{{ false }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">不通过原因</span><input type="text" value="{{ v.why }}" onChange="{{ v.onWhy }}" placeholder="不通过原因" style="{{ v.whyStyle }}"></label>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{ v.recErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; font-weight: 600; color: #B42318">{{ v.recErrText }}</span></sc-if>
+<button type="button" onClick="{{ v.recCancel }}" style="margin-left: auto; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
+<button type="button" onClick="{{ v.recSave }}" style="height: 34px; padding: 0 16px; border-radius: 10px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); font: inherit; font-size: 12px; font-weight: 700; color: #FFFFFF; cursor: pointer">保存</button>
+</div>
+</div>
+</sc-if>
 </div>
 </sc-for>
 </div>
@@ -279,14 +304,15 @@ class Component extends DCLogic {
       folder: '全部', sortNew: true, panel: false,
       dirs: ['默认目录'], dir: '默认目录', newDirOpen: false, newDirName: '',
       queue: [], queueErr: false, uploading: false, seq: 1,
-      detail: null, view: null, playState: 'idle', copied: null,
+      detail: null, view: null, playState: 'idle',
+      rec: null, recPlat: 'fb', recRes: null, recWhy: '', recErr: '', marks: {},
       items: [
-        ['OR-0319', '保温杯 · 办公桌场景', '0:18', '2026-12-08', '#40362A', '#8C7A5E', '#F1E4CC'],
-        ['OR-0318', '扫地机器人 · 客厅演示', '0:40', '2026-12-07', '#2E3A40', '#6D8590', '#E6EEF2'],
-        ['OR-0315', '夏季防晒 · 户外口播', '0:21', '2026-12-05', '#2F4A66', '#7FB2D9', '#FFE3A3'],
-        ['OR-0312', '护肤精华 · 实拍开箱', '0:28', '2026-12-02', '#2B3445', '#5C6FA8', '#F3D9C4'],
-        ['OR-0309', '咖啡机 · 厨房开箱', '0:15', '2026-11-28', '#3B2F2A', '#8A6A55', '#E9D3BE'],
-        ['OR-0301', '运动耳机 · 跑步实测', '0:32', '2026-11-20', '#1F3A33', '#4F8A75', '#D7F0E4']
+        ['AD-0319', '保温杯 · 办公桌场景', '0:18', '2026-12-08', '#40362A', '#8C7A5E', '#F1E4CC'],
+        ['AD-0318', '扫地机器人 · 客厅演示', '0:40', '2026-12-07', '#2E3A40', '#6D8590', '#E6EEF2'],
+        ['AD-0315', '夏季防晒 · 户外口播', '0:21', '2026-12-05', '#2F4A66', '#7FB2D9', '#FFE3A3'],
+        ['AD-0312', '护肤精华 · 实拍开箱', '0:28', '2026-12-02', '#2B3445', '#5C6FA8', '#F3D9C4'],
+        ['AD-0309', '咖啡机 · 厨房开箱', '0:15', '2026-11-28', '#3B2F2A', '#8A6A55', '#E9D3BE'],
+        ['AD-0301', '运动耳机 · 跑步实测', '0:32', '2026-11-20', '#1F3A33', '#4F8A75', '#D7F0E4']
       ].map((r) => ({ code: r[0], title: r[1], dur: r[2], date: r[3], c: [r[4], r[5], r[6]], dir: '默认目录', isNew: false }))
     };
   }
@@ -308,16 +334,23 @@ class Component extends DCLogic {
     }));
     const list = s.items.filter((x) => s.folder === '全部' || x.dir === s.folder)
       .slice().sort((a, b) => (s.sortNew ? (a.date < b.date ? 1 : -1) : (a.date > b.date ? 1 : -1)));
-    // 语言版本（示例）：[语言, 版本, 上传日期, 直链拉取次数, 各平台审核 {fb, tk, gg}: 'pass' | 'fail' | 未审核(省略), 不通过原因 {平台: 原因}]
+    // 语言版本（示例）：[语言, 版本, 上传日期, 直链拉取次数（暂不使用）, 各平台审核 {fb, tk, gg}: 'pass' | 'fail' | 未审核(省略), 不通过原因 {平台: 原因}]
     const PLATS = [['fb', 'FB', 'Facebook'], ['tk', 'TK', 'TikTok'], ['gg', 'GG', 'Google']];
     const VERS = {
-      'OR-0312': [['中文', 'v1', '12-03', 12, { fb: 'fail' }, { fb: '文案违规' }], ['中文', 'v2', '12-04', 34, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '12-08', 8, { fb: 'pass', tk: 'fail' }, { tk: '字幕遮挡商品' }], ['Español', 'v1', '12-05', 21, { fb: 'pass', gg: 'pass' }, {}]],
-      'OR-0315': [['中文', 'v1', '12-06', 12, { fb: 'fail', tk: 'fail' }, { fb: '夸大功效', tk: '夸大功效' }], ['中文', 'v2', '12-08', 2, {}, {}]],
-      'OR-0309': [['中文', 'v1', '11-29', 57, { fb: 'pass', tk: 'pass', gg: 'pass' }, {}], ['English', 'v1', '11-30', 11, { fb: 'fail' }, { fb: '字幕遮挡商品' }], ['English', 'v2', '12-02', 8, { fb: 'pass', tk: 'fail' }, { tk: '背景音乐版权' }], ['日本語', 'v1', '12-08', 5, { tk: 'pass' }, {}]],
-      'OR-0301': [['中文', 'v1', '11-21', 41, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '11-22', 63, { fb: 'pass', gg: 'fail' }, { gg: '落地页不符' }], ['Español', 'v1', '11-25', 9, { fb: 'fail' }, { fb: '背景音乐版权' }]],
-      'OR-0318': [['中文', 'v1', '12-08', 3, {}, {}]],
-      'OR-0319': []
+      'AD-0312': [['中文', 'v1', '12-03', 12, { fb: 'fail' }, { fb: '文案违规' }], ['中文', 'v2', '12-04', 34, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '12-08', 8, { fb: 'pass', tk: 'fail' }, { tk: '字幕遮挡商品' }], ['Español', 'v1', '12-05', 21, { fb: 'pass', gg: 'pass' }, {}]],
+      'AD-0315': [['中文', 'v1', '12-06', 12, { fb: 'fail', tk: 'fail' }, { fb: '夸大功效', tk: '夸大功效' }], ['中文', 'v2', '12-08', 2, {}, {}]],
+      'AD-0309': [['中文', 'v1', '11-29', 57, { fb: 'pass', tk: 'pass', gg: 'pass' }, {}], ['English', 'v1', '11-30', 11, { fb: 'fail' }, { fb: '字幕遮挡商品' }], ['English', 'v2', '12-02', 8, { fb: 'pass', tk: 'fail' }, { tk: '背景音乐版权' }], ['日本語', 'v1', '12-08', 5, { tk: 'pass' }, {}]],
+      'AD-0301': [['中文', 'v1', '11-21', 41, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '11-22', 63, { fb: 'pass', gg: 'fail' }, { gg: '落地页不符' }], ['Español', 'v1', '11-25', 9, { fb: 'fail' }, { fb: '背景音乐版权' }]],
+      'AD-0318': [['中文', 'v1', '12-08', 3, {}, {}]],
+      'AD-0319': []
     };
+    // 页面上新记录的审核结果（演示用，正式数据来自后端审核表）合并进示例数据
+    Object.keys(VERS).forEach((code) => {
+      VERS[code] = VERS[code].map((v, i) => {
+        const m = s.marks[code + '-' + i];
+        return m ? [v[0], v[1], v[2], v[3], Object.assign({}, v[4], m.rv), Object.assign({}, v[5], m.why)] : v;
+      });
+    });
     const LS = { '中文': '中文', 'English': 'EN', 'Español': 'ES', '日本語': 'JP' };
     // 每种语言的最新版本（卡片矩阵用）
     const latest = (code) => {
@@ -352,7 +385,7 @@ class Component extends DCLogic {
         };
       }),
       aria: '查看 ' + x.title,
-      open: () => { clearTimeout(this._load); this.setState({ detail: x.code, view: null, playState: 'idle', copied: null }); },
+      open: () => { clearTimeout(this._load); this.setState({ detail: x.code, view: null, playState: 'idle', rec: null }); },
       cover: 'position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse 40% 26% at 50% 44%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)',
       cardStyle: 'display: flex; flex-direction: column; align-items: stretch; padding: 8px; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.8); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 12px 24px -20px rgba(46,38,120,0.45)'
     }));
@@ -394,7 +427,8 @@ class Component extends DCLogic {
           lang: l, count: list2.length,
           vers: list2.map((v) => {
             const viewing = s.view === v.id;
-            const copied = s.copied === v.id;
+            const recOpen = s.rec === v.id;
+            const pill = (on) => 'height: 32px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; ' + (on ? 'border: 1.5px solid #6A5BFF; background: rgba(106,91,255,0.1); color: #4A3BD6' : 'border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; color: #111318');
             return {
               ver: v.ver, pulls: v.pulls, date: v.date.replace('-', '/'),
               // 只显示已审核的平台；未审核不显示
@@ -406,9 +440,34 @@ class Component extends DCLogic {
               thumb: thumb([cur.c[0], tint[v.lang] || cur.c[1], cur.c[2]], 'width: 40px; flex: none; border: 0; padding: 0; cursor: pointer; border-radius: 8px'),
               viewAria: '在播放器查看 ' + v.lang + ' ' + v.ver,
               view: () => { clearTimeout(this._load); this.setState({ view: v.id, playState: 'idle' }); },
-              copyLabel: copied ? '已复制直链' : '复制直链',
-              copyStyle: 'height: 34px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; ' + (copied ? 'border: 1px solid #6A5BFF; background: rgba(106,91,255,0.1); color: #4A3BD6' : 'border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; color: #111318'),
-              copy: () => this.setState({ copied: v.id })
+              code: cur.code + '-' + ({ '中文': 'ZH', 'English': 'EN', 'Español': 'ES', '日本語': 'JA' }[v.lang] || v.lang) + '-' + v.ver,
+              dlAria: '下载 ' + v.lang + ' ' + v.ver,
+              download: () => {},
+              recStyle: 'height: 34px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; ' + (recOpen ? 'border: 1px solid #6A5BFF; background: rgba(106,91,255,0.1); color: #4A3BD6' : 'border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; color: #111318'),
+              rec: () => this.setState(recOpen ? { rec: null } : { rec: v.id, recPlat: 'fb', recRes: null, recWhy: '', recErr: '' }),
+              recOpen,
+              recPlats: PLATS.map((p) => ({ name: p[2], on: s.recPlat === p[0] ? 'true' : 'false', style: pill(s.recPlat === p[0]), pick: () => this.setState({ recPlat: p[0], recErr: '' }) })),
+              isPass: s.recRes === 'pass', isFail: s.recRes === 'fail',
+              passStyle: pill(s.recRes === 'pass') + (s.recRes === 'pass' ? '; border-color: #146C3C; background: #E4F6EC; color: #146C3C' : ''),
+              failStyle: pill(s.recRes === 'fail') + (s.recRes === 'fail' ? '; border-color: #B23A0B; background: #FDEBE0; color: #B23A0B' : ''),
+              setPass: () => this.setState({ recRes: 'pass', recErr: '' }),
+              setFail: () => this.setState({ recRes: 'fail', recErr: '' }),
+              why: s.recWhy,
+              onWhy: (e) => this.setState({ recWhy: e.target.value, recErr: '' }),
+              whyStyle: 'width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid ' + (s.recErr === 'why' ? '#F04438' : 'rgba(40,36,90,0.16)') + '; background: ' + (s.recErr === 'why' ? '#FFF5F4' : '#FFFFFF') + '; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box',
+              recErr: !!s.recErr,
+              recErrText: s.recErr === 'res' ? '请选择审核结果' : '请填写不通过原因',
+              recCancel: () => this.setState({ rec: null }),
+              // 前端拦截：没选结果、不通过但没填原因。后端仍需校验
+              recSave: () => {
+                const t = this.state;
+                if (!t.recRes) { this.setState({ recErr: 'res' }); return; }
+                const why = (t.recWhy || '').trim();
+                if (t.recRes === 'fail' && !why) { this.setState({ recErr: 'why' }); return; }
+                const old = t.marks[v.id] || { rv: {}, why: {} };
+                const mark = { rv: Object.assign({}, old.rv, { [t.recPlat]: t.recRes }), why: Object.assign({}, old.why, { [t.recPlat]: t.recRes === 'fail' ? why : '' }) };
+                this.setState({ marks: Object.assign({}, t.marks, { [v.id]: mark }), rec: null });
+              }
             };
           })
         };
@@ -429,7 +488,7 @@ class Component extends DCLogic {
     return {
       detailOpen: !!cur, dt, player,
       platformHeads: PLATS.map((p) => p[1]),
-      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, view: null, playState: 'idle' }); },
+      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, view: null, playState: 'idle', rec: null }); },
       // 点播放才请求视频：idle → loading（拉取视频流）→ playing
       play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
       pause: () => this.setState({ playState: 'idle' }),
@@ -478,7 +537,7 @@ class Component extends DCLogic {
             clearInterval(this._timer);
             let n = this.state.seq;
             const today = '2026-12-09';
-            const added = q.map((x) => ({ code: 'OR-' + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, c: x.c, dir: this.state.dir, isNew: true }));
+            const added = q.map((x) => ({ code: 'AD-' + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, c: x.c, dir: this.state.dir, isNew: true }));
             this.setState({ queue: q, uploading: false, seq: n, items: added.concat(this.state.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
