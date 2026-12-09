@@ -20,7 +20,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 @keyframes playbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 </style>
 </helmet>
-<div style="position: relative; overflow: hidden; width: 100%; min-height: 1100px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
+<div style="position: relative; overflow: hidden; width: 100%; min-height: 1080px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
 <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 45% at 8% 0%, rgba(176,150,255,0.42), rgba(176,150,255,0) 70%), radial-gradient(50% 40% at 100% 6%, rgba(255,190,165,0.40), rgba(255,190,165,0) 70%), radial-gradient(55% 45% at 70% 100%, rgba(140,215,220,0.32), rgba(140,215,220,0) 70%), radial-gradient(40% 35% at 30% 70%, rgba(170,190,255,0.22), rgba(170,190,255,0) 70%)"></div>
 <aside style="position: relative; flex: 1 1 220px; border-radius: 26px; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
 <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 8px; text-decoration: none; color: #111318">
@@ -83,7 +83,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <button type="button" onClick="{{ toggleSort }}" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #111318; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"></path></svg>{{ sortLabel }}</button>
 </div>
 <!-- 原始素材卡片：封面（左下角叠语言版本数）+ 标题、日期 + 每个语言版本的通过率圆环（取该语言最新版本，通过平台数 / 已审核平台数；都未审核显示 —） -->
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
 <sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
 <button type="button" onClick="{{ it.open }}" aria-label="{{ it.aria }}" style="{{ it.cardStyle }}">
 <span style="{{ it.cover }}">
@@ -271,7 +271,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);

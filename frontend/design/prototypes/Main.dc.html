@@ -14,7 +14,7 @@ body{margin:0;background:#F5F3FA}
 a{color:#5B4BFF}a:hover{color:#1E44C4}
 </style>
 </helmet>
-<div style="position: relative; overflow: hidden; width: 100%; min-height: 1300px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
+<div style="position: relative; overflow: hidden; width: 100%; min-height: 1080px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
 
 <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 45% at 8% 0%, rgba(176,150,255,0.42), rgba(176,150,255,0) 70%), radial-gradient(50% 40% at 100% 6%, rgba(255,190,165,0.40), rgba(255,190,165,0) 70%), radial-gradient(55% 45% at 70% 100%, rgba(140,215,220,0.32), rgba(140,215,220,0) 70%), radial-gradient(40% 35% at 30% 70%, rgba(170,190,255,0.22), rgba(170,190,255,0) 70%)"></div>
 <aside style="position: relative; flex: 1 1 220px; border-radius: 26px; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
@@ -64,7 +64,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   （待确认）仅下载角色：只见下载入口，选语言 → 复制直链 → 回填审核结果
   卡片计数：原素材数 · 成片（语言版本）数
   点击卡片：筛选下方日历为该项目；再点一次取消，回到全部（纯前端状态） -->
-<button type="button" onClick="{{ pick.ad }}" aria-pressed="{{ pressed.ad }}" aria-label="只看广告素材的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.ad }}">
+<button type="button" onClick="{{ pick.ad }}" aria-pressed="{{ pressed.ad }}" aria-label="只看广告素材的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.ad }}">
 <sc-if value="{{ sel.ad }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #A9B8FF, #9CCBF7)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -85,7 +85,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   业务：一批原始素材经加工变成不同成片；原始素材和封面分开上传（不同时间、不同人）
   上传只做入库登记，发布时间、发布平台不在上传时决定；原始素材可放入不同文件夹（只预置“默认目录”）
   卡片计数：原素材数 · 成片数；点击卡片筛选下方日历，再点一次取消 -->
-<button type="button" onClick="{{ pick.cj }}" aria-pressed="{{ pressed.cj }}" aria-label="只看超交的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.cj }}">
+<button type="button" onClick="{{ pick.cj }}" aria-pressed="{{ pressed.cj }}" aria-label="只看超交的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.cj }}">
 <sc-if value="{{ sel.cj }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #C2A8FF, #EFA9D6)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -106,7 +106,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   业务：一批原始素材经加工变成不同成片；原始素材和封面分开上传（不同时间、不同人）
   上传只做入库登记，发布时间、发布平台不在上传时决定；原始素材可放入不同文件夹（只预置“默认目录”）
   卡片计数：原素材数 · 成片数；点击卡片筛选下方日历，再点一次取消 -->
-<button type="button" onClick="{{ pick.dd }}" aria-pressed="{{ pressed.dd }}" aria-label="只看顶点的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.dd }}">
+<button type="button" onClick="{{ pick.dd }}" aria-pressed="{{ pressed.dd }}" aria-label="只看顶点的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.dd }}">
 <sc-if value="{{ sel.dd }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #8EDCC6, #96C9F0)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -127,7 +127,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   业务：一批原始素材经加工变成不同成片；原始素材和封面分开上传（不同时间、不同人）
   上传只做入库登记，发布时间、发布平台不在上传时决定；原始素材可放入不同文件夹（只预置“默认目录”）
   卡片计数：原素材数 · 成片数；点击卡片筛选下方日历，再点一次取消 -->
-<button type="button" onClick="{{ pick.hl }}" aria-pressed="{{ pressed.hl }}" aria-label="只看韩老师的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.hl }}">
+<button type="button" onClick="{{ pick.hl }}" aria-pressed="{{ pressed.hl }}" aria-label="只看韩老师的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.hl }}">
 <sc-if value="{{ sel.hl }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #FFC08C, #F5A3A0)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -148,7 +148,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   业务：一批原始素材经加工变成不同成片；原始素材和封面分开上传（不同时间、不同人）
   上传只做入库登记，发布时间、发布平台不在上传时决定；原始素材可放入不同文件夹（只预置“默认目录”）
   卡片计数：原素材数 · 成片数；点击卡片筛选下方日历，再点一次取消 -->
-<button type="button" onClick="{{ pick.ol }}" aria-pressed="{{ pressed.ol }}" aria-label="只看订单流的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.ol }}">
+<button type="button" onClick="{{ pick.ol }}" aria-pressed="{{ pressed.ol }}" aria-label="只看订单流的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.ol }}">
 <sc-if value="{{ sel.ol }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #D9EA8A, #9FDDB0)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -169,7 +169,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   业务：一批原始素材经加工变成不同成片；原始素材和封面分开上传（不同时间、不同人）
   上传只做入库登记，发布时间、发布平台不在上传时决定；原始素材可放入不同文件夹（只预置“默认目录”）
   卡片计数：原素材数 · 成片数；点击卡片筛选下方日历，再点一次取消 -->
-<button type="button" onClick="{{ pick.tk }}" aria-pressed="{{ pressed.tk }}" aria-label="只看tk外星人的日历" style="position: relative; height: 240px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.tk }}">
+<button type="button" onClick="{{ pick.tk }}" aria-pressed="{{ pressed.tk }}" aria-label="只看tk外星人的日历" style="position: relative; height: 222px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 0.2s; opacity: {{ op.tk }}">
 <sc-if value="{{ sel.tk }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: -6px; right: -6px; top: 60px; bottom: -6px; border-radius: 6px 30px 30px 30px; border: 2.5px solid #111318"></span></sc-if>
 <span aria-hidden="true" style="position: absolute; left: 0; top: 34px; width: 42%; height: 40px; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #8FE3F5, #A99BFF)"></span>
 <span aria-hidden="true" style="position: absolute; left: 12%; right: 14%; top: 10px; height: 110px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 6px 16px rgba(17,19,24,0.08); transform: rotate(-5deg)"></span>
@@ -243,7 +243,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -312,7 +312,7 @@ class Component extends DCLogic {
         aria: (r.date.getMonth() + 1) + '月' + d + '日',
         orig, edit,
         hasOrig: orig > 0, hasEdit: edit > 0,
-        style: 'display: flex; flex-direction: column; gap: 4px; min-height: 112px; padding: 10px 12px; text-align: left; font: inherit; color: #111318; border: 0; border-radius: 16px; cursor: ' + (inMonth ? 'pointer' : 'default') + '; ' + bg + ring,
+        style: 'display: flex; flex-direction: column; gap: 4px; min-height: 92px; padding: 10px 12px; text-align: left; font: inherit; color: #111318; border: 0; border-radius: 16px; cursor: ' + (inMonth ? 'pointer' : 'default') + '; ' + bg + ring,
         numStyle: isToday
           ? 'align-self: flex-start; min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 14px; background: linear-gradient(135deg, #6A5BFF, #B07CFF); box-shadow: 0 6px 14px -4px rgba(106,91,255,0.6); color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 2px'
           : 'font-size: 14px; font-weight: 700; height: 28px; display: flex; align-items: center; margin-bottom: 2px; color: ' + (inMonth ? '#111318' : '#9AA0AC'),

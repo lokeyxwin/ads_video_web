@@ -32,7 +32,7 @@ a{color:#16161D}a:hover{color:#5A5A66}
   动作原理：
     · 角色是“软积木”：底部固定，身体按目标方向做错切弯曲（skewX，最大约 14°），停下时带回弹，不旋转、不变形脸
     · 脸在身体里朝目标平移（最多约 14px），瞳孔在眼眶里再移动一层，形成层次
-    · 进入页面：见舞台前的入场注释；左侧舞台随窗口等比缩放（0.55–1.35 倍），眼睛朝向按缩放后的位置计算
+    · 进入页面：见舞台前的入场注释；左侧舞台随窗口等比缩放（0.55–1.6 倍，设计基准画布 1920×1080），眼睛朝向按缩放后的位置计算
     · 待机：轻微呼吸，鼠标移动时看向鼠标
   状态（每个角色表情各不相同，见脚本 FACES）：
     输入账号：全部弯向表单看输入框；填完离开：一起点头 + 笑
@@ -43,11 +43,11 @@ a{color:#16161D}a:hover{color:#5A5A66}
   实现建议：CSS transform + transition 即可（本原型做法）；需更复杂逐帧时用 Lottie
   需后端：登录接口（账号 + 密码 + 是否 30 天免登录），返回登录态；忘记密码、申请开通流程待定
   原型里密码少于 6 位视为失败，仅演示 -->
-<div onMouseMove="{{ onMove }}" style="position: relative; overflow: hidden; width: 100%; min-height: 900px; display: flex; flex-wrap: wrap; background: #EEEDF2; font-family: 'Poppins', 'Noto Sans SC', sans-serif; color: #16161D">
+<div onMouseMove="{{ onMove }}" style="position: relative; overflow: hidden; width: 100%; min-height: 1080px; display: flex; flex-wrap: wrap; background: #EEEDF2; font-family: 'Poppins', 'Noto Sans SC', sans-serif; color: #16161D">
 
 <!-- 入场：品牌色整屏向上揭开（0.55s），随后角色依次入场：高块从左侧以小方块旋转滑入再向上拉长；胶囊从上方掉落并像软条一样甩动；宽块从左上以小团飞入后变大；小圆从地面升起再拉伸；落地都有挤压回弹，脸在落稳后出现 -->
 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; background: #3049FF; pointer-events: none; animation: wipe 0.55s cubic-bezier(0.7, 0, 0.3, 1) 0.15s both"></div>
-<section aria-hidden="true" style="position: relative; flex: 1 1 620px; min-height: 900px">
+<section aria-hidden="true" style="position: relative; flex: 1 1 620px; min-height: 1080px">
 <div style="{{ stageStyle }}">
 <sc-for list="{{ chars }}" as="c" hint-placeholder-count="4">
 <div style="{{ c.drop }}">
@@ -69,7 +69,7 @@ a{color:#16161D}a:hover{color:#5A5A66}
 </section>
 
 <section style="position: relative; flex: 1 1 460px; display: flex; padding: 10px; box-sizing: border-box">
-<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 26px; background: #FFFFFF; padding: 48px 24px 32px; box-sizing: border-box; min-height: 880px">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 26px; background: #FFFFFF; padding: 48px 24px 32px; box-sizing: border-box; min-height: 1060px">
 <form onSubmit="{{ submit }}" style="{{ formStyle }}">
 <div style="display: flex; justify-content: center"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="9" width="36" height="26" rx="8" fill="#16161D"></rect><path d="M18 16.5v11l9-5.5z" fill="#FFFFFF"></path></svg></div>
 <h1 style="margin: 34px 0 0; text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 0.01em">欢迎回来！</h1>
@@ -107,11 +107,11 @@ a{color:#16161D}a:hover{color:#5A5A66}
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { px: 0.7, py: 0.42, w: 1440, h: 900, field: null, user: '', pass: '', showPass: false, remember: true, result: null, shake: false, nod: false, errorText: '' };
+    this.state = { px: 0.7, py: 0.42, w: 1920, h: 1080, field: null, user: '', pass: '', showPass: false, remember: true, result: null, shake: false, nod: false, errorText: '' };
   }
   componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._n); }
   renderVals() {
@@ -128,7 +128,7 @@ class Component extends DCLogic {
     ];
     // 窗口适配：左侧舞台按可用宽高等比缩放（基准 500×400，留边距）
     const leftW = s.w >= 1080 ? s.w * 0.57 : s.w;
-    const k = Math.max(0.55, Math.min(1.35, Math.min((leftW - 80) / 520, (s.h - 160) / 440)));
+    const k = Math.max(0.55, Math.min(1.6, Math.min((leftW - 80) / 520, (s.h - 160) / 440)));
     const stageLeft = (leftW - 500 * k) / 2, stageTop = s.h * 0.56 - 200 * k;
     const mx = s.px * s.w, my = s.py * s.h;
     const formX = s.w * 0.78, formY = s.h * 0.42;
