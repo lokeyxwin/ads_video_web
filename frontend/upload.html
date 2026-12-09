@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传与下载素材 · 广告素材库</title>
+  <link rel="stylesheet" href="/upload.css">
+  <script type="module" src="/upload.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">返回首页</a>
+      <h1>上传与下载素材</h1>
+    </header>
+    <section aria-label="上传文件">
+      <form id="upload-form">
+        <div>
+          <label for="project">项目</label>
+          <select id="project" required disabled><option value="">正在加载项目…</option></select>
+        </div>
+        <div>
+          <label for="category">分类</label>
+          <select id="category" required>
+            <option value="raw-materials">原始素材</option>
+            <option value="cuts">成片</option>
+            <option value="covers">封面</option>
+          </select>
+        </div>
+        <div>
+          <label id="files-label" for="files">素材文件</label>
+          <div class="file-picker">
+            <input id="files" type="file" accept=".mp4,.mov,.jpg,.jpeg,.png,.webp" multiple required
+              aria-labelledby="files-label" aria-describedby="file-types">
+            <label for="files" aria-hidden="true">选择文件</label>
+            <span id="file-count" role="status">尚未选择文件</span>
+          </div>
+          <small id="file-types">可多选 MP4、MOV、JPG、PNG、WEBP 文件</small>
+        </div>
+        <button type="submit" disabled>开始上传</button>
+      </form>
+      <p id="upload-status" role="status" hidden></p>
+      <ul id="upload-queue" class="queue" aria-label="上传队列" hidden></ul>
+    </section>
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">项目素材</h2>
+      <p id="list-status" role="status">选择项目后查看素材</p>
+      <div class="table-container">
+        <table id="materials" hidden>
+          <thead><tr><th scope="col">编号</th><th scope="col">原始文件</th><th scope="col">大小</th><th scope="col">操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

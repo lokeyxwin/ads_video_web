@@ -1,4 +1,5 @@
 import { createApp } from './server.mjs';
+import { defaultUploadMaxBytes } from './file-storage.mjs';
 
 const account = (process.env.ADS_VIDEO_WEB_AUTH_ACCOUNT ?? '').trim();
 const phrase = process.env.ADS_VIDEO_WEB_AUTH_PASSWORD ?? '';
@@ -6,6 +7,8 @@ const host = process.env.ADS_VIDEO_WEB_HTTP_HOST ?? '127.0.0.1';
 const port = Number(process.env.ADS_VIDEO_WEB_HTTP_PORT ?? 3000);
 const loopbackHosts = ['127.0.0.1', 'localhost', '::1'];
 const originSetting = process.env.ADS_VIDEO_WEB_HTTP_ORIGIN ?? `http://127.0.0.1:${port}`;
+const dataDir = process.env.ADS_VIDEO_WEB_DATA_DIR ?? 'data';
+const uploadMaxBytes = Number(process.env.ADS_VIDEO_WEB_UPLOAD_MAX_BYTES ?? defaultUploadMaxBytes);
 
 function validateConfig() {
   if (!account || account.length > 254) {
@@ -13,6 +16,10 @@ function validateConfig() {
   }
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
     throw new Error('请在 ADS_VIDEO_WEB_HTTP_PORT 设置有效端口');
+  }
+  if (!dataDir.trim()) throw new Error('请在 ADS_VIDEO_WEB_DATA_DIR 设置素材数据目录');
+  if (!Number.isSafeInteger(uploadMaxBytes) || uploadMaxBytes < 1) {
+    throw new Error('请在 ADS_VIDEO_WEB_UPLOAD_MAX_BYTES 设置大于零的整数');
   }
 
   const url = URL.parse(originSetting);
@@ -35,9 +42,9 @@ function validateConfig() {
 
 try {
   const origin = validateConfig();
-  const server = createApp({ account, phrase, origin });
+  const server = createApp({ account, phrase, origin, dataDir, uploadMaxBytes });
   server.once('error', (error) => {
-    console.error('登录服务启动失败', error.code ?? error.name);
+    console.error('素材库服务启动失败', error.code ?? error.name);
     process.exitCode = 1;
   });
   server.listen(port, host, () => console.log(`广告素材库登录入口 ${origin}/login`));
