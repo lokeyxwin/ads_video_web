@@ -21,11 +21,19 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 未登录访问 `/` 时跳转 `/login`。登录后访问 `/login` 时跳转 `/`。
 
-## 第一版：上传原始素材（已确认，待实现）
+## 第一版：上传素材（已确认，待实现）
 
-目标：先打通“选项目 → 上传原始素材 → 后端存文件并登记 → 能查出来”这条链路。暂不接数据库，记录先存成文件，以后接数据库时导入。
+目标：先打通“选项目 → 上传 → 后端存文件并登记 → 能查出来”这条链路。素材分三类，分开存放、分开入口、各用一个上传接口：
 
-本版不做：文件夹（全部放“默认目录”）、分片和断点续传、封面和时长、语言版本、成片、审核、首页统计。
+| 分类 | `kind` | 接口路径段 | 允许的格式 | 编号示例 |
+| --- | --- | --- | --- | --- |
+| 原始素材 | `raw` | `raw-materials` | 视频、图片 | `AD-0012` |
+| 成片 | `cut` | `cuts` | 视频、图片 | `AD-P0012` |
+| 封面 | `cover` | `covers` | 只限图片 | `AD-C0012` |
+
+三类素材本版互不关联。封面属于哪个成片、成片来自哪些原始素材，以后再加。暂不接数据库，记录先存成文件，以后接数据库时导入。
+
+本版不做：文件夹（全部放“默认目录”）、分片和断点续传、自动抽取封面帧和读取时长、三类素材之间的关联、语言版本、审核、首页统计。
 
 ### 项目
 
@@ -57,7 +65,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 路径 | 内容 |
 | --- | --- |
 | `projects.json` | 项目列表，见上 |
-| `counters.json` | 各项目已用到的编号流水号，例如 `{ "prj_4k9t2a": 12 }` |
+| `counters.json` | 各项目、各分类已用到的编号流水号，例如 `{ "prj_4k9t2a": { "raw": 12, "cut": 3, "cover": 1 } }` |
 | `materials.jsonl` | 素材记录，每上传成功一个追加一行 JSON |
 | `storage/YYYY/MM/<文件 id>.<扩展名>` | 文件本体。文件 id 为随机 UUID，不用原始文件名 |
 | `storage/tmp/` | 上传中的临时文件 |
@@ -81,10 +89,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 }
 ```
 
-- `kind` 本版固定为 `raw`（原始素材），以后增加 `version`、`cut`、`cover`，并增加 `parentId`。
+- `kind` 为 `raw`、`cut` 或 `cover`，由调用的上传接口决定，前端不传。以后加 `parentId` 表示关联关系。
 - `title` 默认取原始文件名去掉扩展名。
 - `uploadedBy` 和 `uploadedAt` 由后端填写，前端不传。时间为服务器的 UTC 时间。
-- 编号为 `前缀-流水号`，流水号至少 4 位，不足补 0，超过 9999 自然变成 5 位。每个项目单独计数，只增不减，删掉的编号不复用。
+- 编号格式：原始素材为 `前缀-流水号`，成片为 `前缀-P流水号`，封面为 `前缀-C流水号`。流水号至少 4 位，不足补 0，超过 9999 自然变成 5 位。
+- 每个项目的每个分类单独计数，只增不减，删掉的编号不复用。
 
 ### 接口
 
@@ -92,13 +101,19 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- | --- |
 | GET | `/api/projects` | 项目列表，用于上传时选项目 |
 | POST | `/api/projects/{projectId}/raw-materials?filename=<文件名>` | 上传一个原始素材 |
-| GET | `/api/projects/{projectId}/raw-materials` | 该项目的原始素材列表，用于确认链路打通 |
+| POST | `/api/projects/{projectId}/cuts?filename=<文件名>` | 上传一个成片 |
+| POST | `/api/projects/{projectId}/covers?filename=<文件名>` | 上传一张封面 |
+| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表 |
+| GET | `/api/projects/{projectId}/cuts` | 成片列表 |
+| GET | `/api/projects/{projectId}/covers` | 封面列表 |
 
-三个接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
+三个上传接口的处理逻辑相同，只是写入的 `kind`、允许的格式和编号不同，后端用同一套实现。
+
+所有接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
 
 **GET `/api/projects`** 返回 `{ "projects": [ { "id", "name", "prefix", "color" } ] }`，按 `projects.json` 的顺序。
 
-**上传**：
+**上传**（三个上传接口相同）：
 
 - 一次请求上传一个文件。请求体就是文件本身的字节，不用 multipart，以便只用 Node.js 内置模块实现。
 - `filename` 为原始文件名，前端用 `encodeURIComponent` 编码。必填，最长 255 个字符，不能含 `/`、`\` 或控制字符。
@@ -113,6 +128,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
   | `.png` | `image/png` |
   | `.webp` | `image/webp` |
 
+  封面只允许后三种图片格式。
+
 - 单个文件上限由 `ADS_VIDEO_WEB_UPLOAD_MAX_BYTES` 配置，默认 4 GiB。
 - 处理顺序：
   1. 校验登录、来源、项目、文件名、格式、大小。
@@ -123,7 +140,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
 - 返回字段与 `materials.jsonl` 一行相同，但不返回 `storagePath`。
 
-**列表**：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
+**列表**（三个列表接口相同，只返回对应分类）：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
 
 **错误**（格式沿用 `{ "code", "message" }`）：
 
@@ -135,7 +152,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 404 | `PROJECT_NOT_FOUND` | 项目不存在 |
 | 411 | `LENGTH_REQUIRED` | 缺少文件大小 |
 | 413 | `FILE_TOO_LARGE` | 文件超过大小上限 |
-| 415 | `FILE_TYPE_NOT_ALLOWED` | 只支持 MP4、MOV、JPG、PNG、WEBP |
+| 415 | `FILE_TYPE_NOT_ALLOWED` | 只支持 MP4、MOV、JPG、PNG、WEBP（封面：只支持 JPG、PNG、WEBP） |
 
 扩展名和 `Content-Type` 不一致时，也返回 `415`。
 
@@ -143,11 +160,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 本版先做一个简单页面 `/upload` 验证链路，正式界面以后按 `frontend/design/prototypes/Ad.dc.html` 的上传面板实现。
 
-1. 选择项目。下拉框数据来自 `/api/projects`，没选项目不能上传。
+1. 选择项目和分类（原始素材 / 成片 / 封面）。项目下拉框数据来自 `/api/projects`，没选项目不能上传。
 2. 选择文件，可以多选。
 3. 排队上传，同时最多传 2 个。每个文件显示进度，可用 `XMLHttpRequest` 的 `upload.onprogress`。
 4. 成功的文件显示编号，失败的显示错误信息。
-5. 页面下方显示所选项目的素材列表，上传成功后刷新。
+5. 页面下方显示所选项目、所选分类的素材列表，上传成功后刷新。
 
 ### 验收
 
@@ -155,13 +172,15 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 - 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `materials.jsonl`；列表能查到。
 - 两个项目分别计数，互不影响。
+- 同一项目的三个分类分别计数：原始素材 `AD-0001`、成片 `AD-P0001`、封面 `AD-C0001`；各列表只返回自己的分类。
+- 向封面接口上传视频返回 `415`。
 - 同时上传多个文件，编号不重复、不跳号。
 - 服务重启后，列表和编号仍然接着之前的。
 - 未登录返回 `401`；项目不存在返回 `404`；格式不允许返回 `415`；超过上限返回 `413`。
 - 中途断开：不留临时文件，不分配编号。
 - 改 `projects.json` 里的项目名后，已有素材仍属于该项目，编号不变。
 
-浏览器验收：登录后打开 `/upload`，选项目、多选几个视频和图片上传，看到进度和编号，刷新后列表仍在。截图留档。
+浏览器验收：登录后打开 `/upload`，分别以三个分类选项目、多选几个视频和图片上传，看到进度和编号，刷新后列表仍在。截图留档。
 
 ## 后端设计参考（待后端确认）
 
@@ -247,7 +266,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 标题 | 默认取原始文件名（去掉扩展名），可以改 | 列表和卡片显示 |
 | 存储文件名 | 系统生成 | 只在硬盘上用，用户看不到 |
 
-编号规则：项目前缀 + 四位流水号，派生件在父素材编号后加后缀。
+编号规则：项目前缀 + 四位流水号。成片在流水号前加 `P`，封面加 `C`，三类各自计数。
 
 | 项目 | 前缀 |
 | --- | --- |
@@ -260,9 +279,9 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 类型 | 编号示例 |
 | --- | --- |
 | 原始素材 | `AD-0319`、`CJ-0042` |
-| 广告素材的语言版本 | `AD-0319-EN-v2`（语言代码：`ZH`、`EN`、`ES`、`JA`…） |
-| 成片 | `CJ-0042-P03` |
-| 成片封面 | `CJ-0042-P03-C` |
+| 广告素材的语言版本（以后再做） | `AD-0319-EN-v2`（语言代码：`ZH`、`EN`、`ES`、`JA`…） |
+| 成片 | `CJ-P0042`（第一版独立编号；以后关联原始素材时编号不变） |
+| 封面 | `CJ-C0042`（同上） |
 
 下载文件名由后端在下载时生成：`编号_标题.扩展名`，例如 `AD-0319-EN-v2_夏季防晒-户外口播.mp4`。
 
@@ -337,3 +356,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 超交、顶点合并为一个项目“超交&顶点”，编号前缀 `CJ`。
 - 确定第一版“上传原始素材”：项目用固定 `id` 识别，记录先存文件不接数据库；定义项目列表、上传、素材列表接口，测试上传页和验收项。
 - 项目工作台改为各项目通用：去掉语言版本和审核展示；列表接口增加格式筛选参数 `type`，列表项改为通用字段。
+- 第一版上传拆成原始素材、成片、封面三类，各有上传和列表接口，各自编号（`AD-`、`AD-P`、`AD-C`）；封面只允许图片。

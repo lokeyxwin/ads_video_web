@@ -49,7 +49,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 32px; box-sizing: border-box">
 <!-- 项目工作台（通用模板，超交&顶点、韩老师、订单流、tk外星人复用同一套：项目名、配色、编号前缀按项目替换；文件夹、格式筛选、大图 / 列表切换、上传面板都一样）
-  当前示例为广告素材工作台。本页先设计“上传原始素材”：右上角按钮打开右侧上传面板（可复用模块：文件夹选择 + 文件上传队列）
+  当前示例为广告素材工作台。原始素材、成片、封面分三类存放，各自有上传入口：右上角按钮打开右侧上传面板（可复用模块：文件夹选择 + 文件上传队列）
   本版只展示各项目通用的字段和文件夹；语言版本、审核结果、直链暂不展示，以后按项目加 -->
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
 <div style="display: flex; align-items: center; gap: 16px">
@@ -62,8 +62,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="display: flex; gap: 10px; align-items: center">
 <!-- 搜索：按标题搜索原始素材（需后端：列表接口支持关键字参数） -->
 <label style="display: flex; align-items: center; gap: 10px; width: 280px; height: 46px; padding: 0 16px; border-radius: 16px; box-sizing: border-box; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -18px rgba(46,38,120,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索原始素材</span><input type="search" placeholder="搜索编号或标题" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #111318; font: inherit; font-size: 14px"></label>
-<!-- 上传原始素材：打开右侧上传面板（见文件末尾面板注释） -->
-<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传原始素材</button>
+<!-- 上传按钮：随当前分类变为 上传原始素材 / 上传成片 / 上传封面，分别调用三个上传接口（见 contract/README.md）。打开右侧上传面板 -->
+<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>{{ upLabel }}</button>
 </div>
 </div>
 
@@ -77,11 +77,17 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <section style="margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
-<h2 style="margin: 0; font-size: 18px; font-weight: 800; color: #111318">原始素材 <span style="font-size: 14px; font-weight: 600; color: #5C5A72">{{ listCount }}</span></h2>
+<!-- 素材分类：原始素材 / 成片 / 封面 分开存放、分开入口。三类各自独立编号（AD-0001 / AD-P0001 / AD-C0001），暂不互相关联
+  原始素材、成片：视频或图片；封面：只能是图片 -->
+<div role="tablist" aria-label="素材分类" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(40,36,90,0.06)">
+<sc-for list="{{ kindTabs }}" as="kt" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ kt.on }}" onClick="{{ kt.pick }}" style="{{ kt.style }}">{{ kt.name }} <span style="font-weight: 600; opacity: 0.6">{{ kt.count }}</span></button></sc-for>
+</div>
+<sc-if value="{{ showType }}" hint-placeholder-val="{{ true }}">
 <!-- 格式筛选：全部 / 视频 / 图片（列表接口支持按类型筛选：video = MP4、MOV；image = JPG、PNG、WEBP）。与文件夹筛选、搜索叠加生效 -->
 <div role="radiogroup" aria-label="格式" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(40,36,90,0.05)">
 <sc-for list="{{ typeTabs }}" as="tt" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ tt.on }}" onClick="{{ tt.pick }}" style="{{ tt.style }}">{{ tt.name }} <span style="font-weight: 600; opacity: 0.6">{{ tt.count }}</span></button></sc-for>
 </div>
+</sc-if>
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
 <!-- 排序：点击在 上传日期最新在前 / 最早在前 之间切换（列表接口支持排序参数） -->
@@ -197,7 +203,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="display: flex; align-items: center; gap: 12px; padding: 22px 24px 16px">
 <span style="width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); flex: none"></span>
 <div style="flex: 1">
-<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">上传原始素材</h2>
+<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">{{ upLabel }}</h2>
 <div style="font-size: 12px; color: #5C5A72; margin-top: 2px">广告素材</div>
 </div>
 <button type="button" onClick="{{ closeUpload }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -273,7 +279,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      folder: '全部', ftype: 'all', view: 'grid', sortNew: true, panel: false,
+      folder: '全部', kind: 'raw', ftype: 'all', view: 'grid', sortNew: true, panel: false,
       dirs: ['默认目录'], dir: '默认目录', newDirOpen: false, newDirName: '',
       queue: [], queueErr: false, uploading: false, seq: 1,
       detail: null, playState: 'idle',
@@ -287,7 +293,18 @@ class Component extends DCLogic {
         ['AD-0310', '咖啡机 · 详情页图', '', '2026-11-30', '17:26', 'QW', '咖啡机详情-01.jpg', '1.8 MB', '#4A3A30', '#B58E6E', '#F3E2CF'],
         ['AD-0309', '咖啡机 · 厨房开箱', '0:15', '2026-11-28', '09:12', 'QW', '咖啡机.mov', '74 MB', '#3B2F2A', '#8A6A55', '#E9D3BE'],
         ['AD-0301', '运动耳机 · 跑步实测', '0:32', '2026-11-20', '18:40', 'LM', '耳机跑步实测.mp4', '205 MB', '#1F3A33', '#4F8A75', '#D7F0E4']
-      ].map((r) => ({ code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false }))
+      ].map((r) => ({ kind: 'raw', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false })).concat([
+        // 成片
+        ['AD-P0014', '保温杯 · 英文字幕版', '0:18', '2026-12-08', '17:40', 'QW', 'thermos_EN_v1.mp4', '88 MB', '#3A3428', '#9A8460', '#F4E6CC'],
+        ['AD-P0013', '防晒口播 · 西语版', '0:21', '2026-12-07', '11:02', 'ZY', '防晒_ES_v2.mp4', '120 MB', '#28425C', '#6FA2CC', '#FFE0A0'],
+        ['AD-P0012', '精华开箱 · 横版剪辑', '0:30', '2026-12-04', '15:55', 'LM', '精华开箱_横版.mov', '260 MB', '#262E40', '#55669E', '#F0D5C0'],
+        ['AD-P0011', '耳机实测 · 竖版海报', '', '2026-11-26', '10:20', 'QW', '耳机海报-竖版.jpg', '3.1 MB', '#1D362F', '#4A8470', '#D2EEE0']
+      ].map((r) => ({ kind: 'cut', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false }))).concat([
+        // 封面
+        ['AD-C0009', '保温杯 · 封面', '', '2026-12-08', '18:05', 'ZY', '保温杯封面.png', '1.2 MB', '#463C30', '#A89070', '#F6EAD4'],
+        ['AD-C0008', '防晒口播 · 封面', '', '2026-12-06', '09:44', 'ZY', 'cover_防晒.jpg', '860 KB', '#2C4762', '#78AAD3', '#FFE6AE'],
+        ['AD-C0007', '咖啡机 · 封面', '', '2026-11-29', '14:31', 'LM', '咖啡机-cover.webp', '640 KB', '#3E312B', '#94735C', '#EDD8C4']
+      ].map((r) => ({ kind: 'cover', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false })))
     };
   }
   componentWillUnmount() { clearInterval(this._timer); clearTimeout(this._load); }
@@ -296,19 +313,22 @@ class Component extends DCLogic {
     const thumb = (c, extra) => 'position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; '
       + 'background: radial-gradient(ellipse 42% 22% at 50% 46%, ' + c[2] + ' 0 70%, transparent 72%), linear-gradient(180deg, ' + c[1] + ' 0%, ' + c[0] + ' 62%, ' + c[0] + ' 100%); ' + (extra || '');
     // 文件夹标签：全部 + 各文件夹（按项目独立，只预置“默认目录”）
+    const KINDS = [['raw', '原始素材', '上传原始素材', 'AD-', 4], ['cut', '成片', '上传成片', 'AD-P', 4], ['cover', '封面', '上传封面', 'AD-C', 4]];
+    const kindNow = KINDS.find((k) => k[0] === s.kind);
+    const ofKind = s.items.filter((x) => x.kind === s.kind);
     const tabs = ['全部'].concat(s.dirs);
     const tabOn = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%)';
     const tabOff = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #3B3566; background: rgba(255,255,255,0.7)';
     const folderTabs = tabs.map((t) => ({
       name: t, on: s.folder === t ? 'true' : 'false',
-      count: t === '全部' ? s.items.length : s.items.filter((x) => x.dir === t).length,
+      count: t === '全部' ? ofKind.length : ofKind.filter((x) => x.dir === t).length,
       style: s.folder === t ? tabOn : tabOff,
       countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
       pick: () => this.setState({ folder: t })
     }));
     // 文件格式：按扩展名区分视频 / 图片（后端返回 mimeType，前端按 video/* 、image/* 判断）
     const isImg = (x) => /\.(jpe?g|png|webp)$/i.test(x.name);
-    const inDir = s.items.filter((x) => s.folder === '全部' || x.dir === s.folder);
+    const inDir = ofKind.filter((x) => s.folder === '全部' || x.dir === s.folder);
     const segOn = 'height: 30px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #111318; background: #FFFFFF; box-shadow: 0 1px 3px rgba(17,19,24,0.12)';
     const segOff = 'height: 30px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: #5C5A72; background: transparent';
     const typeTabs = [['all', '全部'], ['video', '视频'], ['image', '图片']].map((t) => ({
@@ -318,6 +338,12 @@ class Component extends DCLogic {
     }));
     const iconOn = segOn.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
     const iconOff = segOff.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
+    const kindTabs = KINDS.map((k) => ({
+      name: k[1], on: s.kind === k[0] ? 'true' : 'false',
+      count: s.items.filter((x) => x.kind === k[0]).length,
+      style: 'height: 36px; padding: 0 16px; border: 0; border-radius: 11px; font: inherit; font-size: 15px; cursor: pointer; ' + (s.kind === k[0] ? 'font-weight: 800; color: #111318; background: #FFFFFF; box-shadow: 0 2px 6px rgba(17,19,24,0.12)' : 'font-weight: 600; color: #5C5A72; background: transparent'),
+      pick: () => this.setState({ kind: k[0], ftype: 'all', detail: null })
+    }));
     const list = inDir.filter((x) => s.ftype === 'all' || (s.ftype === 'image') === isImg(x))
       .slice().sort((a, b) => (s.sortNew ? (a.date < b.date ? 1 : -1) : (a.date > b.date ? 1 : -1)));
     const items = list.map((x) => ({
@@ -338,6 +364,11 @@ class Component extends DCLogic {
     const pill = (on) => 'display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; '
       + (on ? 'border: 1.5px solid #6A5BFF; background: linear-gradient(150deg, #FFFFFF, #EFEBFF); color: #2A2266; box-shadow: 0 8px 18px -12px rgba(106,91,255,0.7)' : 'border: 1.5px solid rgba(255,255,255,0.95); background: rgba(255,255,255,0.75); color: #111318');
     const dirChoices = s.dirs.map((d) => ({ name: d, checked: s.dir === d ? 'true' : 'false', style: pill(s.dir === d), pick: () => this.setState({ dir: d }) }));
+    // 封面只能上传图片（JPG、PNG、WEBP）
+    const coverSample = [
+      ['新品口红 · 封面.jpg', '920 KB · 图片', ['#3A2433', '#A55A7A', '#F7C9D6']],
+      ['厨房刀具 · 封面.png', '1.4 MB · 图片', ['#2C2F2A', '#6E7A5E', '#E4EBD2']]
+    ];
     const sample = [
       ['新品口红 · 试色口播.mp4', '186 MB · 0:34', ['#3A2433', '#A55A7A', '#F7C9D6']],
       ['厨房刀具 · 切配实拍.mov', '242 MB · 0:41', ['#2C2F2A', '#6E7A5E', '#E4EBD2']],
@@ -388,7 +419,7 @@ class Component extends DCLogic {
       // 点播放才请求视频：idle → loading（拉取视频流）→ playing
       play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
       pause: () => this.setState({ playState: 'idle' }),
-      folderTabs, items, listCount: list.length, typeTabs,
+      folderTabs, items, listCount: list.length, typeTabs, kindTabs, showType: s.kind !== 'cover', upLabel: kindNow[2],
       isGrid: s.view === 'grid', isList: s.view === 'list', isEmpty: list.length === 0,
       gridOn: s.view === 'grid' ? 'true' : 'false', listOn: s.view === 'list' ? 'true' : 'false',
       gridBtn: s.view === 'grid' ? iconOn : iconOff, listBtn: s.view === 'list' ? iconOn : iconOff,
@@ -414,7 +445,8 @@ class Component extends DCLogic {
       addFiles: () => {
         if (this.state.uploading) return;
         const k = this.state.queue.length;
-        const add = [sample[k % 4], sample[(k + 1) % 4]].map((f) => ({ name: f[0], meta: f[1], c: f[2], p: 0 }));
+        const pool = this.state.kind === 'cover' ? coverSample : sample;
+        const add = [pool[k % pool.length], pool[(k + 1) % pool.length]].map((f) => ({ name: f[0], meta: f[1], c: f[2], p: 0 }));
         this.setState({ queue: this.state.queue.concat(add), queueErr: false });
       },
       queue,
@@ -436,7 +468,8 @@ class Component extends DCLogic {
             clearInterval(this._timer);
             let n = this.state.seq;
             const today = '2026-12-09';
-            const added = q.map((x) => ({ code: 'AD-' + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, time: new Date().toTimeString().slice(0, 5), by: 'LM', name: x.name, size: x.meta.split(' · ')[0], c: x.c, dir: this.state.dir, isNew: true }));
+            const kd = KINDS.find((k) => k[0] === this.state.kind);
+            const added = q.map((x) => ({ kind: kd[0], code: kd[3] + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, time: new Date().toTimeString().slice(0, 5), by: 'LM', name: x.name, size: x.meta.split(' · ')[0], c: x.c, dir: this.state.dir, isNew: true }));
             this.setState({ queue: q, uploading: false, seq: n, items: added.concat(this.state.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
