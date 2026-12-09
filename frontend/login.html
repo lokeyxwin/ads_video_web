@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 广告素材库</title>
+  <link rel="stylesheet" href="/login.css">
+  <script type="module" src="/auth.js"></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="page-title">
+      <header class="auth-header">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span>广告素材库</div>
+        <h1 id="page-title">登录</h1>
+      </header>
+      <form id="login-form" method="post" action="/api/auth/login" novalidate>
+        <div class="field">
+          <label for="account">账号</label>
+          <input id="account" name="account" autocomplete="username" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+            <button id="toggle-password" class="text-button" type="button" aria-controls="password" aria-label="显示密码">显示</button>
+          </div>
+        </div>
+        <label class="checkbox"><input type="checkbox" name="remember">30 天内免登录</label>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+        <button class="primary-button" type="submit">登录</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
