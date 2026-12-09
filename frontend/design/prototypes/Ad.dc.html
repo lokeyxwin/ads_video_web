@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>广告素材工作台</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F3FA}
+a{color:#5B4BFF}a:hover{color:#1E44C4}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateX(-50%) translateY(28px) scale(0.98)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes playbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; width: 100%; min-height: 1100px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 45% at 8% 0%, rgba(176,150,255,0.42), rgba(176,150,255,0) 70%), radial-gradient(50% 40% at 100% 6%, rgba(255,190,165,0.40), rgba(255,190,165,0) 70%), radial-gradient(55% 45% at 70% 100%, rgba(140,215,220,0.32), rgba(140,215,220,0) 70%), radial-gradient(40% 35% at 30% 70%, rgba(170,190,255,0.22), rgba(170,190,255,0) 70%)"></div>
+<aside style="position: relative; flex: 1 1 220px; border-radius: 26px; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 8px; text-decoration: none; color: #111318">
+<span style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"></path></svg></span>
+<span style="display: flex; flex-direction: column">
+<span style="font-weight: 800; font-size: 16px">素材库</span>
+<span style="font-size: 11px; font-weight: 600; color: #5C5A72; letter-spacing: 0.12em">MEDIA HUB</span>
+</span>
+</a>
+<nav aria-label="主导航" style="display: flex; flex-direction: column; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; color: #2B2F38"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>首页</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px 14px"><span style="font-size: 12px; font-weight: 600; color: #5C5A72">项目</span><button type="button" aria-label="新建项目" title="新建项目" style="width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<a href="Ad.dc.html" aria-current="page" style="text-decoration: none; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: #111318; cursor: pointer; text-align: left; background: rgba(255,255,255,0.9); box-shadow: 0 8px 20px -14px rgba(46,38,120,0.5)"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); flex: none"></span>广告素材<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></a>
+<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #D2BEFF, #F0B2DC); flex: none"></span>超交<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #A4E8D6, #8FCBF2); flex: none"></span>顶点<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #FFD0A6, #F6A8A0); flex: none"></span>韩老师<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #E2F09C, #A6DFB6); flex: none"></span>订单流<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #9DEBFF, #B9A6FF); flex: none"></span>tk外星人<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: #F5F7FA">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #FFD9B8; color: #5A3412; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">LM</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600">LM</span><span style="font-size: 12px; color: #5C5A72">运营 · 剪辑</span></span>
+</div>
+</aside>
+
+<main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 32px; box-sizing: border-box">
+<!-- 广告素材工作台。本页先设计“上传原始素材”：右上角按钮打开右侧上传面板（可复用模块：文件夹选择 + 文件上传队列）
+  业务：录制视频上传为原始素材 → 下载剪辑配字幕 → 按语言上传成片（由原始素材派生，后续页面设计）→ 直链给 Facebook 拉取并计数 → 打审核标签 -->
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="width: 58px; height: 48px; border-radius: 8px 12px 12px 12px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); box-shadow: 0 14px 30px -14px rgba(80,90,230,0.6), inset 0 1px 0 rgba(255,255,255,0.7); flex: none"></span>
+<div>
+<div style="font-size: 13px; color: #5C5A72"><a href="Main.dc.html" style="text-decoration: none; color: #5C5A72">首页</a> / 项目</div>
+<h1 style="margin: 2px 0 0; font-size: 32px; line-height: 1.2; font-weight: 800; color: #111318">广告素材</h1>
+</div>
+</div>
+<div style="display: flex; gap: 10px; align-items: center">
+<!-- 搜索：按标题搜索原始素材（需后端：列表接口支持关键字参数） -->
+<label style="display: flex; align-items: center; gap: 10px; width: 280px; height: 46px; padding: 0 16px; border-radius: 16px; box-sizing: border-box; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -18px rgba(46,38,120,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索原始素材</span><input type="search" placeholder="搜索编号或标题" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #111318; font: inherit; font-size: 14px"></label>
+<!-- 上传原始素材：打开右侧上传面板（见文件末尾面板注释） -->
+<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传原始素材</button>
+</div>
+</div>
+
+<!-- 文件夹标签：全部 + 本项目各文件夹（带素材数）。点击筛选列表（需后端：本项目文件夹列表及计数；列表接口支持文件夹参数） -->
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 24px; flex-wrap: wrap">
+<sc-for list="{{ folderTabs }}" as="ft" hint-placeholder-count="2">
+<button type="button" onClick="{{ ft.pick }}" aria-pressed="{{ ft.on }}" style="{{ ft.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>{{ ft.name }}<span style="{{ ft.countStyle }}">{{ ft.count }}</span></button>
+</sc-for>
+</div>
+
+<section style="margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800; color: #111318">原始素材 <span style="font-size: 14px; font-weight: 600; color: #5C5A72">{{ listCount }}</span></h2>
+</div>
+<!-- 排序：点击在 上传日期最新在前 / 最早在前 之间切换（列表接口支持排序参数） -->
+<button type="button" onClick="{{ toggleSort }}" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #111318; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"></path></svg>{{ sortLabel }}</button>
+</div>
+<!-- 原始素材卡片：封面（左下角叠语言版本数）+ 标题、日期 + 每个语言版本的通过率圆环（取该语言最新版本，通过平台数 / 已审核平台数；都未审核显示 —） -->
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
+<button type="button" onClick="{{ it.open }}" aria-label="{{ it.aria }}" style="{{ it.cardStyle }}">
+<span style="{{ it.cover }}">
+<span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,30,0) 45%, rgba(10,8,30,0.72) 100%)"></span>
+<span style="position: absolute; right: 10px; top: 10px; padding: 2px 8px; border-radius: 8px; background: rgba(10,8,30,0.55); backdrop-filter: blur(6px); color: #FFFFFF; font-size: 11px; font-weight: 600">{{ it.dur }}</span>
+<sc-if value="{{ it.isNew }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 8px; background: linear-gradient(135deg, #6A5BFF, #B07CFF); color: #FFFFFF; font-size: 11px; font-weight: 700">刚上传</span></sc-if>
+<span style="position: absolute; left: 14px; bottom: 12px; display: flex; align-items: baseline; gap: 6px; color: #FFFFFF">
+<span style="font-size: 34px; line-height: 1; font-weight: 800">{{ it.verCount }}</span>
+<span style="font-size: 12px; font-weight: 600; opacity: 0.85">语言版本</span>
+</span>
+<span style="position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 3px; padding: 12px 6px 4px">
+<span style="font-size: 15px; font-weight: 800; color: #111318; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.title }}</span>
+<span style="font-size: 12px; color: #5C5A72">{{ it.date }}</span>
+</span>
+<sc-if value="{{ it.hasVers }}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; gap: 12px; padding: 8px 6px 6px; flex-wrap: wrap">
+<sc-for list="{{ it.rates }}" as="r" hint-placeholder-count="3">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 5px">
+<span style="{{ r.ring }}"><span style="{{ r.inner }}">{{ r.pct }}</span></span>
+<span style="font-size: 11px; font-weight: 700; color: #3B3566">{{ r.lang }}</span>
+</span>
+</sc-for>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</section>
+</main>
+
+<!-- 原始素材详情：列表和详情默认只加载封面图；点“播放”后才向服务器请求视频流（video preload="none" + poster=封面），节省流量
+  右侧列出由这条原始素材派生的各语言版本，每个版本按平台（Facebook / TikTok / Google）显示审核结果（只显示通过 / 不通过，未审核的平台不显示）；点某个版本可在左边播放器里切换查看（同样点播放才加载） -->
+<sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 30; background: rgba(23,20,50,0.30); backdrop-filter: blur(6px); animation: fadeIn 0.25s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="dt-title" style="position: absolute; left: 50%; top: 40px; width: 1120px; max-width: calc(100% - 48px); transform: translateX(-50%); z-index: 31; display: flex; flex-direction: column; border-radius: 30px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.55); animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.9)">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 12px; color: #5C5A72">{{ dt.folder }} · {{ dt.date }} 上传</div>
+<h2 id="dt-title" style="margin: 2px 0 0; font-size: 22px; font-weight: 800; color: #111318">{{ dt.title }}</h2>
+</div>
+<!-- 下载原始素材：内网直接下载原文件（需后端：原始素材下载接口，返回文件流，内网传输） -->
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg>下载原始素材</button>
+<button type="button" onClick="{{ closeDetail }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<div style="display: flex; gap: 24px; padding: 24px">
+<div style="flex: 0 0 340px; display: flex; flex-direction: column; gap: 12px">
+<div style="{{ player.frame }}">
+<sc-if value="{{ player.idle }}" hint-placeholder-val="{{ true }}">
+<!-- 播放：此时才请求视频地址并开始加载（需后端：返回可播放的视频地址，建议带过期时间的签名链接，支持 Range 请求） -->
+<button type="button" onClick="{{ play }}" aria-label="播放" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.94); box-shadow: 0 14px 30px -10px rgba(0,0,0,0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></button>
+</sc-if>
+<sc-if value="{{ player.loading }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,10,20,0.35)"><span style="width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.3); border-top-color: #FFFFFF; animation: spin 0.8s linear infinite"></span></span>
+</sc-if>
+<sc-if value="{{ player.playing }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ pause }}" aria-label="暂停" style="position: absolute; left: 14px; bottom: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.9); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#111318"></path></svg></button>
+<span style="position: absolute; left: 64px; right: 14px; bottom: 32px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.35); overflow: hidden"><span style="display: block; height: 4px; width: 100%; background: #FFFFFF; transform-origin: left; animation: playbar 12s linear forwards"></span></span>
+</sc-if>
+<span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(17,19,24,0.66); color: #FFFFFF; font-size: 12px; font-weight: 700">{{ player.label }}</span>
+<span style="position: absolute; right: 12px; top: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(17,19,24,0.66); color: #FFFFFF; font-size: 12px">{{ player.dur }}</span>
+</div>
+<sc-if value="{{ player.isVersion }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ showRaw }}" style="height: 40px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer">回到原始素材</button>
+</sc-if>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 17px; font-weight: 800; color: #111318">语言版本 <span style="font-size: 14px; font-weight: 600; color: #5C5A72">{{ dt.verCount }}</span></span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #E4F6EC; color: #146C3C; font-size: 12px; font-weight: 700">✓ 通过 {{ dt.nPass }}</span>
+<span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #FDEBE0; color: #B23A0B; font-size: 12px; font-weight: 700">✕ 不通过 {{ dt.nFail }}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px; max-height: 560px; overflow: auto; padding-right: 4px">
+<sc-for list="{{ dt.groups }}" as="g" hint-placeholder-count="3">
+<div>
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px"><span style="font-size: 14px; font-weight: 800; color: #111318">{{ g.lang }}</span><span style="font-size: 12px; color: #5C5A72">{{ g.count }} 个版本</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ g.vers }}" as="v" hint-placeholder-count="2">
+<div style="{{ v.rowStyle }}">
+<button type="button" onClick="{{ v.view }}" aria-label="{{ v.viewAria }}" style="{{ v.thumb }}"><span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></span></button>
+<span style="width: 34px; font-size: 14px; font-weight: 800; color: #111318">{{ v.ver }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><sc-for list="{{ v.plats }}" as="pl" hint-placeholder-count="2"><span style="{{ pl.style }}">{{ pl.text }}</span></sc-for></span>
+<span style="font-size: 12px; color: #5C5A72">{{ v.date }} 上传 · 直链拉取 {{ v.pulls }} 次</span>
+</span>
+<!-- 复制直链：复制该语言版本给 Facebook 用的下载链接（公网下载域名，即使页面从内网 IP 打开）；按钮变为“已复制直链”。拉取次数由后端在公网入口转发时计数 -->
+<button type="button" onClick="{{ v.copy }}" style="{{ v.copyStyle }}">{{ v.copyLabel }}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ dt.noVers }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 40px; border-radius: 18px; border: 1.5px dashed rgba(40,36,90,0.15); text-align: center; font-size: 14px; color: #5C5A72">还没有语言版本</div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- 上传原始素材面板（右侧滑出）：1 放到哪个文件夹（默认当前文件夹，可新建）→ 2 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”
+  上传日期由后台自动记录 -->
+<sc-if value="{{ panel }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.24); backdrop-filter: blur(3px); animation: fadeIn 0.25s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="up-title" style="position: absolute; top: 16px; right: 16px; bottom: 16px; width: 520px; z-index: 41; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 40px 90px -30px rgba(40,30,100,0.55); animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
+<div style="display: flex; align-items: center; gap: 12px; padding: 22px 24px 16px">
+<span style="width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); flex: none"></span>
+<div style="flex: 1">
+<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">上传原始素材</h2>
+<div style="font-size: 12px; color: #5C5A72; margin-top: 2px">广告素材</div>
+</div>
+<button type="button" onClick="{{ closeUpload }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 24px 20px; display: flex; flex-direction: column; gap: 22px">
+<div style="animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both">
+<div id="dir-label" style="font-size: 14px; font-weight: 800; color: #111318">1 · 放到哪个文件夹</div>
+<div role="radiogroup" aria-labelledby="dir-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+<sc-for list="{{ dirChoices }}" as="dc" hint-placeholder-count="2">
+<button type="button" role="radio" aria-checked="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>{{ dc.name }}</button>
+</sc-for>
+<sc-if value="{{ newDirClosed }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ openNewDir }}" style="display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; color: #5C5A72; cursor: pointer">+ 新建文件夹</button>
+</sc-if>
+</div>
+<sc-if value="{{ newDirOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; margin-top: 8px">
+<label style="flex: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新文件夹名称</span><input type="text" value="{{ newDirName }}" onChange="{{ onNewDirName }}" placeholder="文件夹名称" style="width: 100%; height: 42px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 14px; color: #111318; box-sizing: border-box"></label>
+<!-- 新建文件夹：名称为空则取消；同名不重复添加；新建后自动选中（需后端：在当前项目下创建文件夹） -->
+<button type="button" onClick="{{ addDir }}" style="height: 42px; padding: 0 14px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">添加</button>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 800; color: #111318">2 · 选择文件</span>
+<span style="font-size: 12px; color: #5C5A72">{{ queueSummary }}</span>
+</div>
+<button type="button" onClick="{{ addFiles }}" style="{{ dropStyle }}">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 6px 16px -6px rgba(46,38,120,0.3); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg></span>
+<span style="font-size: 15px; font-weight: 700; color: #111318">拖入视频或图片，或点击选择</span>
+<span style="font-size: 12px; color: #5C5A72">MP4 / MOV / JPG / PNG / WEBP，可多选</span>
+</button>
+<sc-if value="{{ queueError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="font-size: 13px; font-weight: 600; color: #B42318">请先添加要上传的文件</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ queue }}" as="q" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 16px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 8px 18px -14px rgba(46,38,120,0.4)">
+<span style="{{ q.thumb }}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; color: #111318; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{ q.name }}</span>
+<span style="{{ q.statusStyle }}">{{ q.status }}</span>
+</span>
+<span style="height: 6px; border-radius: 3px; background: rgba(40,36,90,0.08); overflow: hidden"><span style="{{ q.barStyle }}"></span></span>
+<span style="font-size: 11px; color: #5C5A72">{{ q.meta }}</span>
+</span>
+<sc-if value="{{ q.canRemove }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ q.remove }}" aria-label="移除" style="width: 32px; height: 32px; border-radius: 10px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55)">
+<span style="font-size: 12px; color: #5C5A72">上传到「{{ curDir }}」</span>
+<!-- 开始上传：没有文件时前端拦截并标红上传区；逐个上传并显示进度，全部完成后按钮变“完成”，新素材出现在列表顶部标“刚上传”
+  需后端：上传接口（内网直传，大文件建议分片 / 断点续传，返回进度所需信息）；上传日期由后台记录；返回新素材 id、封面地址 -->
+<button type="button" onClick="{{ startUpload }}" style="{{ startStyle }}">{{ startLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      folder: '全部', sortNew: true, panel: false,
+      dirs: ['默认目录'], dir: '默认目录', newDirOpen: false, newDirName: '',
+      queue: [], queueErr: false, uploading: false, seq: 1,
+      detail: null, view: null, playState: 'idle', copied: null,
+      items: [
+        ['OR-0319', '保温杯 · 办公桌场景', '0:18', '2026-12-08', '#40362A', '#8C7A5E', '#F1E4CC'],
+        ['OR-0318', '扫地机器人 · 客厅演示', '0:40', '2026-12-07', '#2E3A40', '#6D8590', '#E6EEF2'],
+        ['OR-0315', '夏季防晒 · 户外口播', '0:21', '2026-12-05', '#2F4A66', '#7FB2D9', '#FFE3A3'],
+        ['OR-0312', '护肤精华 · 实拍开箱', '0:28', '2026-12-02', '#2B3445', '#5C6FA8', '#F3D9C4'],
+        ['OR-0309', '咖啡机 · 厨房开箱', '0:15', '2026-11-28', '#3B2F2A', '#8A6A55', '#E9D3BE'],
+        ['OR-0301', '运动耳机 · 跑步实测', '0:32', '2026-11-20', '#1F3A33', '#4F8A75', '#D7F0E4']
+      ].map((r) => ({ code: r[0], title: r[1], dur: r[2], date: r[3], c: [r[4], r[5], r[6]], dir: '默认目录', isNew: false }))
+    };
+  }
+  componentWillUnmount() { clearInterval(this._timer); clearTimeout(this._load); }
+  renderVals() {
+    const s = this.state;
+    const thumb = (c, extra) => 'position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; '
+      + 'background: radial-gradient(ellipse 42% 22% at 50% 46%, ' + c[2] + ' 0 70%, transparent 72%), linear-gradient(180deg, ' + c[1] + ' 0%, ' + c[0] + ' 62%, ' + c[0] + ' 100%); ' + (extra || '');
+    // 文件夹标签：全部 + 各文件夹（按项目独立，只预置“默认目录”）
+    const tabs = ['全部'].concat(s.dirs);
+    const tabOn = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%)';
+    const tabOff = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #3B3566; background: rgba(255,255,255,0.7)';
+    const folderTabs = tabs.map((t) => ({
+      name: t, on: s.folder === t ? 'true' : 'false',
+      count: t === '全部' ? s.items.length : s.items.filter((x) => x.dir === t).length,
+      style: s.folder === t ? tabOn : tabOff,
+      countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
+      pick: () => this.setState({ folder: t })
+    }));
+    const list = s.items.filter((x) => s.folder === '全部' || x.dir === s.folder)
+      .slice().sort((a, b) => (s.sortNew ? (a.date < b.date ? 1 : -1) : (a.date > b.date ? 1 : -1)));
+    // 语言版本（示例）：[语言, 版本, 上传日期, 直链拉取次数, 各平台审核 {fb, tk, gg}: 'pass' | 'fail' | 未审核(省略), 不通过原因 {平台: 原因}]
+    const PLATS = [['fb', 'FB', 'Facebook'], ['tk', 'TK', 'TikTok'], ['gg', 'GG', 'Google']];
+    const VERS = {
+      'OR-0312': [['中文', 'v1', '12-03', 12, { fb: 'fail' }, { fb: '文案违规' }], ['中文', 'v2', '12-04', 34, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '12-08', 8, { fb: 'pass', tk: 'fail' }, { tk: '字幕遮挡商品' }], ['Español', 'v1', '12-05', 21, { fb: 'pass', gg: 'pass' }, {}]],
+      'OR-0315': [['中文', 'v1', '12-06', 12, { fb: 'fail', tk: 'fail' }, { fb: '夸大功效', tk: '夸大功效' }], ['中文', 'v2', '12-08', 2, {}, {}]],
+      'OR-0309': [['中文', 'v1', '11-29', 57, { fb: 'pass', tk: 'pass', gg: 'pass' }, {}], ['English', 'v1', '11-30', 11, { fb: 'fail' }, { fb: '字幕遮挡商品' }], ['English', 'v2', '12-02', 8, { fb: 'pass', tk: 'fail' }, { tk: '背景音乐版权' }], ['日本語', 'v1', '12-08', 5, { tk: 'pass' }, {}]],
+      'OR-0301': [['中文', 'v1', '11-21', 41, { fb: 'pass', tk: 'pass' }, {}], ['English', 'v1', '11-22', 63, { fb: 'pass', gg: 'fail' }, { gg: '落地页不符' }], ['Español', 'v1', '11-25', 9, { fb: 'fail' }, { fb: '背景音乐版权' }]],
+      'OR-0318': [['中文', 'v1', '12-08', 3, {}, {}]],
+      'OR-0319': []
+    };
+    const LS = { '中文': '中文', 'English': 'EN', 'Español': 'ES', '日本語': 'JP' };
+    // 每种语言的最新版本（卡片矩阵用）
+    const latest = (code) => {
+      const m = {};
+      (VERS[code] || []).forEach((v) => { m[v[0]] = v; });
+      return Object.keys(m).map((k) => m[k]);
+    };
+    const cellBase = 'height: 20px; border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; ';
+    const cellOf = (st) => st === 'pass' ? { text: '✓', style: cellBase + 'background: #DDF3E6; color: #146C3C' }
+      : st === 'fail' ? { text: '✕', style: cellBase + 'background: #FDE6D8; color: #B23A0B' }
+      : { text: '', style: cellBase + 'background: rgba(40,36,90,0.05)' };
+    const vstat = (code) => {
+      let pass = 0, fail = 0;
+      (VERS[code] || []).forEach((v) => PLATS.forEach((p) => { if (v[4][p[0]] === 'pass') pass++; if (v[4][p[0]] === 'fail') fail++; }));
+      return { n: (VERS[code] || []).length, pass, fail };
+    };
+    const items = list.map((x) => ({
+      ...x, date: x.date.slice(5).replace('-', '/'),
+      hasVers: latest(x.code).length > 0,
+      verCount: latest(x.code).length,
+      // 每个语言版本（取该语言最新版本）的通过率 = 通过的平台数 / 已审核的平台数；都没审核时显示 —
+      rates: latest(x.code).map((v) => {
+        const done = PLATS.filter((p) => v[4][p[0]]).length;
+        const ok = PLATS.filter((p) => v[4][p[0]] === 'pass').length;
+        const pct = done ? Math.round(ok * 100 / done) : null;
+        const col = pct === null ? '#B5BBC6' : pct >= 80 ? '#22B573' : pct >= 50 ? '#F0A020' : '#F0603A';
+        return {
+          lang: LS[v[0]] || v[0],
+          pct: pct === null ? '—' : pct + '%',
+          ring: 'width: 44px; height: 44px; border-radius: 50%; padding: 4px; box-sizing: border-box; display: flex; background: conic-gradient(' + col + ' ' + ((pct || 0) * 3.6) + 'deg, rgba(40,36,90,0.08) 0deg)',
+          inner: 'flex: 1; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: ' + (pct === null ? '#9AA0AC' : '#111318')
+        };
+      }),
+      aria: '查看 ' + x.title,
+      open: () => { clearTimeout(this._load); this.setState({ detail: x.code, view: null, playState: 'idle', copied: null }); },
+      cover: 'position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse 40% 26% at 50% 44%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)',
+      cardStyle: 'display: flex; flex-direction: column; align-items: stretch; padding: 8px; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.8); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 12px 24px -20px rgba(46,38,120,0.45)'
+    }));
+
+    // —— 上传面板 ——
+    const pill = (on) => 'display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; '
+      + (on ? 'border: 1.5px solid #6A5BFF; background: linear-gradient(150deg, #FFFFFF, #EFEBFF); color: #2A2266; box-shadow: 0 8px 18px -12px rgba(106,91,255,0.7)' : 'border: 1.5px solid rgba(255,255,255,0.95); background: rgba(255,255,255,0.75); color: #111318');
+    const dirChoices = s.dirs.map((d) => ({ name: d, checked: s.dir === d ? 'true' : 'false', style: pill(s.dir === d), pick: () => this.setState({ dir: d }) }));
+    const sample = [
+      ['新品口红 · 试色口播.mp4', '186 MB · 0:34', ['#3A2433', '#A55A7A', '#F7C9D6']],
+      ['厨房刀具 · 切配实拍.mov', '242 MB · 0:41', ['#2C2F2A', '#6E7A5E', '#E4EBD2']],
+      ['宠物零食 · 开箱封面.jpg', '3.2 MB · 图片', ['#3A3226', '#B08A55', '#FBE6C2']],
+      ['户外背包 · 徒步口播.mp4', '158 MB · 0:27', ['#24343E', '#5B8AA0', '#D9EEF6']]
+    ];
+    const done = s.queue.filter((q) => q.p >= 100).length;
+    const queue = s.queue.map((q, i) => ({
+      name: q.name, meta: q.meta,
+      thumb: thumb(q.c, 'width: 40px; flex: none; border-radius: 8px'),
+      status: q.p >= 100 ? '已完成' : (s.uploading ? q.p + '%' : '等待上传'),
+      statusStyle: 'font-size: 12px; font-weight: 700; white-space: nowrap; color: ' + (q.p >= 100 ? '#1C8B5A' : (s.uploading ? '#5B4BFF' : '#5C5A72')),
+      barStyle: 'display: block; height: 6px; border-radius: 3px; transition: width 0.3s ease; width: ' + q.p + '%; background: ' + (q.p >= 100 ? 'linear-gradient(90deg, #34C38F, #1C8B5A)' : 'linear-gradient(90deg, #6A5BFF, #B07CFF)'),
+      canRemove: !s.uploading && q.p < 100,
+      remove: () => this.setState({ queue: this.state.queue.filter((_, j) => j !== i) })
+    }));
+    const allDone = s.queue.length > 0 && done === s.queue.length;
+    const startBase = 'margin-left: auto; height: 46px; padding: 0 24px; border-radius: 14px; border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; ';
+    // —— 原始素材详情 ——
+    const cur = s.items.find((x) => x.code === s.detail);
+    let dt = {}, player = {};
+    if (cur) {
+      const vs = (VERS[cur.code] || []).map((v, i) => ({ lang: v[0], ver: v[1], date: v[2], pulls: v[3], rv: v[4], why: v[5], id: cur.code + '-' + i }));
+      const st = vstat(cur.code);
+      const tint = { '中文': '#C0392B', 'English': '#2D5BD0', 'Español': '#C98A12', '日本語': '#8E44AD' };
+      const langs = [];
+      vs.forEach((v) => { if (!langs.includes(v.lang)) langs.push(v.lang); });
+      const groups = langs.map((l) => {
+        const list2 = vs.filter((v) => v.lang === l);
+        return {
+          lang: l, count: list2.length,
+          vers: list2.map((v) => {
+            const viewing = s.view === v.id;
+            const copied = s.copied === v.id;
+            return {
+              ver: v.ver, pulls: v.pulls, date: v.date.replace('-', '/'),
+              // 只显示已审核的平台；未审核不显示
+              plats: PLATS.filter((p) => v.rv[p[0]]).map((p) => ({
+                text: p[2] + (v.rv[p[0]] === 'pass' ? ' ✓ 通过' : ' ✕ ' + (v.why[p[0]] || '不通过')),
+                style: 'font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; ' + (v.rv[p[0]] === 'pass' ? 'background: #E4F6EC; color: #146C3C' : 'background: #FDEBE0; color: #B23A0B')
+              })),
+              rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 16px; background: ' + (viewing ? 'linear-gradient(150deg, #FFFFFF, #EFEBFF)' : 'rgba(255,255,255,0.85)') + '; border: 1.5px solid ' + (viewing ? '#6A5BFF' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 8px 18px -14px rgba(46,38,120,0.4)',
+              thumb: thumb([cur.c[0], tint[v.lang] || cur.c[1], cur.c[2]], 'width: 40px; flex: none; border: 0; padding: 0; cursor: pointer; border-radius: 8px'),
+              viewAria: '在播放器查看 ' + v.lang + ' ' + v.ver,
+              view: () => { clearTimeout(this._load); this.setState({ view: v.id, playState: 'idle' }); },
+              copyLabel: copied ? '已复制直链' : '复制直链',
+              copyStyle: 'height: 34px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; ' + (copied ? 'border: 1px solid #6A5BFF; background: rgba(106,91,255,0.1); color: #4A3BD6' : 'border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; color: #111318'),
+              copy: () => this.setState({ copied: v.id })
+            };
+          })
+        };
+      });
+      dt = {
+        code: cur.code, title: cur.title, date: cur.date.slice(5).replace('-', '/'), folder: cur.dir,
+        verCount: vs.length, nPass: st.pass, nFail: st.fail, groups, noVers: vs.length === 0
+      };
+      const vv = vs.find((v) => v.id === s.view);
+      const colors = vv ? [cur.c[0], tint[vv.lang] || cur.c[1], cur.c[2]] : cur.c;
+      player = {
+        frame: thumb(colors, 'border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(20,16,60,0.6)' + (s.playState === 'playing' ? '; filter: saturate(1.15) brightness(1.05)' : '')),
+        idle: s.playState === 'idle', loading: s.playState === 'loading', playing: s.playState === 'playing',
+        label: vv ? vv.lang + ' ' + vv.ver : '原始素材',
+        dur: cur.dur, isVersion: !!vv
+      };
+    }
+    return {
+      detailOpen: !!cur, dt, player,
+      platformHeads: PLATS.map((p) => p[1]),
+      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, view: null, playState: 'idle' }); },
+      // 点播放才请求视频：idle → loading（拉取视频流）→ playing
+      play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
+      pause: () => this.setState({ playState: 'idle' }),
+      showRaw: () => { clearTimeout(this._load); this.setState({ view: null, playState: 'idle' }); },
+      folderTabs, items, listCount: list.length,
+      sortLabel: s.sortNew ? '上传日期 · 最新在前' : '上传日期 · 最早在前',
+      toggleSort: () => this.setState({ sortNew: !this.state.sortNew }),
+      panel: s.panel,
+      openUpload: () => this.setState({ panel: true, dir: this.state.folder === '全部' ? '默认目录' : this.state.folder, queue: [], queueErr: false, uploading: false }),
+      closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false, newDirOpen: false }); },
+      dirChoices, curDir: s.dir,
+      newDirOpen: s.newDirOpen, newDirClosed: !s.newDirOpen, newDirName: s.newDirName,
+      openNewDir: () => this.setState({ newDirOpen: true, newDirName: '' }),
+      onNewDirName: (e) => this.setState({ newDirName: e.target.value }),
+      addDir: () => {
+        const n = (this.state.newDirName || '').trim();
+        if (!n) { this.setState({ newDirOpen: false }); return; }
+        const dirs = this.state.dirs.includes(n) ? this.state.dirs : this.state.dirs.concat(n);
+        this.setState({ dirs, dir: n, newDirOpen: false, newDirName: '' });
+      },
+      dropStyle: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 200px; border-radius: 20px; font: inherit; cursor: pointer; '
+        + (s.queueErr ? 'border: 2px dashed #F04438; background: #FFF5F4' : 'border: 2px dashed rgba(106,91,255,0.35); background: linear-gradient(160deg, rgba(255,255,255,0.8), rgba(238,234,255,0.7))'),
+      queueErr: s.queueErr, queueError: s.queueErr,
+      addFiles: () => {
+        if (this.state.uploading) return;
+        const k = this.state.queue.length;
+        const add = [sample[k % 4], sample[(k + 1) % 4]].map((f) => ({ name: f[0], meta: f[1], c: f[2], p: 0 }));
+        this.setState({ queue: this.state.queue.concat(add), queueErr: false });
+      },
+      queue,
+      queueSummary: s.queue.length ? (done + ' / ' + s.queue.length + ' 已完成') : '',
+      startLabel: allDone ? '完成' : (s.uploading ? '上传中…' : '开始上传'),
+      startStyle: startBase + (s.uploading
+        ? 'color: #FFFFFF; background: linear-gradient(140deg, #6A5BFF, #B07CFF); opacity: 0.85'
+        : 'color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55)'),
+      startUpload: () => {
+        const st = this.state;
+        if (st.uploading) return;
+        if (allDone) { this.setState({ panel: false, queue: [] }); return; }
+        if (!st.queue.length) { this.setState({ queueErr: true }); return; }
+        this.setState({ uploading: true });
+        clearInterval(this._timer);
+        this._timer = setInterval(() => {
+          const q = this.state.queue.map((x, i) => ({ ...x, p: Math.min(100, x.p + 9 + ((i * 7) % 11)) }));
+          if (q.every((x) => x.p >= 100)) {
+            clearInterval(this._timer);
+            let n = this.state.seq;
+            const today = '2026-12-09';
+            const added = q.map((x) => ({ code: 'OR-' + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, c: x.c, dir: this.state.dir, isNew: true }));
+            this.setState({ queue: q, uploading: false, seq: n, items: added.concat(this.state.items.map((it) => ({ ...it, isNew: false }))) });
+          } else {
+            this.setState({ queue: q });
+          }
+        }, 260);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
