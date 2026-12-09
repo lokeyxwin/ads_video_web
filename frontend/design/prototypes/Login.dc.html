@@ -16,7 +16,6 @@ a{color:#16161D}a:hover{color:#5A5A66}
 @keyframes enterSwing{0%{opacity:0;transform:translateY(-560px) rotate(28deg) skewX(22deg)}10%{opacity:1}38%{transform:translateY(-170px) rotate(-14deg) skewX(-16deg)}60%{transform:translateY(0) rotate(5deg) skewX(8deg)}74%{transform:scale(1.05,0.93) rotate(-1deg)}88%{transform:scale(0.99,1.02)}100%{opacity:1;transform:none}}
 @keyframes enterBlob{0%{opacity:0;transform:translate(-300px,-230px) rotate(-70deg) scale(0.16,0.3)}10%{opacity:1}42%{transform:translate(-110px,-150px) rotate(24deg) scale(0.2,0.3)}70%{transform:translate(0,0) rotate(0) scale(1.06,0.94)}86%{transform:scale(0.98,1.03)}100%{opacity:1;transform:none}}
 @keyframes enterRise{0%{transform:translateY(105%) scale(1,0.45)}46%{transform:translateY(0) scale(1,0.52)}70%{transform:scale(0.95,1.08)}86%{transform:scale(1.03,0.97)}100%{transform:none}}
-@keyframes wipe{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
 @keyframes faceIn{from{opacity:0}to{opacity:1}}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
 @keyframes hop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.07,0.9)}46%{transform:translateY(-30px) scale(0.95,1.07)}70%{transform:translateY(0) scale(1.06,0.93)}84%{transform:translateY(0) scale(0.99,1.01)}100%{transform:translateY(0) scale(1,1)}}
@@ -46,7 +45,6 @@ a{color:#16161D}a:hover{color:#5A5A66}
 <div onMouseMove="{{ onMove }}" style="position: relative; overflow: hidden; width: 100%; min-height: 1080px; display: flex; flex-wrap: wrap; background: #EEEDF2; font-family: 'Poppins', 'Noto Sans SC', sans-serif; color: #16161D">
 
 <!-- 入场：品牌色整屏向上揭开（0.55s），随后角色依次入场：高块从左侧以小方块旋转滑入再向上拉长；胶囊从上方掉落并像软条一样甩动；宽块从左上以小团飞入后变大；小圆从地面升起再拉伸；落地都有挤压回弹，脸在落稳后出现 -->
-<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; background: #3049FF; pointer-events: none; animation: wipe 0.55s cubic-bezier(0.7, 0, 0.3, 1) 0.15s both"></div>
 <section aria-hidden="true" style="position: relative; flex: 1 1 620px; min-height: 1080px">
 <div style="{{ stageStyle }}">
 <sc-for list="{{ chars }}" as="c" hint-placeholder-count="4">
@@ -133,12 +131,12 @@ class Component extends DCLogic {
     const mx = s.px * s.w, my = s.py * s.h;
     const formX = s.w * 0.78, formY = s.h * 0.42;
     // 每个角色在各状态下的表情各不相同：[眼睛, 嘴]
-    // 眼睛：open 睁眼 / wide 睁大 / half 半眯（偷看）/ arcUp 笑眼 / arcDown 闭眼 / squint >< 紧闭 / up 往上看 / side 往旁边看
-    // 嘴：line 一字 / smile 微笑 / grin 咧嘴笑 / o 小圆嘴 / frown 皱眉 / smirk 歪嘴
+    // 眼睛：open 睁眼 / wide 睁大 / half 半眯（偷看）/ sneak 压扁斜瞟（偷看）/ arcUp 笑眼 / arcDown 闭眼 / squint >< 紧闭 / up 往上看 / side 往旁边看
+    // 嘴：tiny 偏向一侧的小圆嘴 / line 一字 / smile 微笑 / grin 咧嘴笑 / o 小圆嘴 / frown 皱眉 / smirk 歪嘴
     const FACES = {
       cobalt: { follow: ['open', 'line'], look: ['wide', 'o'], peek: ['half', 'smirk'], away: ['squint', 'line'], sad: ['wide', 'o'], happy: ['arcUp', 'grin'] },
       coral: { follow: ['open', 'smile'], look: ['open', 'grin'], peek: ['wide', 'o'], away: ['up', 'o'], sad: ['squint', 'o'], happy: ['arcUp', 'grin'] },
-      lilac: { follow: ['open', 'smile'], look: ['open', 'smile'], peek: ['half', 'smile'], away: ['arcDown', 'smile'], sad: ['up', 'smirk'], happy: ['arcUp', 'smile'] },
+      lilac: { follow: ['open', 'smile'], look: ['open', 'smile'], peek: ['sneak', 'tiny'], away: ['arcDown', 'smile'], sad: ['up', 'smirk'], happy: ['arcUp', 'smile'] },
       lemon: { follow: ['open', 'line'], look: ['wide', 'smirk'], peek: ['open', 'line'], away: ['side', 'smirk'], sad: ['wide', 'o'], happy: ['wide', 'grin'] }
     };
     // 显示密码时不偷看（都转开）；输入账号、隐藏状态输入密码时可以看 / 偷看表单
@@ -168,6 +166,7 @@ class Component extends DCLogic {
       let pX = nx * 4, pY = ny * 4;
       if (eyeKind === 'up') { pX = 1.5; pY = -5; }
       if (eyeKind === 'side') { pX = -5.5; pY = 0; }
+      if (eyeKind === 'sneak') { fX = 18; fY = -6; }
       if (mode === 'sad' && eyeKind === 'wide') { pX = 3; pY = 0; }
       const ink = '#16161D';
       const eye = (side) => {
@@ -176,6 +175,10 @@ class Component extends DCLogic {
         }
         if (eyeKind === 'squint') {
           return { outer: 'display: block; width: 10px; height: 10px; box-sizing: border-box; border-top: 3px solid ' + ink + '; border-right: 3px solid ' + ink + '; transform: rotate(' + (side === 0 ? 45 : -135) + 'deg)', pupil: 'display: none' };
+        }
+        if (eyeKind === 'sneak') {
+          // 偷看：眼睛压扁成上平下圆的小缝，整体斜瞟向右侧表单
+          return { outer: 'display: block; width: 12px; height: 7px; border-radius: 1px 1px 7px 7px; background: ' + ink + '; transform: translate(5px, -2px) rotate(' + (side === 0 ? 10 : -6) + 'deg); transition: transform 0.2s ease-out, height 0.2s', pupil: 'display: none' };
         }
         const size = eyeKind === 'wide' ? (white ? 23 : 13) : (white ? 18 : 10);
         const h = eyeKind === 'half' ? Math.round(size * 0.5) : size;
@@ -197,6 +200,7 @@ class Component extends DCLogic {
         grin: m0 + 'width: 22px; height: 11px; border-radius: 0 0 12px 12px; background: ' + ink,
         o: m0 + 'width: 9px; height: 11px; border-radius: 50%; background: ' + ink,
         frown: m0 + 'width: 18px; height: 9px; border: 3px solid ' + ink + '; border-bottom: 0; border-radius: 10px 10px 0 0',
+        tiny: m0 + 'width: 7px; height: 7px; border-radius: 50%; background: ' + ink + '; transform: translateX(7px)',
         smirk: m0 + 'width: 15px; height: 3px; border-radius: 2px; background: ' + ink + '; transform: rotate(-14deg) translateX(3px)'
       };
       let react = '';
