@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EEEDF2}
+a{color:#16161D}a:hover{color:#5A5A66}
+@keyframes enterTall{0%{opacity:0;transform:translate(-340px,-80px) rotate(-32deg) scale(0.72,0.33)}12%{opacity:1}38%{transform:translate(0,0) rotate(7deg) scale(0.72,0.33)}50%{transform:translate(0,0) rotate(0) scale(0.8,0.31)}70%{transform:scale(0.95,1.07)}84%{transform:scale(1.03,0.97)}100%{opacity:1;transform:none}}
+@keyframes enterSwing{0%{opacity:0;transform:translateY(-560px) rotate(28deg) skewX(22deg)}10%{opacity:1}38%{transform:translateY(-170px) rotate(-14deg) skewX(-16deg)}60%{transform:translateY(0) rotate(5deg) skewX(8deg)}74%{transform:scale(1.05,0.93) rotate(-1deg)}88%{transform:scale(0.99,1.02)}100%{opacity:1;transform:none}}
+@keyframes enterBlob{0%{opacity:0;transform:translate(-300px,-230px) rotate(-70deg) scale(0.16,0.3)}10%{opacity:1}42%{transform:translate(-110px,-150px) rotate(24deg) scale(0.2,0.3)}70%{transform:translate(0,0) rotate(0) scale(1.06,0.94)}86%{transform:scale(0.98,1.03)}100%{opacity:1;transform:none}}
+@keyframes enterRise{0%{transform:translateY(105%) scale(1,0.45)}46%{transform:translateY(0) scale(1,0.52)}70%{transform:scale(0.95,1.08)}86%{transform:scale(1.03,0.97)}100%{transform:none}}
+@keyframes wipe{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes faceIn{from{opacity:0}to{opacity:1}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes hop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.07,0.9)}46%{transform:translateY(-30px) scale(0.95,1.07)}70%{transform:translateY(0) scale(1.06,0.93)}84%{transform:translateY(0) scale(0.99,1.01)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes oops{0%{transform:translateY(0) scale(1,1)}16%{transform:translateY(-14px) scale(0.95,1.06)}34%{transform:translateY(0) scale(1.05,0.95)}52%{transform:translateY(-3px) scale(0.99,1.01)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes flashRed{0%,100%{background:rgba(217,45,32,0)}50%{background:rgba(217,45,32,0.14)}}
+@keyframes nod{0%,100%{transform:translateY(0)}35%{transform:translateY(7px) scaleY(0.96)}65%{transform:translateY(-3px) scaleY(1.01)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(0.08)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes formShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+</style>
+</helmet>
+<!-- 登录页 · 情感化微交互（角色为本项目原创：钴蓝高块、珊瑚色胶囊、雾紫宽块、柠檬小圆）
+  动作原理：
+    · 角色是“软积木”：底部固定，身体按目标方向做错切弯曲（skewX，最大约 14°），停下时带回弹，不旋转、不变形脸
+    · 脸在身体里朝目标平移（最多约 14px），瞳孔在眼眶里再移动一层，形成层次
+    · 进入页面：见舞台前的入场注释；左侧舞台随窗口等比缩放（0.55–1.35 倍），眼睛朝向按缩放后的位置计算
+    · 待机：轻微呼吸，鼠标移动时看向鼠标
+  状态（每个角色表情各不相同，见脚本 FACES）：
+    输入账号：全部弯向表单看输入框；填完离开：一起点头 + 笑
+    隐藏状态输入密码：全部弯向表单偷看（半眯眼、歪嘴等）
+    显示密码：全部弯离表单、不看（紧闭眼、望天、闭眼、斜眼）
+    登录失败：角色“哦豁”——吓一跳往上蹦再落地、往后仰，睁大眼 / 小圆嘴（各自不同）；密码框闪红三下、下划线变红，表单抖动并提示
+    登录成功：依次跳起（挤压拉伸）+ 笑，按钮变绿
+  实现建议：CSS transform + transition 即可（本原型做法）；需更复杂逐帧时用 Lottie
+  需后端：登录接口（账号 + 密码 + 是否 30 天免登录），返回登录态；忘记密码、申请开通流程待定
+  原型里密码少于 6 位视为失败，仅演示 -->
+<div onMouseMove="{{ onMove }}" style="position: relative; overflow: hidden; width: 100%; min-height: 900px; display: flex; flex-wrap: wrap; background: #EEEDF2; font-family: 'Poppins', 'Noto Sans SC', sans-serif; color: #16161D">
+
+<!-- 入场：品牌色整屏向上揭开（0.55s），随后角色依次入场：高块从左侧以小方块旋转滑入再向上拉长；胶囊从上方掉落并像软条一样甩动；宽块从左上以小团飞入后变大；小圆从地面升起再拉伸；落地都有挤压回弹，脸在落稳后出现 -->
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; background: #3049FF; pointer-events: none; animation: wipe 0.55s cubic-bezier(0.7, 0, 0.3, 1) 0.15s both"></div>
+<section aria-hidden="true" style="position: relative; flex: 1 1 620px; min-height: 900px">
+<div style="{{ stageStyle }}">
+<sc-for list="{{ chars }}" as="c" hint-placeholder-count="4">
+<div style="{{ c.drop }}">
+<div style="{{ c.react }}">
+<div style="{{ c.body }}">
+<div style="{{ c.face }}">
+<div style="{{ c.eyesRow }}">
+<sc-for list="{{ c.eyes }}" as="e" hint-placeholder-count="2">
+<span style="{{ e.outer }}"><span style="{{ e.pupil }}"></span></span>
+</sc-for>
+</div>
+<span style="{{ c.mouth }}"></span>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="position: relative; flex: 1 1 460px; display: flex; padding: 10px; box-sizing: border-box">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 26px; background: #FFFFFF; padding: 48px 24px 32px; box-sizing: border-box; min-height: 880px">
+<form onSubmit="{{ submit }}" style="{{ formStyle }}">
+<div style="display: flex; justify-content: center"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="9" width="36" height="26" rx="8" fill="#16161D"></rect><path d="M18 16.5v11l9-5.5z" fill="#FFFFFF"></path></svg></div>
+<h1 style="margin: 34px 0 0; text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 0.01em">欢迎回来！</h1>
+<div style="margin-top: 10px; text-align: center; font-size: 14px; color: #6B6B76">请输入你的账号信息</div>
+
+<label style="display: block; margin-top: 44px">
+<span style="display: block; font-size: 12px; font-weight: 500">账号</span>
+<input type="text" autocomplete="username" value="{{ user }}" onChange="{{ onUser }}" onFocus="{{ focusUser }}" onBlur="{{ blurUser }}" placeholder="邮箱或工号" style="{{ userInput }}">
+</label>
+
+<label style="display: block; margin-top: 26px">
+<span style="display: block; font-size: 12px; font-weight: 500">密码</span>
+<span style="position: relative; display: block">
+<input type="{{ passType }}" autocomplete="current-password" value="{{ pass }}" onChange="{{ onPass }}" onFocus="{{ focusPass }}" onBlur="{{ blurField }}" placeholder="请输入密码" style="{{ passInput }}">
+<button type="button" onClick="{{ toggleShow }}" aria-label="{{ showLabel }}" aria-pressed="{{ showPressed }}" style="position: absolute; right: -6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #16161D">
+<sc-if value="{{ showPass }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3" fill="currentColor"></circle></svg></sc-if>
+<sc-if value="{{ hidePass }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.9 9.9 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></sc-if>
+</button>
+</span>
+</label>
+
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="margin-top: 10px; font-size: 13px; font-weight: 500; color: #D92D20">{{ errorText }}</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 18px">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer"><input type="checkbox" checked="{{ remember }}" onChange="{{ toggleRemember }}" style="width: 16px; height: 16px; accent-color: #16161D; margin: 0">30 天内免登录</label>
+<a href="#" style="font-size: 13px; color: #8A8A96; text-decoration: none">忘记密码？</a>
+</div>
+
+<button type="submit" style="{{ submitStyle }}">{{ submitLabel }}</button>
+</form>
+<div style="margin-top: auto; padding-top: 48px; font-size: 13px; color: #6B6B76">还没有账号？<a href="#" style="font-weight: 700; text-decoration: none">申请开通</a></div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { px: 0.7, py: 0.42, w: 1440, h: 900, field: null, user: '', pass: '', showPass: false, remember: true, result: null, shake: false, nod: false, errorText: '' };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._n); }
+  renderVals() {
+    const s = this.state;
+    const fail = s.result === 'fail';
+    const ok = s.result === 'ok';
+    const pw = s.field === 'pass';
+    // 原创角色：位置 / 尺寸 / 颜色 / 圆角 / 脸的位置 / 眼睛类型 / 掉落顺序和初始旋转
+    const defs = [
+      { id: 'cobalt', x: 92, w: 168, h: 360, z: 1, bg: '#3049FF', radius: '18px 18px 4px 4px', fx: 98, fy: 46, eye: 'white', gap: 20, peek: true, mouth: 'line', enter: 'enterTall', dur: 1.35, delay: 0.35 },
+      { id: 'coral', x: 236, w: 116, h: 262, z: 2, bg: '#FF6A55', radius: '58px 58px 4px 4px', fx: 52, fy: 58, eye: 'dot', gap: 18, mouth: 'smile', enter: 'enterSwing', dur: 1.4, delay: 0.5 },
+      { id: 'lilac', x: 0, w: 272, h: 150, z: 3, bg: '#B8A6FF', radius: '76px 76px 4px 4px', fx: 150, fy: 44, eye: 'dot', gap: 26, mouth: 'smile', cheek: true, enter: 'enterBlob', dur: 1.25, delay: 0.42 },
+      { id: 'lemon', x: 330, w: 150, h: 170, z: 3, bg: '#FFC93C', radius: '75px 75px 4px 4px', fx: 72, fy: 50, eye: 'white', gap: 14, mouth: 'line', enter: 'enterRise', dur: 1.2, delay: 0.62 }
+    ];
+    // 窗口适配：左侧舞台按可用宽高等比缩放（基准 500×400，留边距）
+    const leftW = s.w >= 1080 ? s.w * 0.57 : s.w;
+    const k = Math.max(0.55, Math.min(1.35, Math.min((leftW - 80) / 520, (s.h - 160) / 440)));
+    const stageLeft = (leftW - 500 * k) / 2, stageTop = s.h * 0.56 - 200 * k;
+    const mx = s.px * s.w, my = s.py * s.h;
+    const formX = s.w * 0.78, formY = s.h * 0.42;
+    // 每个角色在各状态下的表情各不相同：[眼睛, 嘴]
+    // 眼睛：open 睁眼 / wide 睁大 / half 半眯（偷看）/ arcUp 笑眼 / arcDown 闭眼 / squint >< 紧闭 / up 往上看 / side 往旁边看
+    // 嘴：line 一字 / smile 微笑 / grin 咧嘴笑 / o 小圆嘴 / frown 皱眉 / smirk 歪嘴
+    const FACES = {
+      cobalt: { follow: ['open', 'line'], look: ['wide', 'o'], peek: ['half', 'smirk'], away: ['squint', 'line'], sad: ['wide', 'o'], happy: ['arcUp', 'grin'] },
+      coral: { follow: ['open', 'smile'], look: ['open', 'grin'], peek: ['wide', 'o'], away: ['up', 'o'], sad: ['squint', 'o'], happy: ['arcUp', 'grin'] },
+      lilac: { follow: ['open', 'smile'], look: ['open', 'smile'], peek: ['half', 'smile'], away: ['arcDown', 'smile'], sad: ['up', 'smirk'], happy: ['arcUp', 'smile'] },
+      lemon: { follow: ['open', 'line'], look: ['wide', 'smirk'], peek: ['open', 'line'], away: ['side', 'smirk'], sad: ['wide', 'o'], happy: ['wide', 'grin'] }
+    };
+    // 显示密码时不偷看（都转开）；输入账号、隐藏状态输入密码时可以看 / 偷看表单
+    const passShown = s.showPass && (pw || s.pass.length > 0);
+    const chars = defs.map((d, i) => {
+      const cx = stageLeft + (d.x + d.fx) * k, cy = stageTop + (400 - d.h + d.fy) * k;
+      let tx = mx, ty = my, mode = 'follow';
+      if (s.field === 'user') { tx = formX; ty = formY; mode = 'look'; }
+      else if (pw && !s.showPass) { tx = formX; ty = formY + 70; mode = 'peek'; }
+      if (passShown && (pw || !s.field)) { tx = -600; ty = cy - 120; mode = 'away'; }
+      if (fail && !s.field) mode = 'sad';
+      if (ok) mode = 'happy';
+      if (s.nod && mode === 'follow') mode = 'happy';
+      const dx = tx - cx, dy = ty - cy;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const nx = dx / dist, ny = dy / dist;
+      // 弯曲：偷看最明显，看表单 / 转开次之，跟随鼠标轻微
+      const maxSkew = mode === 'peek' ? 15 : (mode === 'look' || mode === 'away') ? 11 : 5;
+      let skew = -nx * maxSkew;
+      if (mode === 'sad') skew = 6 + i;
+      if (mode === 'happy') skew = 0;
+      let fX = nx * 14, fY = ny * 8;
+      if (mode === 'sad') { fX = 6; fY = -6; }
+      if (mode === 'happy') { fX = 0; fY = -4; }
+      const [eyeKind, mouthKind] = FACES[d.id][mode];
+      const white = d.eye === 'white';
+      let pX = nx * 4, pY = ny * 4;
+      if (eyeKind === 'up') { pX = 1.5; pY = -5; }
+      if (eyeKind === 'side') { pX = -5.5; pY = 0; }
+      if (mode === 'sad' && eyeKind === 'wide') { pX = 3; pY = 0; }
+      const ink = '#16161D';
+      const eye = (side) => {
+        if (eyeKind === 'arcUp' || eyeKind === 'arcDown') {
+          return { outer: 'display: block; width: ' + (white ? 16 : 12) + 'px; height: 8px; box-sizing: border-box; border: 3px solid ' + ink + '; ' + (eyeKind === 'arcUp' ? 'border-bottom: 0; border-radius: 10px 10px 0 0' : 'border-top: 0; border-radius: 0 0 10px 10px'), pupil: 'display: none' };
+        }
+        if (eyeKind === 'squint') {
+          return { outer: 'display: block; width: 10px; height: 10px; box-sizing: border-box; border-top: 3px solid ' + ink + '; border-right: 3px solid ' + ink + '; transform: rotate(' + (side === 0 ? 45 : -135) + 'deg)', pupil: 'display: none' };
+        }
+        const size = eyeKind === 'wide' ? (white ? 23 : 13) : (white ? 18 : 10);
+        const h = eyeKind === 'half' ? Math.round(size * 0.5) : size;
+        if (white) {
+          return {
+            outer: 'display: flex; align-items: ' + (eyeKind === 'half' ? 'flex-end' : 'center') + '; justify-content: center; overflow: hidden; width: ' + size + 'px; height: ' + h + 'px; border-radius: ' + (eyeKind === 'half' ? '2px 2px ' + size + 'px ' + size + 'px' : '50%') + '; background: #FFFFFF; transition: width 0.2s, height 0.2s' + (eyeKind === 'open' ? '; animation: blink ' + (4.4 + i * 1.1) + 's infinite ' + (1.4 + i * 0.6) + 's' : ''),
+            pupil: 'width: ' + (eyeKind === 'wide' ? 9 : 8) + 'px; height: ' + (eyeKind === 'wide' ? 9 : 8) + 'px; flex: none; border-radius: 50%; background: ' + ink + '; transform: translate(' + pX.toFixed(1) + 'px, ' + (eyeKind === 'half' ? 0 : pY).toFixed(1) + 'px); transition: transform 0.2s ease-out'
+          };
+        }
+        return {
+          outer: 'display: block; width: ' + size + 'px; height: ' + h + 'px; border-radius: ' + (eyeKind === 'half' ? '1px 1px ' + size + 'px ' + size + 'px' : '50%') + '; background: ' + ink + '; transform: translate(' + (pX * 0.6).toFixed(1) + 'px, ' + (pY * 0.6).toFixed(1) + 'px); transition: transform 0.2s ease-out, height 0.2s' + (eyeKind === 'open' ? '; animation: blink ' + (5 + i) + 's infinite ' + (2 + i * 0.5) + 's' : ''),
+          pupil: 'display: none'
+        };
+      };
+      const m0 = 'display: block; margin: 8px auto 0; box-sizing: border-box; transition: all 0.25s ease; ';
+      const MOUTH = {
+        line: m0 + 'width: 16px; height: 3px; border-radius: 2px; background: ' + ink,
+        smile: m0 + 'width: 16px; height: 8px; border: 3px solid ' + ink + '; border-top: 0; border-radius: 0 0 10px 10px',
+        grin: m0 + 'width: 22px; height: 11px; border-radius: 0 0 12px 12px; background: ' + ink,
+        o: m0 + 'width: 9px; height: 11px; border-radius: 50%; background: ' + ink,
+        frown: m0 + 'width: 18px; height: 9px; border: 3px solid ' + ink + '; border-bottom: 0; border-radius: 10px 10px 0 0',
+        smirk: m0 + 'width: 15px; height: 3px; border-radius: 2px; background: ' + ink + '; transform: rotate(-14deg) translateX(3px)'
+      };
+      let react = '';
+      if (mode === 'sad' && s.shake) react = 'animation: oops 0.7s cubic-bezier(0.34, 1.3, 0.64, 1) ' + (i * 0.04) + 's both';
+      else if (mode === 'sad') react = '';
+      else if (ok) react = 'animation: hop 0.75s cubic-bezier(0.34, 1.3, 0.64, 1) ' + (i * 0.08) + 's';
+      else if (s.nod) react = 'animation: nod 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) ' + (i * 0.06) + 's';
+      else react = 'animation: breathe ' + (3.2 + i * 0.4) + 's ease-in-out infinite ' + (1.2 + i * 0.3) + 's';
+      return {
+        drop: 'position: absolute; bottom: 0; left: ' + d.x + 'px; width: ' + d.w + 'px; height: ' + d.h + 'px; z-index: ' + d.z + '; transform-origin: 50% 100%; animation: ' + d.enter + ' ' + d.dur + 's cubic-bezier(0.33, 0.9, 0.4, 1) ' + d.delay + 's both',
+        react: 'width: 100%; height: 100%; transform-origin: 50% 100%; ' + react,
+        body: 'position: relative; width: 100%; height: 100%; border-radius: ' + d.radius + '; background: ' + d.bg + '; transform-origin: 50% 100%; transform: skewX(' + skew.toFixed(2) + 'deg); transition: transform 0.7s cubic-bezier(0.34, 1.25, 0.64, 1)',
+        face: 'position: absolute; left: ' + d.fx + 'px; top: ' + d.fy + 'px; animation: faceIn 0.3s ease ' + (d.delay + d.dur * 0.6).toFixed(2) + 's both; transform: translate(-50%, 0) translate(' + fX.toFixed(1) + 'px, ' + fY.toFixed(1) + 'px) skewX(' + (-skew * 0.6).toFixed(2) + 'deg); transition: transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1)',
+        eyesRow: 'display: flex; align-items: center; justify-content: center; gap: ' + d.gap + 'px; height: 24px',
+        eyes: [eye(0), eye(1)],
+        mouth: MOUTH[mouthKind]
+      };
+    });
+    const line = (pr, c) => 'display: block; width: 100%; height: 48px; padding: 0 ' + pr + 'px 0 0; border: 0; border-bottom: 1.5px solid ' + c + '; border-radius: 0; background: transparent; font: inherit; font-size: 18px; color: #16161D; outline: none; box-sizing: border-box; transition: border-color 0.2s';
+    return {
+      chars,
+      // 地面以下裁掉（从地面升起的入场不会露出），上方和左右留足空间给掉落 / 飞入
+      stageStyle: 'position: absolute; left: 50%; top: 56%; width: 500px; height: 400px; transform: translate(-50%, -50%) scale(' + k.toFixed(3) + '); transform-origin: 50% 50%; clip-path: inset(-900px -900px 0 -900px)',
+      onMove: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        this.setState({ px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height, w: r.width, h: r.height });
+      },
+      user: s.user, pass: s.pass,
+      onUser: (e) => this.setState({ user: e.target.value, result: null }),
+      onPass: (e) => this.setState({ pass: e.target.value, result: null }),
+      focusUser: () => this.setState({ field: 'user', nod: false }),
+      focusPass: () => this.setState({ field: 'pass', nod: false }),
+      blurField: () => this.setState({ field: null }),
+      blurUser: () => {
+        const filled = this.state.user.trim().length >= 3;
+        this.setState({ field: null, nod: filled });
+        clearTimeout(this._n);
+        if (filled) this._n = setTimeout(() => this.setState({ nod: false }), 1100);
+      },
+      showPass: s.showPass, hidePass: !s.showPass,
+      passType: s.showPass ? 'text' : 'password',
+      showLabel: s.showPass ? '隐藏密码' : '显示密码',
+      showPressed: s.showPass ? 'true' : 'false',
+      toggleShow: () => this.setState({ showPass: !this.state.showPass, field: 'pass' }),
+      remember: s.remember,
+      toggleRemember: () => this.setState({ remember: !this.state.remember }),
+      userInput: line(0, fail && !s.user ? '#D92D20' : s.field === 'user' ? '#16161D' : '#C4C4CC'),
+      passInput: line(44, fail ? '#D92D20' : pw ? '#16161D' : '#C4C4CC') + (fail && s.shake ? '; animation: flashRed 0.35s ease 3' : ''),
+      hasError: fail, errorText: s.errorText,
+      formStyle: 'width: 360px; max-width: 100%; animation: ' + (s.shake && fail ? 'formShake 0.5s ease' : 'fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both'),
+      submitLabel: ok ? '登录成功' : '登录',
+      submitStyle: 'margin-top: 40px; width: 100%; height: 54px; border-radius: 999px; border: 0; font: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; cursor: pointer; transition: background 0.2s; background: ' + (ok ? '#1C9E62' : '#16161D'),
+      submit: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        const st = this.state;
+        if (!st.user.trim() || !st.pass) this.setState({ result: 'fail', errorText: '请输入账号和密码', field: null });
+        else if (st.pass.length < 6) this.setState({ result: 'fail', errorText: '账号或密码不正确', field: null });
+        else this.setState({ result: 'ok', field: null });
+        this.setState({ shake: true, nod: false });
+        clearTimeout(this._t);
+        this._t = setTimeout(() => this.setState({ shake: false }), 900);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
