@@ -18,7 +18,7 @@
 
 使用 Node.js 22.1 或更新版本。服务只用 Node.js 内置模块，无需安装依赖。
 
-在 `~/.zshrc.local` 配置并导出 `ADS_VIDEO_WEB_AUTH_ACCOUNT` 和 `ADS_VIDEO_WEB_AUTH_PASSWORD`。当前支持一个团队账号，密码至少 12 个字符。
+在 `~/.zshrc.local` 配置并导出 `ADS_VIDEO_WEB_AUTH_ACCOUNT` 和 `ADS_VIDEO_WEB_AUTH_PASSWORD`。当前支持一个团队账号。通过内网地址访问时，密码至少 12 个字符。
 
 ```bash
 source ~/.zshrc.local
