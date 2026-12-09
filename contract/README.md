@@ -5,7 +5,7 @@
 | 场景 | 约定 |
 | --- | --- |
 | 内网上传与下载 | 同事从内网访问素材库，浏览器与本地后端直接传输文件。 |
-| Facebook 下载 | 前端提供专用链接操作。链接使用公网下载域名，即使页面通过内网 IP 打开。公网服务器将下载请求转发至本地后端。 |
+| Facebook 下载 | 暂不开放。同事从素材库下载到本地，自己上传到广告平台。以后开放时再定直链方案。 |
 
 ## 登录接口（已实现）
 
@@ -21,6 +21,299 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 未登录访问 `/` 时跳转 `/login`。登录后访问 `/login` 时跳转 `/`。
 
+## 第一版：上传素材（已确认，待实现）
+
+目标：先打通“选项目 → 上传 → 后端存文件并登记 → 能查出来”这条链路。素材分三类，分开存放、分开入口、各用一个上传接口：
+
+| 分类 | `kind` | 接口路径段 | 允许的格式 | 编号示例 |
+| --- | --- | --- | --- | --- |
+| 原始素材 | `raw` | `raw-materials` | 视频、图片 | `AD-0012` |
+| 成片 | `cut` | `cuts` | 视频、图片 | `AD-P0012` |
+| 封面 | `cover` | `covers` | 只限图片 | `AD-C0012` |
+
+每类素材由自己的接口管理自己的数据：上传、列表、统计都各走各的接口，数据也分文件存放。首页的原素材数、成片数和日历，直接调用对应分类的统计接口。
+
+三类素材本版互不关联。封面属于哪个成片、成片来自哪些原始素材，以后再加。暂不接数据库，记录先存成文件，以后接数据库时导入。
+
+本版不做：文件夹（全部放“默认目录”）、分片和断点续传、自动抽取封面帧和读取时长、三类素材之间的关联、语言版本、审核、首页统计。
+
+### 项目
+
+项目由 `id` 识别，名称可以改。素材只记录 `projectId`，不记录项目名称。
+
+| 字段 | 说明 | 能否修改 |
+| --- | --- | --- |
+| `id` | 项目标识，建项目时生成的随机字符串，与名称无关 | 不能 |
+| `name` | 显示名称 | 能 |
+| `prefix` | 素材编号前缀，2～4 个大写字母，各项目不重复 | 不能，否则旧编号对不上 |
+| `color` | 项目配色，对应设计规范里的项目渐变 | 能 |
+
+本版项目列表手动维护在 `data/projects.json`，不提供新建和改名接口。初始内容：
+
+```json
+[
+  { "id": "prj_4k9t2a", "name": "广告素材", "prefix": "AD", "color": ["#B8C6FF", "#8FB0FF"] },
+  { "id": "prj_7m3x8c", "name": "超交&顶点", "prefix": "CJ", "color": ["#D2BEFF", "#F0B2DC"] },
+  { "id": "prj_2q6w5h", "name": "韩老师", "prefix": "HL", "color": ["#FFD0A6", "#F6A8A0"] },
+  { "id": "prj_9r1v4o", "name": "订单流", "prefix": "OL", "color": ["#E2F09C", "#A6DFB6"] },
+  { "id": "prj_5n8e3k", "name": "tk外星人", "prefix": "TK", "color": ["#9DEBFF", "#B9A6FF"] }
+]
+```
+
+### 目录和数据文件
+
+数据目录由环境变量 `ADS_VIDEO_WEB_DATA_DIR` 指定，默认 `./data`。不要放进 Git。
+
+| 路径 | 内容 |
+| --- | --- |
+| `projects.json` | 项目列表，见上 |
+| `counters.json` | 各项目、各分类已用到的编号流水号，例如 `{ "prj_4k9t2a": { "raw": 12, "cut": 3, "cover": 1 } }` |
+| `raw-materials.jsonl` | 原始素材记录，每上传成功一个追加一行 JSON |
+| `cuts.jsonl` | 成片记录，格式同上 |
+| `covers.jsonl` | 封面记录，格式同上 |
+| `storage/YYYY/MM/<文件 id>.<扩展名>` | 文件本体。文件 id 为随机 UUID，不用原始文件名 |
+| `storage/tmp/` | 上传中的临时文件 |
+
+三个记录文件每行一条，字段相同：
+
+```json
+{
+  "id": "mat_0f8c2b7e-…",
+  "code": "AD-0012",
+  "projectId": "prj_4k9t2a",
+  "kind": "raw",
+  "folder": "默认目录",
+  "title": "夏季防晒-户外口播",
+  "originalName": "夏季防晒-户外口播.mp4",
+  "size": 48213504,
+  "mimeType": "video/mp4",
+  "storagePath": "storage/2026/12/3b1d…e9.mp4",
+  "uploadedBy": "用户 id",
+  "uploadedAt": "2026-12-09T09:40:12.345Z"
+}
+```
+
+- `kind` 为 `raw`、`cut` 或 `cover`，由调用的上传接口决定，前端不传。以后加 `parentId` 表示关联关系。
+- `title` 默认取原始文件名去掉扩展名。
+- `uploadedBy` 和 `uploadedAt` 由后端填写，前端不传。时间为服务器的 UTC 时间。
+- 编号格式：原始素材为 `前缀-流水号`，成片为 `前缀-P流水号`，封面为 `前缀-C流水号`。流水号至少 4 位，不足补 0，超过 9999 自然变成 5 位。
+- 每个项目的每个分类单独计数，只增不减，删掉的编号不复用。
+
+### 接口
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/api/projects` | 项目列表，用于上传时选项目 |
+| POST | `/api/projects/{projectId}/raw-materials?filename=<文件名>` | 上传一个原始素材 |
+| POST | `/api/projects/{projectId}/cuts?filename=<文件名>` | 上传一个成片 |
+| POST | `/api/projects/{projectId}/covers?filename=<文件名>` | 上传一张封面 |
+| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表 |
+| GET | `/api/projects/{projectId}/cuts` | 成片列表 |
+| GET | `/api/projects/{projectId}/covers` | 封面列表 |
+| GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 原始素材统计：总数和当月每天的上传数 |
+| GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 成片统计 |
+| GET | `/api/projects/{projectId}/covers/stats?month=YYYY-MM` | 封面统计 |
+
+每个分类的上传、列表、统计接口只读写自己的记录文件。三个分类的处理逻辑相同，只是记录文件、`kind`、允许的格式和编号不同，后端可以用同一套实现、按分类传参。
+
+所有接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
+
+**GET `/api/projects`** 返回 `{ "projects": [ { "id", "name", "prefix", "color" } ] }`，按 `projects.json` 的顺序。
+
+**上传**（三个上传接口相同）：
+
+- 一次请求上传一个文件。请求体就是文件本身的字节，不用 multipart，以便只用 Node.js 内置模块实现。
+- `filename` 为原始文件名，前端用 `encodeURIComponent` 编码。必填，最长 255 个字符，不能含 `/`、`\` 或控制字符。
+- 请求头 `Content-Type` 为文件类型，`Content-Length` 必须提供。
+- 允许的格式：
+
+  | 扩展名 | 类型 |
+  | --- | --- |
+  | `.mp4` | `video/mp4` |
+  | `.mov` | `video/quicktime` |
+  | `.jpg` / `.jpeg` | `image/jpeg` |
+  | `.png` | `image/png` |
+  | `.webp` | `image/webp` |
+
+  封面只允许后三种图片格式。
+
+- 单个文件上限由 `ADS_VIDEO_WEB_UPLOAD_MAX_BYTES` 配置，默认 4 GiB。
+- 处理顺序：
+  1. 校验登录、来源、项目、文件名、格式、大小。
+  2. 边接收边写入 `storage/tmp/<文件 id>.part`，不把整个文件读进内存。
+  3. 接收完成且字节数与 `Content-Length` 一致后，移动到 `storage/YYYY/MM/`。
+  4. 分配编号，更新 `counters.json`，再向对应分类的记录文件追加一行。编号分配和写入必须排队依次执行，两个请求同时完成也不能拿到同一个编号。
+  5. 返回 `201` 和新记录。
+- 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
+- 返回字段与记录文件中的一行相同，但不返回 `storagePath`。
+
+**列表**（三个列表接口相同，只返回对应分类）：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
+
+**统计**（三个统计接口相同，只统计对应分类）：
+
+```json
+{
+  "total": 48,
+  "month": "2026-12",
+  "days": [ { "date": "2026-12-08", "count": 5 } ]
+}
+```
+
+- `total`：该项目该分类的素材总数，首页项目文件夹上的“原素材”“成片”数量直接用它。
+- `days`：`month` 当月每天的上传数，只列有上传的日期。首页日历用原始素材和成片两个统计接口的 `days`。
+- 日期按北京时间（UTC+8）划分，避免晚上上传的素材算到前一天。
+- `month` 不填时默认当月。格式不对返回 `400`。
+
+**错误**（格式沿用 `{ "code", "message" }`）：
+
+| 状态 | `code` | `message` |
+| --- | --- | --- |
+| 400 | `FILENAME_INVALID` | 文件名无效 |
+| 400 | `FILE_EMPTY` | 文件为空 |
+| 400 | `UPLOAD_INCOMPLETE` | 文件上传不完整，请重试 |
+| 404 | `PROJECT_NOT_FOUND` | 项目不存在 |
+| 411 | `LENGTH_REQUIRED` | 缺少文件大小 |
+| 413 | `FILE_TOO_LARGE` | 文件超过大小上限 |
+| 415 | `FILE_TYPE_NOT_ALLOWED` | 只支持 MP4、MOV、JPG、PNG、WEBP（封面：只支持 JPG、PNG、WEBP） |
+
+扩展名和 `Content-Type` 不一致时，也返回 `415`。
+
+### 测试上传页
+
+本版先做一个简单页面 `/upload` 验证链路，正式界面以后按 `frontend/design/prototypes/Ad.dc.html` 的上传面板实现。
+
+1. 选择项目和分类（原始素材 / 成片 / 封面）。项目下拉框数据来自 `/api/projects`，没选项目不能上传。
+2. 选择文件，可以多选。
+3. 排队上传，同时最多传 2 个。每个文件显示进度，可用 `XMLHttpRequest` 的 `upload.onprogress`。
+4. 成功的文件显示编号，失败的显示错误信息。
+5. 页面下方显示所选项目、所选分类的素材列表，上传成功后刷新。
+
+### 验收
+
+新增 `backend/upload.test.mjs`，与登录测试一起运行，至少覆盖：
+
+- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `raw-materials.jsonl`；列表能查到。
+- 两个项目分别计数，互不影响。
+- 同一项目的三个分类分别计数：原始素材 `AD-0001`、成片 `AD-P0001`、封面 `AD-C0001`；各列表只返回自己的分类。
+- 向封面接口上传视频返回 `415`。
+- 统计接口：`total` 与列表条数一致；`days` 按北京时间归日，北京时间 0 点前后上传的素材分别算在两天；只统计自己的分类。
+- 同时上传多个文件，编号不重复、不跳号。
+- 服务重启后，列表和编号仍然接着之前的。
+- 未登录返回 `401`；项目不存在返回 `404`；格式不允许返回 `415`；超过上限返回 `413`。
+- 中途断开：不留临时文件，不分配编号。
+- 改 `projects.json` 里的项目名后，已有素材仍属于该项目，编号不变。
+
+浏览器验收：登录后打开 `/upload`，分别以三个分类选项目、多选几个视频和图片上传，看到进度和编号，刷新后列表仍在。截图留档。
+
+## 后端设计参考（待后端确认）
+
+以下是素材库后端的整体思路，供拆模块和建表时参考。
+
+### 核心功能
+
+按项目管理视频和图片素材，覆盖入库、派生、审核记录和下载：
+
+1. 入库：上传原始素材、成片、封面，登记归属的项目、文件夹、上传人和上传时间。
+2. 管理：按项目和文件夹整理，支持搜索、筛选、看封面、点了才播放。
+3. 派生：广告素材的原始素材派生出各语言版本（v1、v2…）；其他项目的一批原始素材加工成不同成片。
+4. 审核记录：广告素材的每个语言版本在每个平台的结果和不通过原因，由同事手动记录。
+5. 下载：内网下载到本地。
+
+首页日历是按天汇总入库数量，不是独立功能。
+
+### 模块划分
+
+后端按数据和能力拆模块，不按页面拆。各页面调用的是同一套接口，只是组合不同。
+
+| 模块 | 负责 |
+| --- | --- |
+| 账号与权限 | 登录、会话、角色（如“仅下载”） |
+| 项目与文件夹 | 各项目的文件夹，每个项目预置“默认目录” |
+| 素材 | 原始素材、语言版本、成片、封面，以及它们的父子关系 |
+| 文件存储 | 上传、存盘、播放和下载、抽封面和时长 |
+| 审核 | 每个版本在每个平台的审核记录 |
+| 统计 | 按天、按项目汇总入库数量 |
+
+| 页面 | 用到的模块 |
+| --- | --- |
+| 登录页 | 账号与权限 |
+| 首页 | 项目与文件夹、统计 |
+| 广告素材工作台 | 项目与文件夹、素材、文件存储、审核 |
+| 超交&顶点、韩老师、订单流、tk外星人工作台（待设计） | 项目与文件夹、素材、文件存储 |
+
+### 项目登记规则
+
+上传和下载对所有项目通用，各项目不同的只是登记规则。建议做成每个项目一份配置，后端登记时按配置校验，前端按配置决定页面显示什么。新增项目时加配置即可，不改上传下载逻辑。
+
+| 项目 | 允许登记的类型 | 关联关系 | 审核记录 |
+| --- | --- | --- | --- |
+| 广告素材 | 原始素材、语言版本 | 语言版本挂在原始素材下，带语言和版本号 | 有 |
+| 超交&顶点、订单流、tk外星人 | 原始素材、成片、封面 | 成片来自一批原始素材；封面由其他人另外上传，挂在成片下 | 无 |
+| 韩老师 | 同上（待确认） | 同上 | 无 |
+
+所有项目共用一张素材表，用“类型”和“父素材”区分，不要每个项目各建一套表。
+
+### 数据表（建议）
+
+| 表 | 存什么 |
+| --- | --- |
+| 文件 | 硬盘上的存储路径、原始文件名、大小、类型、时长、分辨率、处理状态 |
+| 素材 | 编号、项目、文件夹、类型、父素材、标题、语言、版本号、对应文件、封面文件、上传人、上传时间 |
+| 审核记录 | 素材、平台、结果、不通过原因、记录人、记录时间。只追加，显示时取同一版本同一平台的最新一条 |
+| 项目、文件夹、用户 | 略 |
+
+视频文件本身只存在硬盘上，数据库只存路径和信息。审核记录挂在素材上，不碰文件。
+
+### 文件存储与上传
+
+- 只在内网使用。文件存在服务器本机硬盘或 NAS，不需要对象存储和 CDN。
+- 存文件的逻辑单独封装一层，以后换成对象存储或开放外网时只改这一层。
+- 硬盘上按年月分目录，文件名用系统生成的 id，不用原始文件名，避免重名覆盖和特殊字符问题。
+- 只有一份文件，需要定期备份到另一块盘或 NAS，或者使用带 RAID 的 NAS。
+
+上传分两步：
+
+1. 传文件（通用）：前端排队上传，同时传 2～3 个；大文件分片上传，支持断点续传。传完返回文件 id。
+2. 登记素材：带上文件 id、项目、类型、文件夹、父素材、语言等，按项目登记规则校验后写入素材表。
+
+传完后，后端把抽封面帧、读时长和分辨率等工作放进后台任务队列依次处理。处理完之前素材状态为“处理中”，列表里先显示占位封面。
+
+### 素材命名
+
+一个素材有四个名字：
+
+| 名字 | 谁定 | 用途 |
+| --- | --- | --- |
+| 原始文件名 | 上传人电脑上的文件名 | 只存档，方便查来源 |
+| 素材编号 | 系统生成，不能改 | 全局唯一，用来搜索和对账 |
+| 标题 | 默认取原始文件名（去掉扩展名），可以改 | 列表和卡片显示 |
+| 存储文件名 | 系统生成 | 只在硬盘上用，用户看不到 |
+
+编号规则：项目前缀 + 四位流水号。成片在流水号前加 `P`，封面加 `C`，三类各自计数。
+
+| 项目 | 前缀 |
+| --- | --- |
+| 广告素材 | `AD` |
+| 超交&顶点 | `CJ` |
+| 韩老师 | `HL` |
+| 订单流 | `OL` |
+| tk外星人 | `TK` |
+
+| 类型 | 编号示例 |
+| --- | --- |
+| 原始素材 | `AD-0319`、`CJ-0042` |
+| 广告素材的语言版本（以后再做） | `AD-0319-EN-v2`（语言代码：`ZH`、`EN`、`ES`、`JA`…） |
+| 成片 | `CJ-P0042`（第一版独立编号；以后关联原始素材时编号不变） |
+| 封面 | `CJ-C0042`（同上） |
+
+下载文件名由后端在下载时生成：`编号_标题.扩展名`，例如 `AD-0319-EN-v2_夏季防晒-户外口播.mp4`。
+
+- 编号放在最前面。同事把文件传到广告平台后，凭编号回素材库找到它记录审核结果。
+- 去掉 `/ \ : * ? " < > |` 等不能用于文件名的字符，控制总长度。
+- 中文文件名用 `Content-Disposition: attachment; filename*=UTF-8''…` 返回，保证各浏览器不乱码。
+
+上传时不强制改名。如果文件名开头是已存在的素材编号，后端提示该素材已存在，避免重复入库。
+
 ## 其他接口草案（待后端确认）
 
 以下根据 `frontend/design/README.md` 中已确认的页面整理，供后端评估。路径和字段为建议，确认后再定稿。时间统一用 ISO 8601，上传时间由后端写入。
@@ -29,9 +322,12 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 | 方法 | 路径 | 用途 | 返回要点 |
 | --- | --- | --- | --- |
-| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color`、`rawCount`、`versionCount`、`members[]` |
+| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color` |
 | POST | `/api/projects` | 新建项目（导航“项目”右侧 +） | 新项目 |
-| GET | `/api/calendar?month=YYYY-MM` | 上传日历 | `days[]`：`date`、`projectId`、`rawCount`、`versionCount` |
+| GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 每个项目的原素材数和日历数据 | 见第一版“统计” |
+| GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 每个项目的成片数和日历数据 | 同上 |
+
+首页对每个项目分别调用这两个统计接口，前端汇总成文件夹数量和日历。不再单独做 `/api/calendar`。项目多了以后如果请求太多，再加一个合并接口。
 
 ### 项目工作台（通用）
 
@@ -39,12 +335,12 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- | --- | --- |
 | GET | `/api/projects/{projectId}/folders` | 文件夹标签 | `id`、`name`、`count`。每个项目自带“默认目录” |
 | POST | `/api/projects/{projectId}/folders` | 新建文件夹 | 新文件夹；同名返回已有文件夹 |
-| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表。参数：`folderId`、`keyword`、`sort`（`uploadedAt_desc` / `uploadedAt_asc`）、`page`、`pageSize` | 见下方“列表项” |
+| GET | `/api/projects/{projectId}/raw-materials` | 原始素材列表。参数：`folderId`、`type`（`video` / `image`）、`keyword`（匹配编号或标题）、`sort`（`uploadedAt_desc` / `uploadedAt_asc`）、`page`、`pageSize` | 见下方“列表项” |
 | POST | `/api/projects/{projectId}/uploads` | 创建上传任务（大文件分片 / 断点续传） | `uploadId`、分片大小 |
 | PUT | `/api/uploads/{uploadId}/parts/{n}` | 上传分片 | — |
 | POST | `/api/uploads/{uploadId}/complete` | 完成上传，参数含 `folderId` | 新素材：`id`、`coverUrl`、`duration`、`uploadedAt` |
 
-列表项字段：`id`、`title`、`coverUrl`、`duration`、`uploadedAt`、`folderId`、`languages[]`。
+列表项字段：`id`、`code`、`title`、`coverUrl`、`originalName`、`mimeType`、`size`、`duration`（图片为 `null`）、`folderId`、`uploadedBy`、`uploadedAt`。`languages[]` 暂不返回，以后广告素材展示语言版本时再加。
 
 `languages[]` 每项：`language`、`latestVersion`、`reviewedCount`、`passedCount`。通过率由前端按 `passedCount ÷ reviewedCount` 计算；`reviewedCount` 为 0 时显示“—”。
 
@@ -57,14 +353,15 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | GET | `/api/raw-materials/{id}` | 素材详情和语言版本 | 素材信息 + `versions[]` |
 | GET | `/api/raw-materials/{id}/play-url` | 点播放时获取原始素材播放地址 | `url`、`expiresAt`。支持 Range |
 | GET | `/api/versions/{versionId}/play-url` | 点播放时获取语言版本播放地址 | 同上 |
-| GET | `/api/raw-materials/{id}/download` | 下载原始素材（内网） | 文件流 |
-| GET | `/api/versions/{versionId}/direct-link` | 复制直链 | `url`，使用公网下载域名 |
+| GET | `/api/raw-materials/{id}/download` | 下载原始素材（内网） | 文件流，文件名见“素材命名” |
+| GET | `/api/versions/{versionId}/download` | 下载语言版本（内网） | 同上 |
+| POST | `/api/versions/{versionId}/reviews` | 记录审核结果。请求：`platform`、`result`（`pass` / `fail`）、`reason`（`fail` 时必填） | 新的审核记录。记录人、时间由后端写入 |
 
-`versions[]` 每项：`id`、`language`、`version`（v1、v2…）、`uploadedAt`、`pullCount`、`reviews[]`。
+`versions[]` 每项：`id`、`code`（素材编号）、`language`、`version`（v1、v2…）、`uploadedAt`、`reviews[]`。
 
-`reviews[]` 只包含已审核的平台：`platform`（暂定 `facebook` / `tiktok` / `google`）、`result`（`pass` / `fail`）、`reason`。
+`reviews[]` 只包含已审核的平台，每个平台取最新一条：`platform`（暂定 `facebook` / `tiktok` / `google`）、`result`（`pass` / `fail`）、`reason`、`recordedBy`、`recordedAt`。
 
-公网直链由公网服务器转发到内网素材服务，转发成功时 `pullCount` 加 1。
+直链（`direct-link`）和拉取次数（`pullCount`）暂不开放，已从草案中移除。
 
 ### 错误格式（建议）
 
@@ -81,3 +378,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 登录页定稿，补充登录、退出接口草案。
 - 实现常规登录页及后端校验，定稿登录、登录态查询和退出接口。
 - 登录界面按定稿实现四角色交互和登录反馈，沿用上述登录接口与会话规则。
+- 暂不开放 Facebook 直链：移除直链接口和拉取次数，新增版本下载和记录审核接口草案。补充后端设计参考：模块划分、项目登记规则、数据表、内网存储与上传流程、素材命名。
+- 超交、顶点合并为一个项目“超交&顶点”，编号前缀 `CJ`。
+- 确定第一版“上传原始素材”：项目用固定 `id` 识别，记录先存文件不接数据库；定义项目列表、上传、素材列表接口，测试上传页和验收项。
+- 项目工作台改为各项目通用：去掉语言版本和审核展示；列表接口增加格式筛选参数 `type`，列表项改为通用字段。
+- 第一版上传拆成原始素材、成片、封面三类，各有上传和列表接口，各自编号（`AD-`、`AD-P`、`AD-C`）；封面只允许图片。
+- 三类素材各自管理数据：记录分三个文件存放，每类新增统计接口（总数 + 当月每天上传数）。首页的原素材数、成片数和日历改为直接调用统计接口，去掉 `/api/calendar` 和项目列表里的计数字段。
+- 首页项目文件夹去掉成员头像，项目列表接口不再需要 `members[]`。
+- 首页去掉右侧小组件，日历占满整行。
