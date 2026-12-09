@@ -158,10 +158,10 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <div style="display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap; align-items: flex-start">
 <!-- 日历：每天显示 原素材上传数 / 成片上传数（全部项目合计，或首页选中的单个项目）
-  格子底色深浅 = 当天上传总量；点某天 = 选中该日（右侧小组件内容待定）
-  需后端：按月返回每天、每个项目的 原素材数 / 成片数（上传日期由后台记录）
+  格子底色深浅 = 当天上传总量（不放图例）；点某天 = 选中该日
+  需后端：每个项目的原始素材、成片统计接口（stats）返回当月每天的上传数，前端汇总
   上一月 / 下一月 / 今天：切换月份重新请求 -->
-<section style="flex: 999 1 560px; min-width: 0; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
+<section style="flex: 1 1 100%; min-width: 0; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
 <div style="display: flex; align-items: center; gap: 12px">
 <h2 style="margin: 0; font-size: 22px; font-weight: 800">2026 年 12 月</h2>
@@ -194,20 +194,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </button>
 </sc-for>
 </div>
-<div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; font-size: 12px; color: #5C5A72">
-<span>少</span>
-<span style="display: flex; gap: 4px">
-<span style="width: 22px; height: 10px; border-radius: 3px; background: rgba(255,255,255,0.7)"></span>
-<span style="width: 22px; height: 10px; border-radius: 3px; background: linear-gradient(120deg, rgba(112,96,255,0.14), rgba(96,180,255,0.08))"></span>
-<span style="width: 22px; height: 10px; border-radius: 3px; background: linear-gradient(120deg, rgba(112,96,255,0.24), rgba(96,180,255,0.13))"></span>
-<span style="width: 22px; height: 10px; border-radius: 3px; background: linear-gradient(120deg, rgba(112,96,255,0.36), rgba(96,180,255,0.2))"></span>
-</span>
-<span>多 · 颜色越深当天素材越多</span>
-</div>
 </section>
 
-<!-- 右侧小组件：内容待定，先保留容器 -->
-<aside aria-label="小组件（待定）" style="flex: 1 1 280px; min-width: 0; min-height: 720px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)"></aside>
 </div>
 </main>
 </div>
