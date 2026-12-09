@@ -322,7 +322,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 | 方法 | 路径 | 用途 | 返回要点 |
 | --- | --- | --- | --- |
-| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color`、`members[]` |
+| GET | `/api/projects` | 项目列表，用于首页文件夹和左侧导航 | `id`、`name`、`color` |
 | POST | `/api/projects` | 新建项目（导航“项目”右侧 +） | 新项目 |
 | GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 每个项目的原素材数和日历数据 | 见第一版“统计” |
 | GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 每个项目的成片数和日历数据 | 同上 |
@@ -384,3 +384,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 项目工作台改为各项目通用：去掉语言版本和审核展示；列表接口增加格式筛选参数 `type`，列表项改为通用字段。
 - 第一版上传拆成原始素材、成片、封面三类，各有上传和列表接口，各自编号（`AD-`、`AD-P`、`AD-C`）；封面只允许图片。
 - 三类素材各自管理数据：记录分三个文件存放，每类新增统计接口（总数 + 当月每天上传数）。首页的原素材数、成片数和日历改为直接调用统计接口，去掉 `/api/calendar` 和项目列表里的计数字段。
+- 首页项目文件夹去掉成员头像，项目列表接口不再需要 `members[]`。
