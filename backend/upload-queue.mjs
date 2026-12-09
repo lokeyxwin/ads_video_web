@@ -1,0 +1,121 @@
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { incompleteUpload } from './file-storage.mjs';
+import { HttpError } from './http-error.mjs';
+import { transaction } from './material-db.mjs';
+
+const concurrentUploads = 2;
+const queuedLifetime = 120_000;
+const readyLifetime = 20_000;
+const jobColumns = `
+  upload_jobs.id, filename, upload_jobs.status, upload_jobs.size, upload_jobs.kind,
+  upload_jobs.project_id AS projectId, upload_jobs.mime_type AS mimeType,
+  upload_jobs.error_code AS errorCode, upload_jobs.error_message AS errorMessage,
+  materials.code AS materialCode
+`;
+
+export function createUploadQueue(db, now) {
+  const timestamp = () => new Date(now()).toISOString();
+  const insert = db.prepare(`
+    INSERT INTO upload_jobs (id, batch_id, project_id, kind, filename, size, mime_type, uploaded_by,
+      status, queued_at, finished_at, expires_at, error_code, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const getJob = db.prepare(`
+    SELECT ${jobColumns} FROM upload_jobs LEFT JOIN materials ON materials.id = upload_jobs.material_id
+    WHERE upload_jobs.id = ? AND upload_jobs.uploaded_by = ?
+  `);
+  const getJobs = db.prepare(`
+    SELECT ${jobColumns} FROM upload_jobs LEFT JOIN materials ON materials.id = upload_jobs.material_id
+    WHERE batch_id = ? AND upload_jobs.uploaded_by = ? ORDER BY upload_jobs.rowid
+  `);
+  const next = db.prepare('SELECT id FROM upload_jobs WHERE status = ? ORDER BY rowid LIMIT ?');
+  const active = db.prepare("SELECT count(*) AS total FROM upload_jobs WHERE status IN ('ready', 'uploading')");
+  const markReady = db.prepare("UPDATE upload_jobs SET status = 'ready', expires_at = ? WHERE id = ?");
+  const expire = db.prepare(`
+    UPDATE upload_jobs SET status = 'failed', finished_at = ?, expires_at = NULL,
+      error_code = 'UPLOAD_EXPIRED', error_message = '等待文件超时，请重新上传'
+    WHERE status IN ('ready', 'queued') AND expires_at <= ?
+  `);
+  const refresh = db.prepare("UPDATE upload_jobs SET expires_at = ? WHERE batch_id = ? AND uploaded_by = ? AND status = 'queued'");
+  const start = db.prepare(`
+    UPDATE upload_jobs SET status = 'uploading', started_at = ?, expires_at = NULL
+    WHERE id = ? AND status = 'ready'
+  `);
+  const finish = db.prepare(`
+    UPDATE upload_jobs SET status = 'completed', material_id = ?, finished_at = ?
+    WHERE id = ? AND status = 'uploading'
+  `);
+  const failJob = db.prepare(`
+    UPDATE upload_jobs SET status = 'failed', finished_at = ?, expires_at = NULL, error_code = ?, error_message = ?
+    WHERE id = ? AND status IN ('queued', 'ready', 'uploading')
+  `);
+  db.prepare(`
+    UPDATE upload_jobs SET status = 'failed', finished_at = ?, expires_at = NULL,
+      error_code = 'UPLOAD_INTERRUPTED', error_message = '服务已重启，请重新上传'
+    WHERE status IN ('queued', 'ready', 'uploading')
+  `).run(timestamp());
+
+  function advance() {
+    expire.run(timestamp(), now());
+    const free = concurrentUploads - active.get().total;
+    if (free <= 0) return;
+    for (const job of next.all('queued', free)) markReady.run(now() + readyLifetime, job.id);
+  }
+
+  function enqueue(projectId, kind, files, userId) {
+    const batchId = randomUUID();
+    const queuedAt = timestamp();
+    transaction(db, () => {
+      for (const { originalName, size, mimeType, error } of files) {
+        insert.run(randomUUID(), batchId, projectId, kind, originalName, size, mimeType, userId,
+          error ? 'failed' : 'queued', queuedAt, error ? queuedAt : null,
+          error ? null : now() + queuedLifetime, error?.code ?? null, error?.message ?? null);
+      }
+      advance();
+    });
+    return { batchId, jobs: getJobs.all(batchId, userId) };
+  }
+
+  function batch(batchId, userId) {
+    transaction(db, () => {
+      refresh.run(now() + queuedLifetime, batchId, userId);
+      advance();
+    });
+    const jobs = getJobs.all(batchId, userId);
+    if (!jobs.length) throw new HttpError(404, 'UPLOAD_BATCH_NOT_FOUND', '上传批次不存在');
+    return { batchId, jobs };
+  }
+
+  function claim(id, userId) {
+    advance();
+    const job = getJob.get(id, userId);
+    if (!job) throw new HttpError(404, 'UPLOAD_JOB_NOT_FOUND', '上传任务不存在');
+    if (job.status !== 'ready') throw new HttpError(409, 'UPLOAD_JOB_NOT_READY', '上传任务当前不能接收文件');
+    start.run(timestamp(), id);
+    return job;
+  }
+
+  function fail(id, error) {
+    failJob.run(timestamp(), error instanceof HttpError ? error.code : 'INTERNAL_ERROR',
+      error instanceof HttpError ? error.message : '上传失败，请重试', id);
+    advance();
+  }
+
+  async function waitForTurn(id, userId, disconnected) {
+    while (!disconnected()) {
+      advance();
+      const job = getJob.get(id, userId);
+      if (job.status === 'ready') return claim(id, userId);
+      if (job.status === 'failed') throw new HttpError(409, job.errorCode, job.errorMessage);
+      await delay(125);
+    }
+    throw incompleteUpload();
+  }
+
+  function complete(id, materialId) {
+    if (finish.run(materialId, timestamp(), id).changes !== 1) throw new Error('上传任务状态无效');
+    advance();
+  }
+
+  return { enqueue, batch, claim, fail, waitForTurn, complete };
+}

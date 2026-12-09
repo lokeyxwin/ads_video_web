@@ -1,0 +1,7 @@
+[
+  { "id": "prj_4k9t2a", "name": "广告素材", "prefix": "AD", "color": ["#B8C6FF", "#8FB0FF"] },
+  { "id": "prj_7m3x8c", "name": "超交&顶点", "prefix": "CJ", "color": ["#D2BEFF", "#F0B2DC"] },
+  { "id": "prj_2q6w5h", "name": "韩老师", "prefix": "HL", "color": ["#FFD0A6", "#F6A8A0"] },
+  { "id": "prj_9r1v4o", "name": "订单流", "prefix": "OL", "color": ["#E2F09C", "#A6DFB6"] },
+  { "id": "prj_5n8e3k", "name": "tk外星人", "prefix": "TK", "color": ["#9DEBFF", "#B9A6FF"] }
+]

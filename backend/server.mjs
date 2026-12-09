@@ -2,28 +2,31 @@ import { randomBytes, scrypt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { promisify } from 'node:util';
+import { defaultUploadMaxBytes, uploadInactivityMs } from './file-storage.mjs';
+import { HttpError } from './http-error.mjs';
+import { createMaterials, materialCategories } from './materials.mjs';
 
 const deriveKey = promisify(scrypt);
 const sessionLifetime = 12 * 60 * 60;
 const rememberedLifetime = 30 * 24 * 60 * 60;
 const attemptWindow = 10 * 60 * 1_000;
 const maxBodySize = 8 * 1024;
+const loginReceiveMs = 15_000;
+const uploadReceiveMs = 60 * 60_000;
 const keyLength = 64;
 const user = { id: 'team', name: '素材库成员', role: 'member' };
 const frontend = new URL('../frontend/', import.meta.url);
 const assets = new Map([
   ['/login.css', ['login.css', 'text/css; charset=utf-8']],
   ['/auth.js', ['auth.js', 'text/javascript; charset=utf-8']],
+  ['/upload.css', ['upload.css', 'text/css; charset=utf-8']],
+  ['/upload.js', ['upload.js', 'text/javascript; charset=utf-8']],
 ]);
 
-class HttpError extends Error {
-  constructor(status, code, message, headers = {}) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.headers = headers;
-  }
-}
+const materialsRoute = /^\/api\/projects\/([^/]+)\/([^/]+)(?:\/(stats|upload-batches))?$/;
+const downloadRoute = /^\/api\/([^/]+)\/([^/]+)\/download$/;
+const uploadBatchRoute = /^\/api\/upload-batches\/([0-9a-f-]{36})$/;
+const uploadJobRoute = /^\/api\/upload-jobs\/([0-9a-f-]{36})\/file$/;
 
 function json(response, status, value, headers = {}) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
@@ -39,30 +42,33 @@ async function sendFile(response, file, type = 'text/html; charset=utf-8') {
   response.writeHead(200, { 'Content-Type': type }).end(content);
 }
 
-async function readCredentials(request) {
+async function readJsonBody(request, limit, unsupportedMessage) {
   const contentType = request.headers['content-type']?.split(';')[0].trim().toLowerCase();
   if (contentType !== 'application/json') {
-    throw new HttpError(415, 'UNSUPPORTED_CONTENT_TYPE', '请使用 JSON 提交登录请求');
+    throw new HttpError(415, 'UNSUPPORTED_CONTENT_TYPE', unsupportedMessage);
   }
 
   const tooLarge = new HttpError(413, 'BODY_TOO_LARGE', '请求内容过大');
-  if (Number(request.headers['content-length']) > maxBodySize) throw tooLarge;
+  if (Number(request.headers['content-length']) > limit) throw tooLarge;
   const chunks = [];
   let size = 0;
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > maxBodySize) throw tooLarge;
+    if (size > limit) throw tooLarge;
     chunks.push(chunk);
   }
 
-  let body;
   try {
-    body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     throw new HttpError(400, 'INVALID_JSON', '请求格式不正确');
   }
 
+}
+
+async function readCredentials(request) {
+  const body = await readJsonBody(request, maxBodySize, '请使用 JSON 提交登录请求');
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new HttpError(400, 'INVALID_CREDENTIALS_FORMAT', '账号或密码格式不正确');
   }
@@ -77,7 +83,10 @@ async function readCredentials(request) {
   return { account: account.trim(), password, remember };
 }
 
-export function createApp({ account, phrase, origin, now = Date.now }) {
+export function createApp({
+  account, phrase, origin, now = Date.now, dataDir = 'data', uploadMaxBytes = defaultUploadMaxBytes,
+}) {
+  const materials = createMaterials({ dataDir, maxBytes: uploadMaxBytes, now });
   const secure = new URL(origin).protocol === 'https:';
   const cookieName = secure ? '__Host-ads_video_session' : 'ads_video_session';
   const salt = randomBytes(32);
@@ -127,7 +136,16 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
   }
 
   async function login(request, response) {
-    const credentials = await readCredentials(request);
+    const timer = setTimeout(() => {
+      response.writeHead(408, { Connection: 'close' }).end();
+    }, loginReceiveMs).unref();
+    let credentials;
+    try {
+      credentials = await readCredentials(request);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (response.writableEnded) return;
     if (activeChecks >= 4) throw new HttpError(503, 'SERVICE_BUSY', '登录繁忙，请稍后重试');
     reserveAttempt(request.socket.remoteAddress);
     activeChecks += 1;
@@ -149,7 +167,13 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
   }
 
   async function handle(request, response) {
-    const { pathname } = new URL(request.url, origin);
+    const { pathname, searchParams } = new URL(request.url, origin);
+    const [, projectId, path, action] = materialsRoute.exec(pathname) ?? [];
+    const [, downloadPath, materialId] = downloadRoute.exec(pathname) ?? [];
+    const batchId = uploadBatchRoute.exec(pathname)?.[1];
+    const jobId = uploadJobRoute.exec(pathname)?.[1];
+    const category = materialCategories.get(path);
+    const downloadCategory = materialCategories.get(downloadPath);
     const id = sessionId(request);
     const authenticated = hasSession(id);
 
@@ -164,6 +188,22 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
       return;
     }
 
+    if ((request.method === 'POST' && category && action !== 'stats') || (request.method === 'PUT' && jobId)) {
+      if (!authenticated) throw new HttpError(401, 'UNAUTHENTICATED', '请先登录');
+      if (request.headers.origin !== origin) {
+        throw new HttpError(403, 'ORIGIN_NOT_ALLOWED', '请求来源不受允许');
+      }
+      if (action === 'upload-batches') {
+        const body = await readJsonBody(request, 192 * 1024, '请使用 JSON 提交上传批次');
+        return json(response, 201, await materials.createBatch(projectId, category, body?.files, user.id));
+      }
+      request.setTimeout(uploadInactivityMs);
+      const record = jobId
+        ? await materials.uploadJob(request, response, jobId, user.id)
+        : await materials.upload(request, response, projectId, category, searchParams.getAll('filename'), user.id);
+      return json(response, 201, record);
+    }
+
     if (request.method === 'GET') {
       if (pathname === '/api/auth/me') {
         if (!authenticated) throw new HttpError(401, 'UNAUTHENTICATED', '请先登录');
@@ -175,6 +215,19 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
       if (pathname === '/login') {
         return authenticated ? redirect(response, '/') : sendFile(response, 'login.html');
       }
+      if (pathname === '/upload') {
+        return authenticated ? sendFile(response, 'upload.html') : redirect(response, '/login');
+      }
+      if (pathname === '/api/projects' || (category && action !== 'upload-batches') || downloadCategory || batchId) {
+        if (!authenticated) throw new HttpError(401, 'UNAUTHENTICATED', '请先登录');
+        if (batchId) return json(response, 200, await materials.batch(batchId, user.id));
+        if (action === 'stats') {
+          return json(response, 200, await materials.stats(projectId, category.kind, searchParams.getAll('month')));
+        }
+        if (category) return json(response, 200, { materials: await materials.list(projectId, category.kind) });
+        if (downloadCategory) return materials.download(response, downloadCategory.kind, materialId, user.id);
+        return json(response, 200, { projects: await materials.getProjects() });
+      }
       const asset = assets.get(pathname);
       if (asset) return sendFile(response, ...asset);
       if (pathname === '/favicon.ico') return response.writeHead(204).end();
@@ -183,7 +236,10 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
     throw new HttpError(404, 'NOT_FOUND', '页面或接口不存在');
   }
 
-  const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (request, response) => {
+  const server = createServer({
+    requestTimeout: uploadReceiveMs, headersTimeout: 10_000, connectionsCheckingInterval: 1_000,
+  }, async (request, response) => {
+    request.setTimeout(loginReceiveMs);
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     response.setHeader('Referrer-Policy', 'no-referrer');
@@ -192,11 +248,18 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
       await handle(request, response);
     } catch (error) {
       request.resume();
-      if (response.destroyed) return;
+      if (!(error instanceof HttpError) && error.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+        console.error('处理请求失败', error.code ?? error.message);
+      }
+      if (response.destroyed || response.writableEnded) return;
+      if (response.headersSent) {
+        response.destroy();
+        return;
+      }
+      if (!request.complete) response.setHeader('Connection', 'close');
       if (error instanceof HttpError) {
         json(response, error.status, { code: error.code, message: error.message }, error.headers);
       } else {
-        console.error('处理请求失败', error instanceof Error ? error.name : '未知错误');
         json(response, 500, { code: 'INTERNAL_ERROR', message: '服务暂时不可用，请稍后重试' });
       }
     }
@@ -211,6 +274,9 @@ export function createApp({ account, phrase, origin, now = Date.now }) {
       if (window.expiresAt <= time) attempts.delete(address);
     }
   }, 60_000).unref();
-  server.once('close', () => clearInterval(cleanup));
+  server.once('close', () => {
+    clearInterval(cleanup);
+    materials.close().catch((error) => console.error('关闭素材数据库失败', error.code ?? error.name));
+  });
   return server;
 }

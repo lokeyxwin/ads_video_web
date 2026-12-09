@@ -21,9 +21,9 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 未登录访问 `/` 时跳转 `/login`。登录后访问 `/login` 时跳转 `/`。
 
-## 第一版：上传素材（已确认，待实现）
+## 第一版：素材上传、下载与统计（已实现）
 
-目标：先打通“选项目 → 上传 → 后端存文件并登记 → 能查出来”这条链路。素材分三类，分开存放、分开入口、各用一个上传接口：
+素材分为原始素材、成片和封面，分别上传、查询、下载和统计。视频与图片存放在服务器硬盘，上传任务、素材信息与下载记录保存在 SQLite：
 
 | 分类 | `kind` | 接口路径段 | 允许的格式 | 编号示例 |
 | --- | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 成片 | `cut` | `cuts` | 视频、图片 | `AD-P0012` |
 | 封面 | `cover` | `covers` | 只限图片 | `AD-C0012` |
 
-每类素材由自己的接口管理自己的数据：上传、列表、统计都各走各的接口，数据也分文件存放。首页的原素材数、成片数和日历，直接调用对应分类的统计接口。
+每类素材通过各自的接口访问，并在数据库中按项目和分类查询。首页的原素材数、成片数和日历使用分类统计接口。
 
-三类素材本版互不关联。封面属于哪个成片、成片来自哪些原始素材，以后再加。暂不接数据库，记录先存成文件，以后接数据库时导入。
+三类素材本版独立登记，素材之间的关联在后续实现。
 
-本版不做：文件夹（全部放“默认目录”）、分片和断点续传、自动抽取封面帧和读取时长、三类素材之间的关联、语言版本、审核、首页统计。
+文件夹管理、分片续传、自动抽帧、时长、素材关联、语言版本、审核和首页界面在后续实现。第一版的素材统一登记到默认目录。
 
 ### 项目
 
@@ -67,14 +67,14 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 路径 | 内容 |
 | --- | --- |
 | `projects.json` | 项目列表，见上 |
-| `counters.json` | 各项目、各分类已用到的编号流水号，例如 `{ "prj_4k9t2a": { "raw": 12, "cut": 3, "cover": 1 } }` |
-| `raw-materials.jsonl` | 原始素材记录，每上传成功一个追加一行 JSON |
-| `cuts.jsonl` | 成片记录，格式同上 |
-| `covers.jsonl` | 封面记录，格式同上 |
+| `materials.sqlite` | SQLite 数据库，保存素材、上传任务、下载记录和编号计数 |
 | `storage/YYYY/MM/<文件 id>.<扩展名>` | 文件本体。文件 id 为随机 UUID，不用原始文件名 |
 | `storage/tmp/` | 上传中的临时文件 |
+| `.sqlite-upload.json` | 文件落盘期间的恢复记录，登记完成后清理 |
 
-三个记录文件每行一条，字段相同：
+每个数据目录由一个服务进程使用。首次打开数据库时，先应用初始结构，再一次性导入已有 JSONL 素材记录及计数。旧素材编号、文件路径和源记录保留。重启时清理未登记的文件和遗留临时文件，并将未完成的上传任务标为失败。
+
+数据库中的三张业务表为 `materials`、`upload_jobs`、`downloads`。内部表 `material_counters` 保存各项目、各分类已使用的最大流水号。素材接口使用以下字段，`storagePath` 仅保存在服务端：
 
 ```json
 {
@@ -113,8 +113,14 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | GET | `/api/projects/{projectId}/raw-materials/stats?month=YYYY-MM` | 原始素材统计：总数和当月每天的上传数 |
 | GET | `/api/projects/{projectId}/cuts/stats?month=YYYY-MM` | 成片统计 |
 | GET | `/api/projects/{projectId}/covers/stats?month=YYYY-MM` | 封面统计 |
+| GET | `/api/raw-materials/{id}/download` | 下载原始素材 |
+| GET | `/api/cuts/{id}/download` | 下载成片 |
+| GET | `/api/covers/{id}/download` | 下载封面 |
+| POST | `/api/projects/{projectId}/{分类路径}/upload-batches` | 提交批量上传信息 |
+| GET | `/api/upload-batches/{batchId}` | 查询批次任务状态 |
+| PUT | `/api/upload-jobs/{jobId}/file` | 获得名额后传输单个文件 |
 
-每个分类的上传、列表、统计接口只读写自己的记录文件。三个分类的处理逻辑相同，只是记录文件、`kind`、允许的格式和编号不同，后端可以用同一套实现、按分类传参。
+三个分类共用上传、列表、下载和统计逻辑，按 `kind`、格式和编号规则区分。
 
 所有接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
 
@@ -122,7 +128,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 **上传**（三个上传接口相同）：
 
-- 一次请求上传一个文件。请求体就是文件本身的字节，不用 multipart，以便只用 Node.js 内置模块实现。
+- 三个单文件 POST 仍可直接上传，各请求进入同一后端队列。请求体直接传文件字节。
 - `filename` 为原始文件名，前端用 `encodeURIComponent` 编码。必填，最长 255 个字符，不能含 `/`、`\` 或控制字符。
 - 请求头 `Content-Type` 为文件类型，`Content-Length` 必须提供。
 - 允许的格式：
@@ -142,10 +148,14 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
   1. 校验登录、来源、项目、文件名、格式、大小。
   2. 边接收边写入 `storage/tmp/<文件 id>.part`，不把整个文件读进内存。
   3. 接收完成且字节数与 `Content-Length` 一致后，移动到 `storage/YYYY/MM/`。
-  4. 分配编号，更新 `counters.json`，再向对应分类的记录文件追加一行。编号分配和写入必须排队依次执行，两个请求同时完成也不能拿到同一个编号。
+  4. 在同一笔 SQLite 事务分配编号、写入一行素材记录，并将该上传任务标为完成。
   5. 返回 `201` 和新记录。
 - 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
-- 返回字段与记录文件中的一行相同，但不返回 `storagePath`。
+- 返回素材记录，服务端存储路径 `storagePath` 仅在数据库中保留。
+
+**批量上传**：提交 JSON `{ "files": [{ "filename", "size", "mimeType" }] }`，每批最多 100 个文件。服务端先登记任务，再按队列顺序为整个服务分配最多两个上传名额。创建批次返回 `201` 和 `{ "batchId", "jobs" }`，批次查询返回相同结构。每项包含 `id`、`filename`、`size`、`mimeType`、`kind`、`projectId`、`status`、`materialCode`、`errorCode` 和 `errorMessage`。
+
+任务状态为 `queued`（排队）、`ready`（轮到传输）、`uploading`（上传中）、`completed`（已登记）或 `failed`（失败）。客户端取得 `ready` 后，将原件字节通过 PUT 发给对应任务，文件大小和 MIME 类型必须与提交的信息相符。未领取的名额 20 秒后释放，长时间无人查询的排队任务会过期。上传成功返回同一个 `201` 素材响应。
 
 **列表**（三个列表接口相同，只返回对应分类）：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
 
@@ -164,6 +174,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 日期按北京时间（UTC+8）划分，避免晚上上传的素材算到前一天。
 - `month` 不填时默认当月。格式不对返回 `400`。
 
+**下载**：每个接口只查对应分类。返回 `200` 和原件字节，响应含 `Content-Type`、`Content-Length`、`Content-Disposition: attachment`。下载文件名为 `编号_标题.扩展名`，通过 UTF-8 文件名参数传递中文。服务端完成一次文件传输后写一行 `downloads`，记录素材 ID、下载人、完成时间及字节数。未授权、文件缺失或传输中断的请求不记为完成下载。
+
 **错误**（格式沿用 `{ "code", "message" }`）：
 
 | 状态 | `code` | `message` |
@@ -171,28 +183,36 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 400 | `FILENAME_INVALID` | 文件名无效 |
 | 400 | `FILE_EMPTY` | 文件为空 |
 | 400 | `UPLOAD_INCOMPLETE` | 文件上传不完整，请重试 |
+| 400 | `MONTH_INVALID` | 月份格式无效，请使用 YYYY-MM |
 | 404 | `PROJECT_NOT_FOUND` | 项目不存在 |
+| 404 | `MATERIAL_NOT_FOUND` | 素材不存在 |
+| 404 | `FILE_NOT_FOUND` | 素材文件不存在 |
+| 400 | `UPLOAD_BATCH_INVALID` | 上传批次或文件信息无效 |
+| 400 | `UPLOAD_FILE_MISMATCH` | 文件与排队信息不一致 |
+| 404 | `UPLOAD_BATCH_NOT_FOUND` / `UPLOAD_JOB_NOT_FOUND` | 上传批次或任务不存在 |
+| 409 | `UPLOAD_JOB_NOT_READY` | 上传任务当前不能接收文件 |
 | 411 | `LENGTH_REQUIRED` | 缺少文件大小 |
 | 413 | `FILE_TOO_LARGE` | 文件超过大小上限 |
 | 415 | `FILE_TYPE_NOT_ALLOWED` | 只支持 MP4、MOV、JPG、PNG、WEBP（封面：只支持 JPG、PNG、WEBP） |
 
 扩展名和 `Content-Type` 不一致时，也返回 `415`。
 
-### 测试上传页
+### 测试上传与下载页
 
 本版先做一个简单页面 `/upload` 验证链路。正式界面是素材池页面，设计见 `frontend/design/prototypes/Pool.dc.html`；时间够的话可以直接按素材池来做。
 
 1. 选择项目和分类（原始素材 / 成片 / 封面）。项目下拉框数据来自 `/api/projects`，没选项目不能上传。
 2. 选择文件，可以多选。
-3. 排队上传，同时最多传 2 个。每个文件显示进度，可用 `XMLHttpRequest` 的 `upload.onprogress`。
+3. 整批提交至后端队列。后端分配上传名额，页面显示排队和传输进度。
 4. 成功的文件显示编号，失败的显示错误信息。
 5. 页面下方显示所选项目、所选分类的素材列表，上传成功后刷新。
+6. 点击素材所在行的「下载」，浏览器保存服务端的原件。
 
 ### 验收
 
 新增 `backend/upload.test.mjs`，与登录测试一起运行，至少覆盖：
 
-- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `raw-materials.jsonl`；列表能查到。
+- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`。文件落盘、SQLite 写入对应素材记录，列表能查到。
 - 两个项目分别计数，互不影响。
 - 同一项目的三个分类分别计数：原始素材 `AD-0001`、成片 `AD-P0001`、封面 `AD-C0001`；各列表只返回自己的分类。
 - 向封面接口上传视频返回 `415`。
@@ -203,7 +223,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 中途断开：不留临时文件，不分配编号。
 - 改 `projects.json` 里的项目名后，已有素材仍属于该项目，编号不变。
 
-浏览器验收：登录后打开 `/upload`，分别以三个分类选项目、多选几个视频和图片上传，看到进度和编号，刷新后列表仍在。截图留档。
+浏览器验收：从电脑打开目标服务器的 `/upload`，在三个分类分别上传适用的文件，看到进度和编号。刷新页面后按分类点击下载，对比电脑原件、服务端保存的文件和下载文件的 SHA-256。截图留档。
 
 ## 后端设计参考（待后端确认）
 
@@ -353,7 +373,6 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | GET | `/api/raw-materials/{id}` | 素材详情和语言版本 | 素材信息 + `versions[]` |
 | GET | `/api/raw-materials/{id}/play-url` | 点播放时获取原始素材播放地址 | `url`、`expiresAt`。支持 Range |
 | GET | `/api/versions/{versionId}/play-url` | 点播放时获取语言版本播放地址 | 同上 |
-| GET | `/api/raw-materials/{id}/download` | 下载原始素材（内网） | 文件流，文件名见“素材命名” |
 | GET | `/api/versions/{versionId}/download` | 下载语言版本（内网） | 同上 |
 | POST | `/api/versions/{versionId}/reviews` | 记录审核结果。请求：`platform`、`result`（`pass` / `fail`）、`reason`（`fail` 时必填） | 新的审核记录。记录人、时间由后端写入 |
 
@@ -387,3 +406,5 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 首页项目文件夹去掉成员头像，项目列表接口不再需要 `members[]`。
 - 首页去掉右侧小组件，日历占满整行。
 - 新增素材池页面（导航“首页”下方）：所有项目通用的上传和查看，使用第一版的三类上传和列表接口；“全部项目”由前端合并各项目列表。
+- 实现三个分类的上传、列表、下载与北京时间统计，测试页可切换分类并下载原件。
+- 使用 SQLite 持久化素材、上传任务、下载记录及编号计数。批量上传由后端统一排队，导入现有 JSONL 记录。
