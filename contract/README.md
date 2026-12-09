@@ -21,6 +21,148 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 未登录访问 `/` 时跳转 `/login`。登录后访问 `/login` 时跳转 `/`。
 
+## 第一版：上传原始素材（已确认，待实现）
+
+目标：先打通“选项目 → 上传原始素材 → 后端存文件并登记 → 能查出来”这条链路。暂不接数据库，记录先存成文件，以后接数据库时导入。
+
+本版不做：文件夹（全部放“默认目录”）、分片和断点续传、封面和时长、语言版本、成片、审核、首页统计。
+
+### 项目
+
+项目由 `id` 识别，名称可以改。素材只记录 `projectId`，不记录项目名称。
+
+| 字段 | 说明 | 能否修改 |
+| --- | --- | --- |
+| `id` | 项目标识，建项目时生成的随机字符串，与名称无关 | 不能 |
+| `name` | 显示名称 | 能 |
+| `prefix` | 素材编号前缀，2～4 个大写字母，各项目不重复 | 不能，否则旧编号对不上 |
+| `color` | 项目配色，对应设计规范里的项目渐变 | 能 |
+
+本版项目列表手动维护在 `data/projects.json`，不提供新建和改名接口。初始内容：
+
+```json
+[
+  { "id": "prj_4k9t2a", "name": "广告素材", "prefix": "AD", "color": ["#B8C6FF", "#8FB0FF"] },
+  { "id": "prj_7m3x8c", "name": "超交&顶点", "prefix": "CJ", "color": ["#D2BEFF", "#F0B2DC"] },
+  { "id": "prj_2q6w5h", "name": "韩老师", "prefix": "HL", "color": ["#FFD0A6", "#F6A8A0"] },
+  { "id": "prj_9r1v4o", "name": "订单流", "prefix": "OL", "color": ["#E2F09C", "#A6DFB6"] },
+  { "id": "prj_5n8e3k", "name": "tk外星人", "prefix": "TK", "color": ["#9DEBFF", "#B9A6FF"] }
+]
+```
+
+### 目录和数据文件
+
+数据目录由环境变量 `ADS_VIDEO_WEB_DATA_DIR` 指定，默认 `./data`。不要放进 Git。
+
+| 路径 | 内容 |
+| --- | --- |
+| `projects.json` | 项目列表，见上 |
+| `counters.json` | 各项目已用到的编号流水号，例如 `{ "prj_4k9t2a": 12 }` |
+| `materials.jsonl` | 素材记录，每上传成功一个追加一行 JSON |
+| `storage/YYYY/MM/<文件 id>.<扩展名>` | 文件本体。文件 id 为随机 UUID，不用原始文件名 |
+| `storage/tmp/` | 上传中的临时文件 |
+
+`materials.jsonl` 每行一条：
+
+```json
+{
+  "id": "mat_0f8c2b7e-…",
+  "code": "AD-0012",
+  "projectId": "prj_4k9t2a",
+  "kind": "raw",
+  "folder": "默认目录",
+  "title": "夏季防晒-户外口播",
+  "originalName": "夏季防晒-户外口播.mp4",
+  "size": 48213504,
+  "mimeType": "video/mp4",
+  "storagePath": "storage/2026/12/3b1d…e9.mp4",
+  "uploadedBy": "用户 id",
+  "uploadedAt": "2026-12-09T09:40:12.345Z"
+}
+```
+
+- `kind` 本版固定为 `raw`（原始素材），以后增加 `version`、`cut`、`cover`，并增加 `parentId`。
+- `title` 默认取原始文件名去掉扩展名。
+- `uploadedBy` 和 `uploadedAt` 由后端填写，前端不传。时间为服务器的 UTC 时间。
+- 编号为 `前缀-流水号`，流水号至少 4 位，不足补 0，超过 9999 自然变成 5 位。每个项目单独计数，只增不减，删掉的编号不复用。
+
+### 接口
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/api/projects` | 项目列表，用于上传时选项目 |
+| POST | `/api/projects/{projectId}/raw-materials?filename=<文件名>` | 上传一个原始素材 |
+| GET | `/api/projects/{projectId}/raw-materials` | 该项目的原始素材列表，用于确认链路打通 |
+
+三个接口都需要登录，未登录返回 `401`。上传还要做同源检查，与登录接口一致，`Origin` 不符返回 `403`。
+
+**GET `/api/projects`** 返回 `{ "projects": [ { "id", "name", "prefix", "color" } ] }`，按 `projects.json` 的顺序。
+
+**上传**：
+
+- 一次请求上传一个文件。请求体就是文件本身的字节，不用 multipart，以便只用 Node.js 内置模块实现。
+- `filename` 为原始文件名，前端用 `encodeURIComponent` 编码。必填，最长 255 个字符，不能含 `/`、`\` 或控制字符。
+- 请求头 `Content-Type` 为文件类型，`Content-Length` 必须提供。
+- 允许的格式：
+
+  | 扩展名 | 类型 |
+  | --- | --- |
+  | `.mp4` | `video/mp4` |
+  | `.mov` | `video/quicktime` |
+  | `.jpg` / `.jpeg` | `image/jpeg` |
+  | `.png` | `image/png` |
+  | `.webp` | `image/webp` |
+
+- 单个文件上限由 `ADS_VIDEO_WEB_UPLOAD_MAX_BYTES` 配置，默认 4 GiB。
+- 处理顺序：
+  1. 校验登录、来源、项目、文件名、格式、大小。
+  2. 边接收边写入 `storage/tmp/<文件 id>.part`，不把整个文件读进内存。
+  3. 接收完成且字节数与 `Content-Length` 一致后，移动到 `storage/YYYY/MM/`。
+  4. 分配编号，更新 `counters.json`，再向 `materials.jsonl` 追加记录。编号分配和写入必须排队依次执行，两个请求同时完成也不能拿到同一个编号。
+  5. 返回 `201` 和新记录。
+- 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
+- 返回字段与 `materials.jsonl` 一行相同，但不返回 `storagePath`。
+
+**列表**：返回 `{ "materials": [ … ] }`，按 `uploadedAt` 倒序，字段同上传返回。本版可不分页。
+
+**错误**（格式沿用 `{ "code", "message" }`）：
+
+| 状态 | `code` | `message` |
+| --- | --- | --- |
+| 400 | `FILENAME_INVALID` | 文件名无效 |
+| 400 | `FILE_EMPTY` | 文件为空 |
+| 400 | `UPLOAD_INCOMPLETE` | 文件上传不完整，请重试 |
+| 404 | `PROJECT_NOT_FOUND` | 项目不存在 |
+| 411 | `LENGTH_REQUIRED` | 缺少文件大小 |
+| 413 | `FILE_TOO_LARGE` | 文件超过大小上限 |
+| 415 | `FILE_TYPE_NOT_ALLOWED` | 只支持 MP4、MOV、JPG、PNG、WEBP |
+
+扩展名和 `Content-Type` 不一致时，也返回 `415`。
+
+### 测试上传页
+
+本版先做一个简单页面 `/upload` 验证链路，正式界面以后按 `frontend/design/prototypes/Ad.dc.html` 的上传面板实现。
+
+1. 选择项目。下拉框数据来自 `/api/projects`，没选项目不能上传。
+2. 选择文件，可以多选。
+3. 排队上传，同时最多传 2 个。每个文件显示进度，可用 `XMLHttpRequest` 的 `upload.onprogress`。
+4. 成功的文件显示编号，失败的显示错误信息。
+5. 页面下方显示所选项目的素材列表，上传成功后刷新。
+
+### 验收
+
+新增 `backend/upload.test.mjs`，与登录测试一起运行，至少覆盖：
+
+- 上传成功：返回 `201`；编号为 `AD-0001`，第二个为 `AD-0002`；文件落盘，记录写入 `materials.jsonl`；列表能查到。
+- 两个项目分别计数，互不影响。
+- 同时上传多个文件，编号不重复、不跳号。
+- 服务重启后，列表和编号仍然接着之前的。
+- 未登录返回 `401`；项目不存在返回 `404`；格式不允许返回 `415`；超过上限返回 `413`。
+- 中途断开：不留临时文件，不分配编号。
+- 改 `projects.json` 里的项目名后，已有素材仍属于该项目，编号不变。
+
+浏览器验收：登录后打开 `/upload`，选项目、多选几个视频和图片上传，看到进度和编号，刷新后列表仍在。截图留档。
+
 ## 后端设计参考（待后端确认）
 
 以下是素材库后端的整体思路，供拆模块和建表时参考。
@@ -193,3 +335,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 登录界面按定稿实现四角色交互和登录反馈，沿用上述登录接口与会话规则。
 - 暂不开放 Facebook 直链：移除直链接口和拉取次数，新增版本下载和记录审核接口草案。补充后端设计参考：模块划分、项目登记规则、数据表、内网存储与上传流程、素材命名。
 - 超交、顶点合并为一个项目“超交&顶点”，编号前缀 `CJ`。
+- 确定第一版“上传原始素材”：项目用固定 `id` 识别，记录先存文件不接数据库；定义项目列表、上传、素材列表接口，测试上传页和验收项。

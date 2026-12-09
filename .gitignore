@@ -3,3 +3,6 @@ node_modules/
 .dev.vars*
 .env*
 test-results/
+
+# 素材数据和上传文件（ADS_VIDEO_WEB_DATA_DIR 默认目录）
+/data/
