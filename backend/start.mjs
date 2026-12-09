@@ -11,9 +11,6 @@ function validateConfig() {
   if (!account || account.length > 254) {
     throw new Error('请配置有效的 ADS_VIDEO_WEB_AUTH_ACCOUNT');
   }
-  if (phrase.length < 12 || phrase.length > 1_024 || !phrase.trim()) {
-    throw new Error('请在 ADS_VIDEO_WEB_AUTH_PASSWORD 设置至少 12 个字符的密码');
-  }
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
     throw new Error('请在 ADS_VIDEO_WEB_HTTP_PORT 设置有效端口');
   }
@@ -23,8 +20,15 @@ function validateConfig() {
       url.pathname !== '/' || url.search || url.hash) {
     throw new Error('请在 ADS_VIDEO_WEB_HTTP_ORIGIN 设置浏览器访问的 HTTP 或 HTTPS 来源');
   }
-  if (url.protocol === 'http:' && (!loopbackHosts.includes(host) || !loopbackHosts.includes(url.hostname))) {
+  const localOrigin = loopbackHosts.includes(host) && loopbackHosts.includes(url.hostname.replace(/^\[|\]$/g, ''));
+  if (url.protocol === 'http:' && !localOrigin) {
     throw new Error('内网访问需通过 HTTPS 反向代理，并配置 ADS_VIDEO_WEB_HTTP_ORIGIN');
+  }
+  if (!phrase.trim() || phrase.length > 1_024) {
+    throw new Error('请配置有效的 ADS_VIDEO_WEB_AUTH_PASSWORD');
+  }
+  if (!localOrigin && phrase.length < 12) {
+    throw new Error('内网访问的 ADS_VIDEO_WEB_AUTH_PASSWORD 至少需要 12 个字符');
   }
   return url.origin;
 }

@@ -39,6 +39,17 @@ async function startApp(t, now = Date.now) {
   return { request, login, account, phrase };
 }
 
+test('登录入口呈现定稿的四个角色、欢迎标题和辅助入口', async (t) => {
+  const { request } = await startApp(t);
+  const page = await request('/login');
+  const markup = await page.text();
+  assert.equal(page.status, 200);
+  assert.ok(markup.includes('欢迎回来！'));
+  const characters = [...markup.matchAll(/data-character="([a-z]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(characters, ['cobalt', 'coral', 'lilac', 'lemon']);
+  assert.ok(markup.includes('忘记密码？') && markup.includes('申请开通'));
+});
+
 test('未登录跳转到登录页，登录后可访问入口和查询会话，退出后会话失效', async (t) => {
   const { request, login } = await startApp(t);
   const guest = await request('/');
