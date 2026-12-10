@@ -508,10 +508,11 @@ for (const dialog of [manageDialog, uploadDialog, detailDialog, pickerDialog]) {
 }
 uploadDialog.addEventListener('cancel', (event) => { if (uploads.busy) event.preventDefault(); });
 detailDialog.addEventListener('close', () => {
+  if (detailDialog.open) return;
   detail = undefined;
   stopPreview();
 });
-pickerDialog.addEventListener('close', () => { picker = undefined; });
+pickerDialog.addEventListener('close', () => { if (!pickerDialog.open) picker = undefined; });
 
 $('#search').addEventListener('input', () => {
   clearTimeout(searchTimer);
