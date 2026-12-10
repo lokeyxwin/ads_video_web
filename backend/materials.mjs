@@ -6,7 +6,7 @@ import { describeUpload, incompleteUpload, receiveFile, sendDownload, storedFile
 import { HttpError } from './http-error.mjs';
 import { readOptional } from './legacy-materials.mjs';
 import { materialInsert, openMaterialsDb, publicMaterialColumns, transaction } from './material-db.mjs';
-import { createUploadQueue } from './upload-queue.mjs';
+import { createUploadQueue, validateUploadScheduling } from './upload-queue.mjs';
 
 const initialProjects = new URL('./projects.json', import.meta.url);
 const beijingOffset = 8 * 60 * 60 * 1000;
@@ -26,7 +26,8 @@ function publicRecord({ storagePath, ...record }) {
   return record;
 }
 
-export function createMaterials({ dataDir, maxBytes, now }) {
+export function createMaterials({ dataDir, maxBytes, now, uploadScheduling }) {
+  const scheduling = validateUploadScheduling(uploadScheduling);
   const projectsFile = join(dataDir, 'projects.json');
   const journalFile = join(dataDir, '.sqlite-upload.json');
   const tempDir = join(dataDir, 'storage', 'tmp');
@@ -58,7 +59,7 @@ export function createMaterials({ dataDir, maxBytes, now }) {
         if (/^[0-9a-f-]{36}\.part$/.test(entry)) await rm(join(tempDir, entry), { force: true });
       }
       await rm(`${journalFile}.next`, { force: true });
-      return { db, jobs: createUploadQueue(db, now) };
+      return { db, jobs: createUploadQueue(db, now, scheduling) };
     } catch (error) {
       db.close();
       throw error;

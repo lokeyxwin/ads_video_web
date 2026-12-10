@@ -9,6 +9,14 @@ const loopbackHosts = ['127.0.0.1', 'localhost', '::1'];
 const originSetting = process.env.ADS_VIDEO_WEB_HTTP_ORIGIN ?? `http://127.0.0.1:${port}`;
 const dataDir = process.env.ADS_VIDEO_WEB_DATA_DIR ?? 'data';
 const uploadMaxBytes = Number(process.env.ADS_VIDEO_WEB_UPLOAD_MAX_BYTES ?? defaultUploadMaxBytes);
+const {
+  ADS_VIDEO_WEB_UPLOAD_CONCURRENCY: uploadConcurrency,
+  ADS_VIDEO_WEB_UPLOAD_LARGE_CONCURRENCY: largeUploadConcurrency,
+} = process.env;
+const uploadScheduling = {
+  concurrency: uploadConcurrency === undefined ? undefined : Number(uploadConcurrency),
+  largeConcurrency: largeUploadConcurrency === undefined ? undefined : Number(largeUploadConcurrency),
+};
 
 function validateConfig() {
   if (!account || account.length > 254) {
@@ -42,7 +50,7 @@ function validateConfig() {
 
 try {
   const origin = validateConfig();
-  const server = createApp({ account, phrase, origin, dataDir, uploadMaxBytes });
+  const server = createApp({ account, phrase, origin, dataDir, uploadMaxBytes, uploadScheduling });
   server.once('error', (error) => {
     console.error('素材库服务启动失败', error.code ?? error.name);
     process.exitCode = 1;
