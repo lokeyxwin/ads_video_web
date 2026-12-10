@@ -62,11 +62,14 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
   项目底层用唯一 id 识别，名称可以改；编号前缀建项目时定，之后不能改（需后端：项目列表、新建、改名接口） -->
 <div style="display: flex; align-items: center; gap: 8px; margin-top: 24px; flex-wrap: wrap">
 <sc-for list="{{ projTabs }}" as="ft" hint-placeholder-count="6">
+<!-- 重命名按钮贴在当前选中的项目按钮右侧，跟着选中项移动；“全部”不能改名 -->
+<span style="display: flex; align-items: center">
 <button type="button" onClick="{{ ft.pick }}" aria-pressed="{{ ft.on }}" style="{{ ft.style }}"><span aria-hidden="true" style="{{ ft.dot }}"></span>{{ ft.name }}<span style="{{ ft.countStyle }}">{{ ft.count }}</span></button>
-</sc-for>
-<sc-if value="{{ showRenameBtn }}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{ startRename }}" aria-label="重命名项目" title="重命名" style="width: 38px; height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); color: #5C5A72; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></button>
+<sc-if value="{{ ft.editable }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ ft.rename }}" aria-label="{{ ft.renameAria }}" title="重命名" style="width: 34px; height: 38px; margin-left: 1px; border-radius: 0 12px 12px 0; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: rgba(255,255,255,0.85); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></button>
 </sc-if>
+</span>
+</sc-for>
 <button type="button" onClick="{{ startNewProj }}" style="display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>新建项目</button>
 </div>
 <!-- 新建 / 重命名项目：名称必填且不能重名；新建时还要填编号前缀（2～4 个大写字母，不能和已有项目重复，建好后不能改）。新建后自动选中该项目，并预置“素材 / 成片 / 封面”三个标签 -->
@@ -397,7 +400,10 @@ class Component extends DCLogic {
     const projTabs = [{ id: 'all', name: '全部' }].concat(s.projects).map((p) => ({
       name: p.name, on: s.proj === p.id ? 'true' : 'false',
       count: p.id === 'all' ? s.items.length : s.items.filter((x) => x.proj === p.id).length,
-      style: s.proj === p.id ? tabOn : tabOff,
+      style: s.proj === p.id ? (p.id === 'all' ? tabOn : tabOn + '; border-radius: 12px 0 0 12px') : tabOff,
+      editable: s.proj === p.id && p.id !== 'all',
+      renameAria: '重命名 ' + p.name,
+      rename: () => this.setState({ projForm: 'rename', formName: p.name, formErr: '' }),
       dot: p.id === 'all' ? 'display: none' : dotOf(p.id, 12),
       countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
       pick: () => this.setState({ proj: p.id, tagF: 'all', tagEdit: false, newTagOpen: false, projForm: null })
