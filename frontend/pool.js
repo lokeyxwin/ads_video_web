@@ -100,15 +100,34 @@ async function chooseProject(id) {
   await list;
 }
 
+function videoOrientation(width, height) {
+  if (width === height) return '方形';
+  return width > height ? '横屏' : '竖屏';
+}
+
+function watchPoster(poster, update) {
+  const readSize = () => {
+    if (poster.naturalWidth && poster.naturalHeight) update(poster.naturalWidth, poster.naturalHeight);
+  };
+  poster.addEventListener('load', readSize, { once: true });
+  poster.addEventListener('error', () => poster.remove(), { once: true });
+  if (poster.complete) readSize();
+}
+
 function visual(item) {
   const image = item.mediaType === 'image';
   const surface = colorize(el('span', { className: 'asset-visual ' + (image ? 'photo' : 'video-cover') }), projectOf(item.projectId));
+  const mark = el('span', { className: 'media-mark' }, image ? '图片' : '▶ 视频');
   if (item.thumbnailUrl) {
     const thumbnail = el('img', { src: item.thumbnailUrl, alt: '', loading: 'lazy' });
-    thumbnail.addEventListener('error', () => thumbnail.remove(), { once: true });
+    watchPoster(thumbnail, (width, height) => {
+      if (image) return;
+      surface.classList.add('has-poster');
+      mark.textContent = '▶ ' + videoOrientation(width, height);
+    });
     surface.append(thumbnail);
   }
-  surface.append(el('span', { className: 'media-mark', 'aria-hidden': 'true' }, image ? '图片' : '▶ 视频'));
+  surface.append(mark);
   if (state.fresh.has(item.id) || state.fresh.has(item.code)) surface.append(el('span', { className: 'fresh' }, '刚上传'));
   return surface;
 }
@@ -117,16 +136,22 @@ function renderMaterials() {
   const target = $('#materials');
   target.classList.toggle('list-view', state.view === 'list');
   target.replaceChildren(...state.items.map((item) => {
-    const card = button('', () => void openDetail(item).catch(report), 'asset-card', '查看 ' + item.title + ' ' + item.code);
+    const card = button('', () => void openDetail(item).catch(report), 'asset-card');
+    const project = projectOf(item.projectId);
     const suffix = item.originalName.split('.').at(-1)?.toUpperCase();
-    const tags = el('span', { className: 'asset-tags' }, ...item.tags.map(({ name }) => el('span', {}, name)));
+    const tags = el('span', { className: 'asset-tags' }, ...item.tags.map(({ name }) =>
+      el('span', { className: 'asset-tag', title: name }, name)));
+    const projectBadge = project ? colorize(el('span', { className: 'asset-project', title: project.name }, project.name), project) : null;
     card.append(
       visual(item),
       el('span', { className: 'asset-copy' }, el('span', { className: 'code' }, item.code),
         el('strong', { title: item.title }, item.title), tags),
-      el('span', { className: 'asset-meta' }, projectOf(item.projectId)?.name || '', ' · ', formatTime(item.uploadedAt)),
-      el('span', { className: 'asset-facts' }, suffix + ' · ' + formatSize(item.size)),
-      el('span', { className: 'asset-owner' }, uploader(item.uploadedBy)),
+      el('span', { className: 'asset-details' },
+        el('span', { className: 'asset-meta' }, projectBadge,
+          el('time', { className: 'asset-time', dateTime: item.uploadedAt, title: '上传时间' }, formatTime(item.uploadedAt))),
+        el('span', { className: 'asset-facts' },
+          el('span', { className: 'asset-format', title: '文件格式' }, suffix),
+          el('span', { className: 'asset-size', title: '文件大小' }, formatSize(item.size)))),
     );
     return card;
   }));
@@ -244,19 +269,30 @@ function renderPreview(item) {
   const target = $('#media-preview');
   const path = materialPath(item.id, 'preview');
   const fallback = () => el('p', { className: 'preview-error' }, '无法预览此文件，可以下载原件。');
+  target.classList.toggle('video-preview', item.mediaType === 'video');
   if (item.mediaType === 'image') {
     const image = el('img', { src: path, alt: item.title });
     image.addEventListener('error', () => image.replaceWith(fallback()), { once: true });
     target.append(image);
     return;
   }
-  const cover = el('img', { src: item.thumbnailUrl, alt: '', className: 'video-poster' });
-  cover.addEventListener('error', () => cover.remove(), { once: true });
-  const play = button('▶  播放', () => playVideo(target, item, path, fallback), 'button play-button', '播放');
-  target.append(el('div', { className: 'player-placeholder' }, cover, play));
+  const frame = el('div', { className: 'video-frame' });
+  const mark = el('span', { className: 'media-mark', hidden: true });
+  const updateSize = (width, height) => {
+    frame.style.setProperty('--video-ratio', String(width / height));
+    mark.textContent = videoOrientation(width, height);
+    mark.hidden = false;
+  };
+  if (item.thumbnailUrl) {
+    const cover = el('img', { src: item.thumbnailUrl, alt: '' });
+    watchPoster(cover, updateSize);
+    frame.append(cover);
+  }
+  frame.append(button('▶  播放', () => playVideo(frame, item, path, updateSize, fallback), 'button play-button', '播放'));
+  target.append(el('div', { className: 'video-stage' }, frame), mark);
 }
 
-function playVideo(target, item, path, fallback) {
+function playVideo(frame, item, path, updateSize, fallback) {
   const video = el('video', {
     controls: true, playsInline: true, preload: 'none', poster: item.thumbnailUrl, 'aria-label': item.title,
   });
@@ -277,17 +313,24 @@ function playVideo(target, item, path, fallback) {
   function retry() {
     if (!video.isConnected) return;
     if (mode === 'browser') start('compatible');
-    else target.replaceChildren(fallback());
+    else frame.replaceChildren(fallback());
   }
 
-  video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) retry(); });
+  const updateFrame = () => {
+    if (video.videoWidth && video.videoHeight) updateSize(video.videoWidth, video.videoHeight);
+  };
+  video.addEventListener('loadedmetadata', () => {
+    if (!video.videoWidth) retry();
+    else updateFrame();
+  });
+  video.addEventListener('resize', updateFrame);
   video.addEventListener('loadeddata', () => { if (video.videoWidth) showMessage(status); });
   video.addEventListener('error', retry);
   video.addEventListener('timeupdate', () => {
     if (mode === 'browser' && !video.paused && video.currentTime >= 1.5 &&
         video.getVideoPlaybackQuality?.().totalVideoFrames === 0) retry();
   });
-  target.replaceChildren(video, status);
+  frame.replaceChildren(video, status);
   start('browser');
 }
 
