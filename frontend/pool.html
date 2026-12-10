@@ -24,12 +24,11 @@
         <h1>素材池</h1>
         <div class="header-actions">
           <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="搜索编号或标题" placeholder="搜索编号或标题"></label>
-          <button id="open-upload" type="button" class="button primary">＋ 上传素材</button>
+          <button id="open-upload" type="button" class="button primary upload-trigger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>上传</button>
         </div>
       </header>
       <section class="projects" aria-label="项目">
         <div id="project-tabs" class="chips"></div>
-        <button id="rename-project" type="button" class="button compact" hidden>重命名</button>
         <button id="new-project" type="button" class="button compact">＋ 新建项目</button>
       </section>
       <section class="library" aria-label="素材列表">
@@ -44,7 +43,7 @@
         <div id="group-filters" class="groups" hidden></div>
         <p id="library-error" class="error" role="alert" hidden></p>
         <div id="materials" class="materials"></div>
-        <div id="empty" class="empty" hidden><span class="empty-icon" aria-hidden="true">▤</span><p id="result-text" role="status"></p><button id="empty-upload" type="button" class="button" hidden>上传素材</button></div>
+        <div id="empty" class="empty" hidden><span class="empty-icon" aria-hidden="true">▤</span><p id="result-text" role="status"></p><button id="empty-upload" type="button" class="button" hidden>上传</button></div>
       </section>
     </main>
   </div>
@@ -57,22 +56,41 @@
     </form>
   </dialog>
 
-  <dialog id="upload-dialog" class="wide-dialog" aria-labelledby="upload-title">
-    <form id="upload-form" class="dialog-form">
-      <header class="dialog-header"><h2 id="upload-title">上传素材</h2><button type="button" class="button icon-button" data-close aria-label="关闭上传">×</button></header>
-      <div class="dialog-body">
-        <label class="field">项目<select id="upload-project" required></select></label>
-        <section aria-labelledby="upload-tags-title"><h3 id="upload-tags-title">标签</h3><div id="upload-tags" class="groups"></div></section>
-        <section aria-labelledby="upload-links-title">
-          <div class="section-header"><h3 id="upload-links-title">关联素材</h3><button id="pick-upload" type="button" class="button compact">选择关联素材</button></div>
-          <div id="upload-links" class="chips"></div>
+  <dialog id="upload-dialog" class="upload-dialog" aria-labelledby="upload-title">
+    <form id="upload-form" class="upload-card">
+      <header class="upload-head">
+        <span id="upload-swatch" class="upload-swatch" aria-hidden="true"></span>
+        <div class="upload-heading"><h2 id="upload-title">上传</h2><p id="upload-project-name" class="upload-sub"></p></div>
+        <button type="button" class="upload-close" data-close aria-label="关闭上传"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="upload-body">
+        <section class="upload-step">
+          <h3 id="upload-project-title" class="step-title">1 · 项目</h3>
+          <div id="upload-projects" class="upload-pills" role="radiogroup" aria-labelledby="upload-project-title"></div>
         </section>
-        <label class="file-field"><span>选择视频或图片</span><input id="files" type="file" multiple accept=".mp4,.mov,.jpg,.jpeg,.png,.webp"><small>MP4、MOV、JPG、PNG、WEBP</small></label>
-        <ul id="queue" class="queue" aria-label="上传队列"></ul>
+        <section class="upload-step" aria-labelledby="upload-tags-title">
+          <h3 id="upload-tags-title" class="step-title">2 · 标签</h3>
+          <div id="upload-tags" class="upload-groups"></div>
+        </section>
+        <section class="upload-step" aria-labelledby="upload-links-title">
+          <div class="step-header"><h3 id="upload-links-title" class="step-title">3 · 关联素材</h3><button id="pick-upload" type="button" class="dashed-button">+ 选择关联素材</button></div>
+          <div id="upload-links" class="upload-link-chips"></div>
+        </section>
+        <section class="upload-step" aria-labelledby="upload-files-title">
+          <div class="step-header"><h3 id="upload-files-title" class="step-title">4 · 选择文件</h3><span id="queue-summary" class="subtle"></span></div>
+          <label id="drop-zone" class="drop-zone">
+            <input id="files" class="drop-input" type="file" multiple accept=".mp4,.mov,.jpg,.jpeg,.png,.webp">
+            <span class="drop-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
+            <strong>拖入视频或图片，或点击选择</strong>
+            <small>MP4 / MOV / JPG / PNG / WEBP，可多选</small>
+          </label>
+          <p id="drop-error" class="drop-error" role="alert" hidden>请先添加要上传的文件</p>
+          <ul id="queue" class="queue" aria-label="上传队列"></ul>
+        </section>
       </div>
-      <footer class="dialog-footer">
-        <p id="upload-status" class="feedback" role="status"></p>
-        <button id="upload-submit" type="submit" class="button primary">开始上传</button>
+      <footer class="upload-foot">
+        <div class="upload-foot-text"><p id="upload-target" class="subtle"></p><p id="upload-status" class="feedback" role="status"></p></div>
+        <button id="upload-submit" type="submit" class="upload-start">开始上传</button>
       </footer>
     </form>
   </dialog>

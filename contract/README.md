@@ -583,3 +583,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 - 素材上传与原件下载新增服务端来源 IP 记录，数据库使用 `003-transfer-source-ip.sql` 迁移。
 - 素材池上传表单定稿：前端按 `Pool.dc.html` 实现，规格和与当前实现的差异见 `frontend/design/README.md`。接口不变。
+- 素材池上传表单按设计稿实现（项目按钮、分步、拖放区、带缩略图和进度的队列）；项目重命名按钮改为贴在选中的项目旁。为显示待上传图片的本地缩略图，CSP 增加 `img-src 'self' blob:`。接口不变。
