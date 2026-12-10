@@ -582,3 +582,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 素材池卡片和列表区分显示标签、项目、上传时间、文件格式和大小，上传人在详情中查看。大图模式统一卡片外框高度，格式和大小沿底边对齐。横屏、竖屏和方形视频按原比例显示。
 
 - 素材上传与原件下载新增服务端来源 IP 记录，数据库使用 `003-transfer-source-ip.sql` 迁移。
+- 素材池上传表单定稿：前端按 `Pool.dc.html` 实现，规格和与当前实现的差异见 `frontend/design/README.md`。接口不变。
