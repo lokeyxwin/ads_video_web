@@ -30,7 +30,7 @@ export async function openMaterialsDb(dataDir, migrateCatalog) {
   try {
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    if (version > 3) throw new Error('素材数据库由更新的服务版本创建');
+    if (version > 4) throw new Error('素材数据库由更新的服务版本创建');
     if (version === 0) {
       const schema = await readFile(new URL('./migrations/001-materials.sql', import.meta.url), 'utf8');
       transaction(db, () => {
@@ -57,6 +57,13 @@ export async function openMaterialsDb(dataDir, migrateCatalog) {
         db.exec(schema);
         seed(db);
         db.exec('PRAGMA user_version = 3');
+      });
+    }
+    if (version < 4) {
+      const schema = await readFile(new URL('./migrations/003-transfer-source-ip.sql', import.meta.url), 'utf8');
+      transaction(db, () => {
+        db.exec(schema);
+        db.exec('PRAGMA user_version = 4');
       });
     }
     return db;

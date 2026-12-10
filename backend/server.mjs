@@ -219,7 +219,7 @@ export function createApp({
         if (batchId) return json(response, 200, await materials.batch(batchId, user.id));
         if (projectAction === 'tags' && !uploadBatch) return json(response, 200, { groups: catalog.tagsFor(projectId) });
         if (materialAction === 'links') return json(response, 200, { materials: catalog.links(materialId) });
-        if (materialAction === 'download') return materials.download(response, materialId, user.id);
+        if (materialAction === 'download') return materials.download(request, response, materialId, user.id);
       }
 
       if (read && (materialAction === 'preview' || materialAction === 'thumbnail')) {

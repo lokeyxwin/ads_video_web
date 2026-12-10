@@ -122,23 +122,25 @@ function queryDb(dataDir, sql, ...values) {
   }
 }
 
-test('成功上传和完成下载分别写入 SQLite', async (t) => {
+test('成功上传和完成下载记录真实连接来源 IP', async (t) => {
   const dataDir = await dataFolder(t);
-  const { upload, get } = await startApp(t, dataDir);
-  const record = await uploaded(upload());
-  assert.deepEqual(queryDb(dataDir, 'SELECT id, code, kind FROM materials'), [
-    { id: record.id, code: 'AD-0001', kind: 'raw' },
+  const { upload, get, base, cookie } = await startApp(t, dataDir);
+  const forwarded = { 'X-Forwarded-For': '192.0.2.20', Forwarded: 'for=192.0.2.21' };
+  const record = await uploaded(upload(ad, '来源核验.mp4', video, forwarded));
+  assert.equal('uploadIp' in record, false);
+  assert.deepEqual(queryDb(dataDir, 'SELECT id, code, kind, upload_ip FROM materials'), [
+    { id: record.id, code: 'AD-0001', kind: 'raw', upload_ip: '127.0.0.1' },
   ]);
-  for (let index = 0; index < 2; index += 1) {
-    const response = await get(downloadPath(record.id));
+  const path = downloadPath(record.id);
+  for (const response of [await get(path), await fetch(base + path, { headers: { Cookie: cookie, ...forwarded } })]) {
     assert.equal(response.status, 200);
     await response.arrayBuffer();
   }
   assert.equal((await get(downloadPath('missing'))).status, 404);
-  assert.equal((await get(downloadPath(record.id), false)).status, 401);
-  assert.deepEqual(queryDb(dataDir, 'SELECT material_id, downloaded_by FROM downloads ORDER BY id'), [
-    { material_id: record.id, downloaded_by: 'team' },
-    { material_id: record.id, downloaded_by: 'team' },
+  assert.equal((await get(path, false)).status, 401);
+  assert.deepEqual(queryDb(dataDir, 'SELECT material_id, downloaded_by, download_ip FROM downloads ORDER BY id'), [
+    { material_id: record.id, downloaded_by: 'team', download_ip: '127.0.0.1' },
+    { material_id: record.id, downloaded_by: 'team', download_ip: '127.0.0.1' },
   ]);
 });
 
@@ -342,6 +344,7 @@ test('批次先记录全部任务，跨批次轮流使用三个上传名额', as
   assert.equal((await putFile(four.id)).status, 409);
   assert.equal((await get(`/api/upload-batches/${first.batchId}`, false)).status, 401);
   assert.equal((await uploaded(putFile(one.id))).code, 'AD-0001');
+  assert.equal(queryDb(dataDir, 'SELECT upload_ip FROM materials WHERE code = ?', 'AD-0001')[0].upload_ip, '127.0.0.1');
   assert.equal((await putFile(one.id)).status, 409);
   assert.equal((await (await get(`/api/upload-batches/${first.batchId}`)).json()).jobs[3].status, 'queued');
   assert.equal((await (await get(`/api/upload-batches/${second.batchId}`)).json()).jobs[0].status, 'ready');
