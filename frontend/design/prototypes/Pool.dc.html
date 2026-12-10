@@ -12,6 +12,7 @@
 <style>
 body{margin:0;background:#F5F3FA}
 a{color:#5B4BFF}a:hover{color:#1E44C4}
+@keyframes popCenter{from{opacity:0;transform:translate(-50%,-50%) translateY(28px) scale(0.98)}to{opacity:1;transform:translate(-50%,-50%)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -22,6 +23,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </helmet>
 <div style="position: relative; overflow: hidden; width: 100%; min-height: 1080px; background: #F5F3FA; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif; color: #111318">
 <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 45% at 8% 0%, rgba(176,150,255,0.42), rgba(176,150,255,0) 70%), radial-gradient(50% 40% at 100% 6%, rgba(255,190,165,0.40), rgba(255,190,165,0) 70%), radial-gradient(55% 45% at 70% 100%, rgba(140,215,220,0.32), rgba(140,215,220,0) 70%), radial-gradient(40% 35% at 30% 70%, rgba(170,190,255,0.22), rgba(170,190,255,0) 70%)"></div>
+<sc-if value="{{ upMenu }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeUpMenu }}" aria-hidden="true" style="position: absolute; inset: 0; z-index: 20"></div></sc-if>
 <aside style="position: relative; flex: 1 1 220px; border-radius: 26px; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
 <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 8px; text-decoration: none; color: #111318">
 <span style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"></path></svg></span>
@@ -61,8 +63,15 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="display: flex; gap: 10px; align-items: center">
 <!-- 搜索：按标题搜索原始素材（需后端：列表接口支持关键字参数） -->
 <label style="display: flex; align-items: center; gap: 10px; width: 280px; height: 46px; padding: 0 16px; border-radius: 16px; box-sizing: border-box; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -18px rgba(46,38,120,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索原始素材</span><input type="search" placeholder="搜索编号或标题" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #111318; font: inherit; font-size: 14px"></label>
-<!-- 上传素材：打开右侧上传面板，在面板里选项目和分类；按分类调用 原始素材 / 成片 / 封面 三个上传接口（见 contract/README.md） -->
-<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传素材</button>
+<!-- 上传：点击先展开菜单，选 素材 / 成片 / 封面，再打开右侧上传面板；三项分别对应 原始素材 / 成片 / 封面 三个上传接口（见 contract/README.md）。点菜单外任意处收起 -->
+<span style="position: relative; display: block">
+<button type="button" onClick="{{ toggleUpMenu }}" aria-haspopup="menu" aria-expanded="{{ upMenuOn }}" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: 2px; opacity: 0.8"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ upMenu }}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="上传" style="position: absolute; right: 0; top: 54px; z-index: 25; width: 200px; padding: 6px; border-radius: 18px; background: rgba(255,255,255,0.96); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.95); box-shadow: 0 24px 50px -18px rgba(40,30,100,0.45); animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both">
+<sc-for list="{{ upMenuItems }}" as="mi" hint-placeholder-count="3"><button type="button" role="menuitem" onClick="{{ mi.pick }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #111318; text-align: left; cursor: pointer"><span aria-hidden="true" style="{{ mi.icon }}">{{ mi.glyph }}</span>{{ mi.name }}</button></sc-for>
+</div>
+</sc-if>
+</span>
 </div>
 </div>
 
@@ -198,12 +207,12 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <!-- 上传原始素材面板（右侧滑出）：1 放到哪个文件夹（默认当前文件夹，可新建）→ 2 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”
   上传日期由后台自动记录 -->
 <sc-if value="{{ panel }}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.24); backdrop-filter: blur(3px); animation: fadeIn 0.25s ease"></div>
-<div role="dialog" aria-modal="true" aria-labelledby="up-title" style="position: absolute; top: 16px; right: 16px; bottom: 16px; width: 520px; z-index: 41; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 40px 90px -30px rgba(40,30,100,0.55); animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
+<div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.30); backdrop-filter: blur(6px); animation: fadeIn 0.25s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="up-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 680px; max-width: calc(100% - 48px); height: 820px; max-height: calc(100% - 64px); z-index: 41; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.55); animation: popCenter 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
 <div style="display: flex; align-items: center; gap: 12px; padding: 22px 24px 16px">
 <span style="{{ upIcon }}"></span>
 <div style="flex: 1">
-<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">上传素材</h2>
+<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">{{ upTitle }}</h2>
 <div style="font-size: 12px; color: #5C5A72; margin-top: 2px">{{ upSub }}</div>
 </div>
 <button type="button" onClick="{{ closeUpload }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -211,17 +220,13 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 24px 20px; display: flex; flex-direction: column; gap: 22px">
 <div style="animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both">
-<!-- 1 选项目：默认当前筛选的项目；在“全部项目”下打开时默认第一个项目。切换项目时文件夹回到“默认目录”（文件夹按项目独立） -->
+<!-- 上传表单：在页面中间弹出（选 素材 / 成片 / 封面 后都一样）。标题随菜单选择变化：上传素材 / 上传成片 / 上传封面。分类在菜单里已选定，面板里不再选
+  1 选项目：默认当前筛选的项目；在“全部项目”下打开时默认第一个项目。切换项目时文件夹回到“默认目录”（文件夹按项目独立） -->
 <div id="proj-label" style="font-size: 14px; font-weight: 800; color: #111318">1 · 项目</div>
 <div role="radiogroup" aria-labelledby="proj-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 22px">
 <sc-for list="{{ projChoices }}" as="pc" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ pc.checked }}" onClick="{{ pc.pick }}" style="{{ pc.style }}"><span aria-hidden="true" style="{{ pc.dot }}"></span>{{ pc.name }}</button></sc-for>
 </div>
-<!-- 2 选分类：原始素材 / 成片 / 封面，决定调用哪个上传接口。默认当前列表的分类。切到封面时，队列里的视频会被移除（封面只能是图片） -->
-<div id="kind-label" style="font-size: 14px; font-weight: 800; color: #111318">2 · 分类</div>
-<div role="radiogroup" aria-labelledby="kind-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 22px">
-<sc-for list="{{ kindChoices }}" as="kc" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ kc.checked }}" onClick="{{ kc.pick }}" style="{{ kc.style }}">{{ kc.name }}</button></sc-for>
-</div>
-<div id="dir-label" style="font-size: 14px; font-weight: 800; color: #111318">3 · 放到哪个文件夹</div>
+<div id="dir-label" style="font-size: 14px; font-weight: 800; color: #111318">2 · 放到哪个文件夹</div>
 <div role="radiogroup" aria-labelledby="dir-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
 <sc-for list="{{ dirChoices }}" as="dc" hint-placeholder-count="2">
 <button type="button" role="radio" aria-checked="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>{{ dc.name }}</button>
@@ -241,7 +246,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <div style="display: flex; flex-direction: column; gap: 12px; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both">
 <div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-size: 14px; font-weight: 800; color: #111318">4 · 选择文件</span>
+<span style="font-size: 14px; font-weight: 800; color: #111318">3 · 选择文件</span>
 <span style="font-size: 12px; color: #5C5A72">{{ queueSummary }}</span>
 </div>
 <button type="button" onClick="{{ addFiles }}" style="{{ dropStyle }}">
@@ -299,7 +304,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      proj: 'all', upProj: 'ad', upKind: 'raw', kind: 'raw', ftype: 'all', view: 'grid', sortNew: true, panel: false,
+      proj: 'all', upMenu: false, upProj: 'ad', upKind: 'raw', kind: 'raw', ftype: 'all', view: 'grid', sortNew: true, panel: false,
       dirsBy: { ad: ['默认目录'], cj: ['默认目录'], hl: ['默认目录'], ol: ['默认目录'], tk: ['默认目录'] }, dir: '默认目录', newDirOpen: false, newDirName: '',
       queue: [], queueErr: false, uploading: false, seq: 1,
       detail: null, playState: 'idle',
@@ -449,9 +454,19 @@ class Component extends DCLogic {
       play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
       pause: () => this.setState({ playState: 'idle' }),
       projTabs, items, listCount: list.length, typeTabs, kindTabs, showType: s.kind !== 'cover',
-      projChoices, kindChoices,
+      projChoices,
+      upMenu: s.upMenu, upMenuOn: s.upMenu ? 'true' : 'false',
+      toggleUpMenu: () => this.setState({ upMenu: !this.state.upMenu }),
+      closeUpMenu: () => this.setState({ upMenu: false }),
+      // 菜单：素材（原始素材）/ 成片 / 封面
+      upMenuItems: [['raw', '素材', '素'], ['cut', '成片', '成'], ['cover', '封面', '封']].map((m) => ({
+        name: m[1], glyph: m[2],
+        icon: 'width: 28px; height: 28px; border-radius: 9px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #4A3BD6; background: ' + (m[0] === 'raw' ? 'rgba(106,91,255,0.12)' : m[0] === 'cut' ? 'rgba(240,130,200,0.18)' : 'rgba(90,190,240,0.18)'),
+        pick: () => this.setState({ upMenu: false, panel: true, upKind: m[0], upProj: this.state.proj === 'all' ? 'ad' : this.state.proj, dir: '默认目录', queue: [], queueErr: false, uploading: false, newDirOpen: false })
+      })),
+      upTitle: { raw: '上传素材', cut: '上传成片', cover: '上传封面' }[s.upKind],
       upIcon: 'width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; flex: none; background: linear-gradient(140deg, ' + projOf(s.upProj).g[0] + ', ' + projOf(s.upProj).g[1] + ')',
-      upSub: projOf(s.upProj).name + ' · ' + KINDS.find((k) => k[0] === s.upKind)[1],
+      upSub: projOf(s.upProj).name,
       isGrid: s.view === 'grid', isList: s.view === 'list', isEmpty: list.length === 0,
       gridOn: s.view === 'grid' ? 'true' : 'false', listOn: s.view === 'list' ? 'true' : 'false',
       gridBtn: s.view === 'grid' ? iconOn : iconOff, listBtn: s.view === 'list' ? iconOn : iconOff,
