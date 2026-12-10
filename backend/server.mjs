@@ -84,9 +84,9 @@ async function readCredentials(request) {
 }
 
 export function createApp({
-  account, phrase, origin, now = Date.now, dataDir = 'data', uploadMaxBytes = defaultUploadMaxBytes,
+  account, phrase, origin, now = Date.now, dataDir = 'data', uploadMaxBytes = defaultUploadMaxBytes, uploadScheduling,
 }) {
-  const materials = createMaterials({ dataDir, maxBytes: uploadMaxBytes, now });
+  const materials = createMaterials({ dataDir, maxBytes: uploadMaxBytes, now, uploadScheduling });
   const secure = new URL(origin).protocol === 'https:';
   const cookieName = secure ? '__Host-ads_video_session' : 'ads_video_session';
   const salt = randomBytes(32);

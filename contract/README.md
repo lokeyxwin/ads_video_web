@@ -153,7 +153,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 任何一步失败或客户端中途断开，都要删掉临时文件，不分配编号，不写记录。
 - 返回素材记录，服务端存储路径 `storagePath` 仅在数据库中保留。
 
-**批量上传**：提交 JSON `{ "files": [{ "filename", "size", "mimeType" }] }`，每批最多 100 个文件。服务端先登记任务，再按队列顺序为整个服务分配最多两个上传名额。创建批次返回 `201` 和 `{ "batchId", "jobs" }`，批次查询返回相同结构。每项包含 `id`、`filename`、`size`、`mimeType`、`kind`、`projectId`、`status`、`materialCode`、`errorCode` 和 `errorMessage`。
+**批量上传**：提交 JSON `{ "files": [{ "filename", "size", "mimeType" }] }`，每批最多 100 个文件。服务端先登记任务，再为整个服务分配上传名额。默认全站最多同时接收三个文件，128 MiB 起的大文件同时最多一个。单文件 POST 和批量任务共享名额。大文件名额占满时，后端继续为小文件分配剩余名额。多个批次等待时，先考虑当前占用名额较少的批次，同等条件下优先安排等待更久的批次，等待从上次完成传输或首次排队算起。批次内部按可传输文件的提交顺序安排。创建批次返回 `201` 和 `{ "batchId", "jobs" }`，批次查询返回相同结构。每项包含 `id`、`filename`、`size`、`mimeType`、`kind`、`projectId`、`status`、`materialCode`、`errorCode` 和 `errorMessage`。
 
 任务状态为 `queued`（排队）、`ready`（轮到传输）、`uploading`（上传中）、`completed`（已登记）或 `failed`（失败）。客户端取得 `ready` 后，将原件字节通过 PUT 发给对应任务，文件大小和 MIME 类型必须与提交的信息相符。未领取的名额 20 秒后释放，长时间无人查询的排队任务会过期。上传成功返回同一个 `201` 素材响应。
 
@@ -408,3 +408,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 新增素材池页面（导航“首页”下方）：所有项目通用的上传和查看，使用第一版的三类上传和列表接口；“全部项目”由前端合并各项目列表。
 - 实现三个分类的上传、列表、下载与北京时间统计，测试页可切换分类并下载原件。
 - 使用 SQLite 持久化素材、上传任务、下载记录及编号计数。批量上传由后端统一排队，导入现有 JSONL 记录。
+- 上传队列默认设三个并发名额，大文件最多占一个，并在等待批次之间分配名额。上传和下载的请求格式、素材数据结构保持兼容。
