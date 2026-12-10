@@ -109,7 +109,6 @@ h3 { font-size: .96rem; }
 .asset-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .asset-tags > span { padding: 2px 7px; border-radius: 10px; background: #eee9ff; color: #5036a5; font-size: .7rem; }
 .asset-meta, .asset-facts, .asset-owner { color: var(--muted); padding: 0 4px; font-size: .73rem; line-height: 1.4; }
-.asset-owner { display: none; }
 .list-view { grid-template-columns: 1fr; gap: 7px; }
 .list-view .asset-card { grid-template-columns: 54px minmax(110px, 1.5fr) minmax(98px, 1fr) minmax(65px, .6fr) minmax(68px, .5fr); align-items: center; }
 .list-view .asset-visual { aspect-ratio: 1; }
@@ -155,7 +154,9 @@ dt, dd { font-size: .83rem; margin: 0; }
 dt { color: var(--muted); min-width: 65px; }
 dd { font-weight: 650; overflow-wrap: anywhere; }
 .linked-row { margin: 4px 0; justify-content: space-between; }
-.linked-name { padding: 0; border: 0; color: var(--accent); background: transparent; text-align: start; font-size: .87rem; overflow-wrap: anywhere; }
+.linked-name { flex: 1; display: grid; gap: 3px; padding: 0; border: 0; color: var(--accent); background: transparent; text-align: start; font-size: .87rem; overflow-wrap: anywhere; }
+.relation-thumbnail { flex: 0 0 35px; width: 35px; aspect-ratio: 1; border-radius: 7px; }
+.relation-thumbnail .media-mark, .relation-thumbnail .fresh { display: none; }
 .picker-search { width: 100%; border-color: var(--line); }
 .picker-options { min-height: 100px; max-height: 45vh; display: grid; align-content: start; gap: 5px; overflow-y: auto; }
 .picker-option { cursor: pointer; font-size: .88rem; }
@@ -176,7 +177,7 @@ input[type=checkbox] { accent-color: var(--accent); }
 .calendar-label { text-align: center; font-size: .76rem; color: var(--muted); padding-bottom: 4px; }
 .calendar-day { min-height: 79px; background: #fffc; border: 1px solid #e7def3; color: #433953; border-radius: 10px; padding: 7px; text-align: start; }
 .calendar-day[aria-pressed=true] { border-color: #463a68; }
-.calendar-day.has-uploads { background: var(--project-start, #f0e9ff); }
+.calendar-day.has-uploads { background: color-mix(in srgb, var(--project-start, #c6b5f6) var(--intensity), #fffc); }
 .calendar-day time { display: inline-grid; place-items: center; padding: 3px 6px; font-size: .82rem; font-weight: 700; }
 .calendar-day [aria-current=date] { border-radius: 50px; color: #fff; background: #6445e2; }
 .calendar-day small { display: block; padding: 2px 1px; font-size: .72rem; }

@@ -43,6 +43,7 @@ function render() {
       'calendar-day' + (count ? ' has-uploads' : ''), label);
     day.setAttribute('aria-pressed', String(activeDate === current));
     day.append(el('time', { dateTime: current, 'aria-current': current === today() ? 'date' : null }, index + 1));
+    if (count) day.style.setProperty('--intensity', Math.min(95, 30 + (count.video + count.image) * 10) + '%');
     if (count?.video) day.append(el('small', {}, '视频 ' + count.video));
     if (count?.image) day.append(el('small', {}, '图片 ' + count.image));
     if (project) colorize(day, project);

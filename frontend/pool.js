@@ -21,6 +21,7 @@ const materialPath = (id, action) => '/api/materials/' + encodeURIComponent(id) 
 const projectPath = (id) => '/api/projects/' + encodeURIComponent(id);
 const fetchGroups = async (id) => id ? (await api(projectPath(id) + '/tags')).groups : [];
 const report = (error) => showMessage($('#library-error'), error.message);
+const uploader = (user) => user === 'team' ? '素材库成员' : user;
 const selected = (node, value) => { node.setAttribute('aria-pressed', String(value)); return node; };
 const chip = (text, active, action) => selected(button(text, action, 'chip'), active);
 
@@ -125,7 +126,7 @@ function renderMaterials() {
         el('strong', { title: item.title }, item.title), tags),
       el('span', { className: 'asset-meta' }, projectOf(item.projectId)?.name || '', ' · ', formatTime(item.uploadedAt)),
       el('span', { className: 'asset-facts' }, suffix + ' · ' + formatSize(item.size)),
-      el('span', { className: 'asset-owner' }, item.uploadedBy === 'team' ? '素材库成员' : item.uploadedBy),
+      el('span', { className: 'asset-owner' }, uploader(item.uploadedBy)),
     );
     return card;
   }));
@@ -227,9 +228,20 @@ function renderTagSelection(target, groups, current, save) {
   )));
 }
 
-function renderPreview(item) {
+function stopPreview() {
   const target = $('#media-preview');
+  const video = $('video', target);
   target.replaceChildren();
+  if (video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
+}
+
+function renderPreview(item) {
+  stopPreview();
+  const target = $('#media-preview');
   const path = materialPath(item.id, 'preview');
   const fallback = () => el('p', { className: 'preview-error' }, '无法预览此文件，可以下载原件。');
   if (item.mediaType === 'image') {
@@ -240,7 +252,7 @@ function renderPreview(item) {
   }
   const play = button('▶  播放', () => {
     const video = el('video', { controls: true, playsInline: true, preload: 'none', 'aria-label': item.title });
-    video.addEventListener('error', () => target.replaceChildren(fallback()), { once: true });
+    video.addEventListener('error', () => { if (video.isConnected) target.replaceChildren(fallback()); }, { once: true });
     target.replaceChildren(video);
     video.src = path;
     void video.play().catch((error) => {
@@ -260,11 +272,21 @@ function renderDetailRelations() {
     });
   });
   $('#detail-links').replaceChildren(...current.links.map((item) => el('div', { className: 'linked-row' },
-    button(item.code + ' · ' + item.title, () => void openDetail(item).catch(report), 'linked-name'),
+    relatedVisual(item),
+    el('button', { type: 'button', className: 'linked-name', click: () => void openDetail(item).catch(report) },
+      el('span', {}, item.code + ' · ' + item.title),
+      el('small', {}, item.tags.map(({ name }) => name).join('、')),
+    ),
     button('×', () => void saveLinks(current, current.links.filter(({ id }) => id !== item.id)),
       'button compact', '移除关联 ' + item.code),
   )));
   if (!current.links.length) $('#detail-links').append(el('p', { className: 'subtle' }, '暂无关联素材'));
+}
+
+function relatedVisual(item) {
+  const thumb = visual(item);
+  thumb.classList.add('relation-thumbnail');
+  return thumb;
 }
 
 async function openDetail(item) {
@@ -277,7 +299,7 @@ async function openDetail(item) {
   $('#metadata').replaceChildren(...[
     ['项目', projectOf(item.projectId)?.name || '—'], ['原文件', item.originalName],
     ['类型', item.mediaType === 'image' ? '图片' : '视频'], ['大小', formatSize(item.size)],
-    ['上传时间', formatTime(item.uploadedAt)], ['上传人', item.uploadedBy === 'team' ? '素材库成员' : item.uploadedBy],
+    ['上传时间', formatTime(item.uploadedAt)], ['上传人', uploader(item.uploadedBy)],
   ].map(([term, value]) => el('div', {}, el('dt', {}, term), el('dd', {}, value))));
   renderPreview(item);
   $('#pick-detail').disabled = true;
@@ -357,7 +379,7 @@ function renderPicker() {
       else picker.chosen.delete(item.id);
       $('#picker-count').textContent = '已选 ' + picker.chosen.size + ' 条';
     });
-    return el('label', { className: 'picker-option' }, mark, el('span', { className: 'code' }, item.code), item.title);
+    return el('label', { className: 'picker-option' }, mark, relatedVisual(item), el('span', { className: 'code' }, item.code), item.title);
   }));
   if (!options.length) target.append(el('p', { className: 'subtle' }, '没有可选素材'));
   $('#picker-count').textContent = '已选 ' + picker.chosen.size + ' 条';
@@ -487,9 +509,7 @@ for (const dialog of [manageDialog, uploadDialog, detailDialog, pickerDialog]) {
 uploadDialog.addEventListener('cancel', (event) => { if (uploads.busy) event.preventDefault(); });
 detailDialog.addEventListener('close', () => {
   detail = undefined;
-  const player = $('video', detailDialog);
-  if (player) { player.removeAttribute('src'); player.load(); }
-  $('#media-preview').replaceChildren();
+  stopPreview();
 });
 pickerDialog.addEventListener('close', () => { picker = undefined; });
 

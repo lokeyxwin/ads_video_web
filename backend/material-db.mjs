@@ -3,11 +3,6 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { readLegacyMaterials } from './legacy-materials.mjs';
 
-export const publicMaterialColumns = `
-  id, code, project_id AS projectId, kind, folder, title, original_name AS originalName,
-  size, mime_type AS mimeType, uploaded_by AS uploadedBy, uploaded_at AS uploadedAt
-`;
-
 export function transaction(db, task) {
   db.exec('BEGIN IMMEDIATE');
   try {
