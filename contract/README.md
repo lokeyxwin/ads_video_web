@@ -237,6 +237,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 例：广告素材有“类型”（素材 / 成片 / 封面）和“语言”（中文 / 英语 / 西语 / 日语）两个单选分组，可以筛出“成片 + 英语”。超交&顶点可以建一个多选分组“用途”（超交 / 顶点）。
 
+关联素材：同一项目内的素材可以互相关联，关联是双向的。例如广告素材的成片关联它用到的原素材，超交&顶点的一个成片关联多个原素材，封面关联成片。
+
 素材编号改为“项目前缀 + 流水号”（如 `AD-0321`），与标签无关。改项目名、改标签都不影响编号。
 
 页面：素材池是唯一的上传、下载入口，左侧导航只有“首页”“素材池”。设计见 `frontend/design/prototypes/Pool.dc.html` 和 `frontend/design/README.md`。
@@ -251,6 +253,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | `tag_groups` | `id`、`project_id`、`name`、`single`（1 单选 / 0 多选）、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一 |
 | `tags` | `id`、`project_id`、`group_id`、`name`、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一（跨分组也不重名）；`group_id` 必须属于同一项目 |
 | `material_tags` | `material_id`、`tag_id` | 主键为两者组合；标签必须和素材属于同一项目（由后端校验） |
+| `material_links` | `material_a`、`material_b`、`created_by`、`created_at` | 一对素材存一行，`material_a` 取两个 id 中较小的那个，主键为两者组合；不能关联自己；两个素材必须属于同一项目 |
 
 迁移时：
 
@@ -290,9 +293,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/api/materials` | 素材列表，见下 |
-| POST | `/api/projects/{projectId}/materials/upload-batches` | 批量上传。请求 `{ "files": [...], "tagIds": [...] }`，`files` 同第一版；`tagIds` 可为空，会贴到这一批的每个文件上 |
+| POST | `/api/projects/{projectId}/materials/upload-batches` | 批量上传。请求 `{ "files": [...], "tagIds": [...], "linkIds": [...] }`，`files` 同第一版；`tagIds`、`linkIds` 可为空，会贴到 / 关联到这一批的每个文件上 |
 | POST | `/api/projects/{projectId}/materials?filename=<文件名>&tagIds=<id,id>` | 单个上传，规则同第一版 |
 | PUT | `/api/materials/{materialId}/tags` | 修改素材标签。请求 `{ "tagIds": [...] }`，整体替换 |
+| GET | `/api/materials/{materialId}/links` | 关联素材列表，返回 `{ "materials": [...] }`，字段同列表 |
+| PUT | `/api/materials/{materialId}/links` | 修改关联。请求 `{ "materialIds": [...] }`，整体替换这个素材的关联（对方素材的详情里同步可见） |
 | GET | `/api/materials/{materialId}/download` | 下载，规则同第一版，下载文件名 `编号_标题.扩展名` |
 
 列表参数（都可选，叠加生效）：
@@ -305,7 +310,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | `keyword` | 匹配编号或标题 |
 | `sort` | `new`（默认，上传时间最新在前）或 `old` |
 
-列表每项在第一版字段之外增加 `mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name", "groupId" }]`），不再返回 `kind`。本版可不分页。
+列表每项在第一版字段之外增加 `linkCount`（关联素材数）、`mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name", "groupId" }]`），不再返回 `kind`。本版可不分页。
 
 贴标签的校验（上传带 `tagIds`、修改素材标签都适用）：标签必须属于素材所在项目；同一单选分组的标签只能有一个，否则返回 `400 TAG_GROUP_SINGLE`。
 
@@ -343,6 +348,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 409 | `TAG_GROUP_NAME_TAKEN` | 本项目已有同名分组 |
 | 404 | `TAG_GROUP_NOT_FOUND` | 分组不存在 |
 | 400 | `TAG_GROUP_SINGLE` | 该分组只能选一个标签 |
+| 400 | `LINK_NOT_IN_PROJECT` | 只能关联同一项目的素材 |
+| 400 | `LINK_SELF` | 不能关联素材自己 |
 
 **第一版接口**：`raw-materials`、`cuts`、`covers` 三套接口和分类统计接口保留到前端切换完成，之后删除。
 
@@ -359,6 +366,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 新素材编号沿用该项目原始素材的计数，不重复、不跳号。
 - 列表：`projectId`、`type`、`tagIds`、`keyword` 各自和组合筛选正确（如“成片 + 英语”）；`tagIds` 不带 `projectId` 返回 `400`。
 - 修改素材标签：整体替换；跨项目标签返回 `400`。
+- 关联素材：A 关联 B 后，B 的关联列表里有 A；整体替换会同时去掉旧关联；跨项目、关联自己返回 `400`；上传带 `linkIds` 时这一批每个文件都关联上。
 - 统计：每个项目的 `total` = `video` + `image`，与列表一致；按北京时间归日。
 
 浏览器验收：在素材池新建一个项目并改名，给它新建分组和标签并改名，上传几个视频和图片并选标签，在详情里改标签，按项目、类型、标签筛选，下载一个文件。截图留档。
@@ -548,3 +556,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 使用 SQLite 持久化素材、上传任务、下载记录及编号计数。批量上传由后端统一排队，导入现有 JSONL 记录。
 - 第二版：去掉固定的“原始素材 / 成片 / 封面”分类，改为项目（一级标签，可新建、改名）+ 素材类型（视频 / 图片，自动判断）+ 项目标签（二级标签，各项目自定义，默认“素材 / 成片 / 封面”）。新增项目、标签、统一素材列表与上传、素材标签修改、首页统计接口和迁移要求。左侧导航只保留首页和素材池。
 - 第二版补充：项目标签按“标签分组”组织（单选 / 多选），新增分组表和分组接口；默认“类型”分组；列表按多个标签筛选；单选分组校验。
+- 第二版补充：关联素材（同一项目内双向关联），新增 `material_links` 表、关联查询和修改接口，上传可带 `linkIds`。

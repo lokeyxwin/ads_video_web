@@ -38,7 +38,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </nav>
 </aside>
 
-<main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 32px; box-sizing: border-box">
+<main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
 <!-- 素材池：系统唯一的上传、下载入口。所有项目的素材放在同一个池子里，按项目筛选；不再有每个项目单独的工作台，左侧导航也不再列项目
   “原始素材 / 成片 / 封面”是素材身上的分类属性，用于筛选和编号；各项目允许哪些分类、能否下载、成片是否关联原始素材，以后由项目配置决定
   本版只展示通用字段和文件夹；语言版本、审核结果移到“广告分析”页（待设计） -->
@@ -85,7 +85,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </sc-if>
 
-<section style="margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
+<!-- 列表面板撑满页面剩余高度，素材少时底部不留大块空白 -->
+<section style="flex: 1 0 auto; margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
 <!-- 素材类型（通用，系统按文件格式自动判断，不能手动改）：全部 / 视频 / 图片。video = MP4、MOV；image = JPG、PNG、WEBP -->
@@ -245,12 +246,35 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </sc-for>
 </div>
+<!-- 关联素材：把同一项目里相关的素材连起来（例如成片关联它用到的原素材、封面关联成片）。关联是双向的：A 关联 B，B 的详情里也能看到 A
+  只能关联同一项目的素材；点某一条打开它的详情；× 取消关联；“选择关联素材”打开选择窗口（需后端：查询、新增、取消关联接口） -->
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; color: #5C5A72">关联素材 <b style="color: #111318">{{ dt.linkCount }}</b></span>
+<button type="button" onClick="{{ dt.openPicker }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 选择关联素材</button>
+</div>
+<sc-if value="{{ dt.hasLinks }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px; max-height: 196px; overflow: auto">
+<sc-for list="{{ dt.links }}" as="lk" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 6px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.08)">
+<button type="button" onClick="{{ lk.open }}" aria-label="{{ lk.aria }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer">
+<span style="{{ lk.mini }}"></span>
+<span style="font-size: 12px; font-weight: 700; color: #6A5BFF; flex: none">{{ lk.code }}</span>
+<span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ lk.title }}</span>
+<span style="font-size: 11px; color: #5C5A72; flex: none">{{ lk.tagText }}</span>
+</button>
+<button type="button" onClick="{{ lk.remove }}" aria-label="{{ lk.removeAria }}" title="取消关联" style="width: 28px; height: 28px; flex: none; border-radius: 8px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
 </div>
 </div>
 </div>
 </sc-if>
 
-<!-- 上传表单（页面中间弹出）：1 项目 → 2 标签（可多选，可不选，可新建）→ 3 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”。视频 / 图片由系统按格式自动判断
+<!-- 上传表单（页面中间弹出）：1 项目 → 2 标签（按分组）→ 3 关联素材（可选）→ 4 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”。视频 / 图片由系统按格式自动判断
   上传日期由后台自动记录 -->
 <sc-if value="{{ panel }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.30); backdrop-filter: blur(6px); animation: fadeIn 0.25s ease"></div>
@@ -284,9 +308,22 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </div>
 
+<!-- 3 关联素材（可选）：从所选项目里挑已有素材，这一批上传的每个文件都会和它们关联。切换项目时清空 -->
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 800; color: #111318">3 · 关联素材</span>
+<button type="button" onClick="{{ upOpenPicker }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 选择关联素材</button>
+</div>
+<sc-if value="{{ upHasLinks }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{ upLinks }}" as="ul" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.1); font-size: 12px; font-weight: 700; color: #111318"><span style="color: #6A5BFF">{{ ul.code }}</span>{{ ul.title }}<button type="button" onClick="{{ ul.remove }}" aria-label="{{ ul.removeAria }}" style="width: 22px; height: 22px; border-radius: 6px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for>
+</div>
+</sc-if>
+</div>
+
 <div style="display: flex; flex-direction: column; gap: 12px; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both">
 <div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-size: 14px; font-weight: 800; color: #111318">3 · 选择文件</span>
+<span style="font-size: 14px; font-weight: 800; color: #111318">4 · 选择文件</span>
 <span style="font-size: 12px; color: #5C5A72">{{ queueSummary }}</span>
 </div>
 <button type="button" onClick="{{ addFiles }}" style="{{ dropStyle }}">
@@ -327,6 +364,41 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </sc-if>
 
+<!-- 选择关联素材（从详情或上传表单打开，盖在它们上面）：只列同一项目的素材（详情里不含素材自己）
+  搜索编号或标题；点一行勾选 / 取消，可多选；“确定”保存（详情里立即保存，上传表单里随上传一起提交）；“取消”不改动 -->
+<sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 50; background: rgba(23,20,50,0.28); animation: fadeIn 0.2s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="pk-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; height: 720px; max-height: calc(100% - 64px); z-index: 51; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.6); animation: popCenter 0.35s cubic-bezier(0.22, 1, 0.36, 1)">
+<div style="display: flex; align-items: center; gap: 12px; padding: 20px 22px 12px">
+<div style="flex: 1">
+<h2 id="pk-title" style="margin: 0; font-size: 19px; font-weight: 800; color: #111318">选择关联素材</h2>
+<div style="font-size: 12px; color: #5C5A72; margin-top: 2px">{{ pkSub }}</div>
+</div>
+<button type="button" onClick="{{ pkCancel }}" aria-label="关闭" style="width: 38px; height: 38px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="padding: 0 22px 12px">
+<label style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索</span><input type="search" value="{{ pkQ }}" onChange="{{ pkOnQ }}" placeholder="搜索编号或标题" style="flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #111318"></label>
+</div>
+<div role="listbox" aria-multiselectable="true" aria-label="素材" style="flex: 1; min-height: 0; overflow: auto; padding: 0 22px 12px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ pkRows }}" as="pr" hint-placeholder-count="6">
+<button type="button" role="option" aria-selected="{{ pr.on }}" onClick="{{ pr.toggle }}" style="{{ pr.style }}">
+<span style="{{ pr.box }}"><sc-if value="{{ pr.checked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="{{ pr.mini }}"></span>
+<span style="font-size: 12px; font-weight: 700; color: #6A5BFF; flex: none">{{ pr.code }}</span>
+<span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ pr.title }}</span>
+<span style="font-size: 11px; color: #5C5A72; flex: none">{{ pr.tagText }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ pkEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px; text-align: center; font-size: 13px; color: #5C5A72">没有素材</div></sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55)">
+<span style="font-size: 13px; color: #5C5A72">已选 <b style="color: #111318">{{ pkCount }}</b></span>
+<button type="button" onClick="{{ pkCancel }}" style="margin-left: auto; height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
+<button type="button" onClick="{{ pkOk }}" style="height: 42px; padding: 0 20px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">确定</button>
+</div>
+</div>
+</sc-if>
+
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
@@ -335,6 +407,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 // - 素材类型：视频 / 图片，系统按文件格式自动判断，所有项目通用
 // - 项目标签 = 二级标签：每个项目自己维护，按“分组”组织（分组分单选 / 多选）。新项目默认“类型”分组（单选：素材 / 成片 / 封面）
 //   例：广告素材另有“语言”分组（单选：中文 / 英语 / 西语 / 日语）。由人在上传或详情里标记
+// - 关联素材：同一项目内的素材可以互相关联（双向），例如成片关联原素材、封面关联成片。存在 links（成对的素材 id）里
 // - 编号：项目前缀 + 流水号（如 AD-0321），与标签无关；改项目名、改标签都不影响编号
 const PALETTE = [['#B8C6FF', '#8FB0FF'], ['#D2BEFF', '#F0B2DC'], ['#FFD0A6', '#F6A8A0'], ['#E2F09C', '#A6DFB6'], ['#9DEBFF', '#B9A6FF'], ['#A4E8D6', '#8FCBF2'], ['#FFC7E0', '#C9B8FF']];
 const DEFAULT_TAGS = ['素材', '成片', '封面'];
@@ -382,8 +455,11 @@ class Component extends DCLogic {
       const tags = r[7].map((k) => p.id + '_t' + k).concat(p.id === AD && adLang[i] !== undefined ? [AD + '_l' + adLang[i]] : []);
       return { id: 'mat_' + i, proj: p.id, code: p.prefix + '-' + String(seqBy[p.id]).padStart(4, '0'), title: r[0], dur: r[1], date: r[2], time: r[3], by: r[4], name: r[5], size: r[6], tags, c: r[8], isNew: false };
     });
+    // 示例关联：同一项目的前两个素材互相关联
+    const links = [['mat_0', 'mat_5'], ['mat_0', 'mat_10'], ['mat_1', 'mat_6']];
     this.state = {
-      projects, tagsBy, groupsBy, items, seqBy,
+      projects, tagsBy, groupsBy, items, seqBy, links,
+      picker: null, pkSel: [], pkQ: '', upLinks: [],
       // 设计稿默认展示“广告素材”，方便看到标签分组；实际页面默认“全部”
       proj: projects[0].id, tagF: {}, ftype: 'all', view: 'grid', sortNew: true,
       projForm: null, formName: '', formPrefix: '', formErr: '',
@@ -409,6 +485,9 @@ class Component extends DCLogic {
     const dotOf = (id, size) => 'display: inline-block; flex: none; width: ' + size + 'px; height: ' + size + 'px; border-radius: 4px; background: linear-gradient(140deg, ' + projOf(id).g[0] + ', ' + projOf(id).g[1] + ')';
     const tagName = (pid, tid) => ((s.tagsBy[pid] || []).find((t) => t.id === tid) || {}).name;
     const isImg = (x) => /\.(jpe?g|png|webp)$/i.test(x.name);
+    const linkedOf = (id) => s.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0]));
+    const tagTextOf = (x) => { const tl = s.tagsBy[x.proj] || []; return x.tags.map((t) => (tl.find((o) => o.id === t) || {}).name).filter(Boolean).join('、'); };
+    const miniOf = (x, sz) => 'display: block; flex: none; width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 8px; background: radial-gradient(ellipse 40% 30% at 50% 46%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)';
     const thumb = (c, extra) => 'position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; '
       + 'background: radial-gradient(ellipse 42% 22% at 50% 46%, ' + c[2] + ' 0 70%, transparent 72%), linear-gradient(180deg, ' + c[1] + ' 0%, ' + c[0] + ' 62%, ' + c[0] + ' 100%); ' + (extra || '');
     const tabOn = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%)';
@@ -548,6 +627,14 @@ class Component extends DCLogic {
           { k: '上传人', v: cur.by },
           { k: '上传时间', v: cur.date.replace(/-/g, '/') + ' ' + cur.time }
         ],
+        linkCount: linkedOf(cur.id).length,
+        hasLinks: linkedOf(cur.id).length > 0,
+        links: linkedOf(cur.id).map((lid) => s.items.find((x) => x.id === lid)).filter(Boolean).map((x) => ({
+          code: x.code, title: x.title, tagText: tagTextOf(x), mini: miniOf(x, 34), aria: '查看 ' + x.title, removeAria: '取消关联 ' + x.code,
+          open: () => this.setState({ detail: x.id, playState: 'idle' }),
+          remove: () => this.setState({ links: this.state.links.filter((l) => !((l[0] === cur.id && l[1] === x.id) || (l[1] === cur.id && l[0] === x.id))) })
+        })),
+        openPicker: () => this.setState({ picker: 'detail', pkSel: linkedOf(cur.id), pkQ: '' }),
         groups: (s.groupsBy[cur.proj] || []).map((g) => ({
           name: g.name,
           tags: (s.tagsBy[cur.proj] || []).filter((t) => t.group === g.id).map((t) => {
@@ -585,8 +672,39 @@ class Component extends DCLogic {
     const startBase = 'margin-left: auto; height: 46px; padding: 0 24px; border-radius: 14px; border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; ';
     const upTagNames = s.upTags.map((t) => tagName(s.upProj, t)).filter(Boolean);
 
+    // —— 选择关联素材 ——
+    const pkProj = s.picker === 'detail' && cur ? cur.proj : s.upProj;
+    const pkSelf = s.picker === 'detail' && cur ? cur.id : null;
+    const q = (s.pkQ || '').trim().toLowerCase();
+    const pkList = s.items.filter((x) => x.proj === pkProj && x.id !== pkSelf && (!q || x.code.toLowerCase().includes(q) || x.title.toLowerCase().includes(q)));
+    const pkRows = pkList.map((x) => {
+      const on = s.pkSel.includes(x.id);
+      return {
+        code: x.code, title: x.title, tagText: tagTextOf(x), mini: miniOf(x, 36), on: on ? 'true' : 'false', checked: on,
+        box: 'width: 20px; height: 20px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: #6A5BFF; border: 0' : 'background: #FFFFFF; border: 1.5px solid rgba(40,36,90,0.25)'),
+        style: 'display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; border-radius: 14px; font: inherit; text-align: left; cursor: pointer; ' + (on ? 'background: rgba(106,91,255,0.08); border: 1.5px solid #6A5BFF' : 'background: rgba(255,255,255,0.85); border: 1.5px solid rgba(255,255,255,0.95)'),
+        toggle: () => this.setState({ pkSel: on ? this.state.pkSel.filter((k) => k !== x.id) : this.state.pkSel.concat(x.id) })
+      };
+    });
+    const pkOk = () => {
+      const t = this.state;
+      if (t.picker === 'detail' && cur) {
+        const keep = t.links.filter((l) => l[0] !== cur.id && l[1] !== cur.id);
+        this.setState({ links: keep.concat(t.pkSel.map((id) => [cur.id, id])), picker: null });
+      } else {
+        this.setState({ upLinks: t.pkSel.slice(), picker: null });
+      }
+    };
+
     return {
       projTabs, typeTabs, items, isEmpty: list.length === 0,
+      pickerOpen: !!s.picker, pkRows, pkEmpty: pkRows.length === 0, pkCount: s.pkSel.length, pkQ: s.pkQ,
+      pkSub: projOf(pkProj).name + (pkSelf && cur ? ' · 关联到 ' + cur.code : ''),
+      pkOnQ: (e) => this.setState({ pkQ: e.target.value }),
+      pkCancel: () => this.setState({ picker: null }), pkOk,
+      upOpenPicker: () => this.setState({ picker: 'upload', pkSel: this.state.upLinks.slice(), pkQ: '' }),
+      upHasLinks: s.upLinks.length > 0,
+      upLinks: s.upLinks.map((id) => s.items.find((x) => x.id === id)).filter(Boolean).map((x) => ({ code: x.code, title: x.title, removeAria: '移除 ' + x.code, remove: () => this.setState({ upLinks: this.state.upLinks.filter((k) => k !== x.id) }) })),
       // 项目表单
       showRenameBtn: s.proj !== 'all',
       startRename: () => this.setState({ projForm: 'rename', formName: projOf(this.state.proj).name, formErr: '' }),
@@ -628,17 +746,17 @@ class Component extends DCLogic {
       toggleSort: () => this.setState({ sortNew: !this.state.sortNew }),
       // 详情
       detailOpen: !!cur, dt, player,
-      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, playState: 'idle' }); },
+      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, playState: 'idle', picker: null }); },
       play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
       pause: () => this.setState({ playState: 'idle' }),
       // 上传表单
       panel: s.panel,
-      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? this.state.projects[0].id : this.state.proj, upTags: Object.values(this.state.tagF).filter((v) => v !== 'all'), queue: [], queueErr: false, uploading: false }),
+      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? this.state.projects[0].id : this.state.proj, upTags: Object.values(this.state.tagF).filter((v) => v !== 'all'), upLinks: [], queue: [], queueErr: false, uploading: false }),
       closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false }); },
       upIcon: 'width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; flex: none; background: linear-gradient(140deg, ' + projOf(s.upProj).g[0] + ', ' + projOf(s.upProj).g[1] + ')',
       upSub: projOf(s.upProj).name,
       upFoot: '上传到「' + projOf(s.upProj).name + '」' + (upTagNames.length ? ' · ' + upTagNames.join('、') : ''),
-      projChoices: s.projects.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, upTags: [] }); } })),
+      projChoices: s.projects.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, upTags: [], upLinks: [] }); } })),
       upGroups: (s.groupsBy[s.upProj] || []).map((g) => ({
         name: g.name,
         tags: (s.tagsBy[s.upProj] || []).filter((t) => t.group === g.id).map((t) => {
@@ -682,7 +800,9 @@ class Component extends DCLogic {
               date: '2026-12-09', time: now.toTimeString().slice(0, 5), by: 'LM', name: x.name, size: x.meta.split(' · ')[0],
               tags: t.upTags.slice(), c: x.c, isNew: true
             }));
-            this.setState({ queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
+            const newLinks = [];
+            added.forEach((a) => t.upLinks.forEach((lid) => newLinks.push([a.id, lid])));
+            this.setState({ links: t.links.concat(newLinks), queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
           }
