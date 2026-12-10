@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>广告素材工作台</title>
+<title>素材池</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,6 +12,7 @@
 <style>
 body{margin:0;background:#F5F3FA}
 a{color:#5B4BFF}a:hover{color:#1E44C4}
+@keyframes popCenter{from{opacity:0;transform:translate(-50%,-50%) translateY(28px) scale(0.98)}to{opacity:1;transform:translate(-50%,-50%)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -35,21 +36,10 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <!-- 素材池：通用上传池，所有项目、所有分类的素材都能在这里上传和查看 -->
 <a href="Pool.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 600; color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4z"></path><path d="M4 12l8 4 8-4"></path><path d="M4 17l8 4 8-4"></path></svg>素材池</a>
 </nav>
-<div style="display: flex; flex-direction: column; gap: 2px">
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px 14px"><span style="font-size: 12px; font-weight: 600; color: #5C5A72">项目</span><button type="button" aria-label="新建项目" title="新建项目" style="width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
-<a href="Ad.dc.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #B8C6FF, #8FB0FF); flex: none"></span>广告素材<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></a>
-<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #D2BEFF, #F0B2DC); flex: none"></span>超交&amp;顶点<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
-<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #FFD0A6, #F6A8A0); flex: none"></span>韩老师<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
-<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #E2F09C, #A6DFB6); flex: none"></span>订单流<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
-<button type="button" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #2B2F38; cursor: pointer; text-align: left"><span style="width: 22px; height: 18px; border-radius: 4px 6px 6px 6px; background: linear-gradient(140deg, #9DEBFF, #B9A6FF); flex: none"></span>tk外星人<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto"><path d="M9 6l6 6-6 6"></path></svg></button>
-</div>
 </aside>
 
-<main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 32px; box-sizing: border-box">
-<!-- 素材池（通用上传池）：所有项目共用一个页面上传和查看素材；各项目专属的展示和操作以后在项目工作台里做。下方沿用项目工作台的结构
-  原注释：项目工作台（通用模板，超交&顶点、韩老师、订单流、tk外星人复用同一套：项目名、配色、编号前缀按项目替换；文件夹、格式筛选、大图 / 列表切换、上传面板都一样）
-  当前示例为广告素材工作台。原始素材、成片、封面分三类存放，各自有上传入口：右上角按钮打开右侧上传面板（可复用模块：文件夹选择 + 文件上传队列）
-  本版只展示各项目通用的字段和文件夹；语言版本、审核结果、直链暂不展示，以后按项目加 -->
+<main style="position: relative; flex: 999 1 560px; min-width: 0; padding: 20px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<!-- 素材池：所有项目共用统一素材接口。项目标签由用户选择，按上传时间排序。 -->
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
 <div style="display: flex; align-items: center; gap: 16px">
 <span style="width: 58px; height: 48px; border-radius: 8px 12px 12px 12px; background: linear-gradient(140deg, #C9BEFF, #9EC8FF 55%, #B7F0E0); box-shadow: 0 14px 30px -14px rgba(80,90,230,0.6), inset 0 1px 0 rgba(255,255,255,0.7); flex: none"></span>
@@ -59,34 +49,48 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </div>
 <div style="display: flex; gap: 10px; align-items: center">
-<!-- 搜索：按标题搜索原始素材（需后端：列表接口支持关键字参数） -->
-<label style="display: flex; align-items: center; gap: 10px; width: 280px; height: 46px; padding: 0 16px; border-radius: 16px; box-sizing: border-box; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -18px rgba(46,38,120,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索原始素材</span><input type="search" placeholder="搜索编号或标题" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #111318; font: inherit; font-size: 14px"></label>
-<!-- 上传素材：打开右侧上传面板，在面板里选项目和分类；按分类调用 原始素材 / 成片 / 封面 三个上传接口（见 contract/README.md） -->
-<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传素材</button>
+<!-- 搜索：按编号或标题搜索素材（需后端：列表接口支持关键字参数） -->
+<label style="display: flex; align-items: center; gap: 10px; width: 280px; height: 46px; padding: 0 16px; border-radius: 16px; box-sizing: border-box; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -18px rgba(46,38,120,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索素材</span><input type="search" placeholder="搜索编号或标题" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #111318; font: inherit; font-size: 14px"></label>
+<!-- 上传：在页面中间打开上传表单（选项目 → 选标签 → 选文件）。素材的“素材 / 成片 / 封面”等业务标签由人在表单或详情里标记，不再分三个入口 -->
+<button type="button" onClick="{{ openUpload }}" aria-haspopup="dialog" style="height: 46px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 24px -10px rgba(43,40,110,0.55); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>上传</button>
 </div>
 </div>
 
-<!-- 项目筛选：全部项目 + 各项目（带当前分类的素材数）。选“全部项目”时前端分别请求各项目的列表接口后合并；以后素材多了再加跨项目列表接口 -->
+<!-- 一级标签（项目）：全部 + 各项目。每个素材只属于一个项目，不会和其他项目关联
+  项目底层用唯一 id 识别，名称可以改；编号前缀建项目时定，之后不能改（需后端：项目列表、新建、改名接口） -->
 <div style="display: flex; align-items: center; gap: 8px; margin-top: 24px; flex-wrap: wrap">
 <sc-for list="{{ projTabs }}" as="ft" hint-placeholder-count="6">
+<!-- 重命名按钮贴在当前选中的项目按钮右侧，跟着选中项移动；“全部”不能改名 -->
+<span style="display: flex; align-items: center">
 <button type="button" onClick="{{ ft.pick }}" aria-pressed="{{ ft.on }}" style="{{ ft.style }}"><span aria-hidden="true" style="{{ ft.dot }}"></span>{{ ft.name }}<span style="{{ ft.countStyle }}">{{ ft.count }}</span></button>
+<sc-if value="{{ ft.editable }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ ft.rename }}" aria-label="{{ ft.renameAria }}" title="重命名" style="width: 34px; height: 38px; margin-left: 1px; border-radius: 0 12px 12px 0; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: rgba(255,255,255,0.85); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></button>
+</sc-if>
+</span>
 </sc-for>
+<button type="button" onClick="{{ startNewProj }}" style="display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>新建项目</button>
 </div>
-
-<section style="margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
-<!-- 素材分类：原始素材 / 成片 / 封面 分开存放、分开入口。三类各自独立编号（AD-0001 / AD-P0001 / AD-C0001），暂不互相关联
-  原始素材、成片：视频或图片；封面：只能是图片 -->
-<div role="tablist" aria-label="素材分类" style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(40,36,90,0.06)">
-<sc-for list="{{ kindTabs }}" as="kt" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ kt.on }}" onClick="{{ kt.pick }}" style="{{ kt.style }}">{{ kt.name }} <span style="font-weight: 600; opacity: 0.6">{{ kt.count }}</span></button></sc-for>
-</div>
-<sc-if value="{{ showType }}" hint-placeholder-val="{{ true }}">
-<!-- 格式筛选：全部 / 视频 / 图片（列表接口支持按类型筛选：video = MP4、MOV；image = JPG、PNG、WEBP）。与文件夹筛选、搜索叠加生效 -->
-<div role="radiogroup" aria-label="格式" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(40,36,90,0.05)">
-<sc-for list="{{ typeTabs }}" as="tt" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ tt.on }}" onClick="{{ tt.pick }}" style="{{ tt.style }}">{{ tt.name }} <span style="font-weight: 600; opacity: 0.6">{{ tt.count }}</span></button></sc-for>
+<!-- 新建 / 重命名项目：名称必填且不能重名；新建时还要填编号前缀（2～4 个大写字母，不能和已有项目重复，建好后不能改）。新建后自动选中该项目，并预置“素材 / 成片 / 封面”三个标签 -->
+<sc-if value="{{ projFormOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">项目名称</span><input type="text" value="{{ formName }}" onChange="{{ onFormName }}" placeholder="项目名称" style="{{ formNameStyle }}"></label>
+<sc-if value="{{ projFormIsNew }}" hint-placeholder-val="{{ true }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">编号前缀</span><input type="text" value="{{ formPrefix }}" onChange="{{ onFormPrefix }}" placeholder="编号前缀，如 AD" maxlength="4" style="{{ formPrefixStyle }}"></label>
+</sc-if>
+<button type="button" onClick="{{ submitProjForm }}" style="height: 40px; padding: 0 16px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ projFormOk }}</button>
+<button type="button" onClick="{{ cancelProjForm }}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
+<sc-if value="{{ projFormErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; font-weight: 600; color: #B42318">{{ projFormErrText }}</span></sc-if>
 </div>
 </sc-if>
+
+<!-- 列表面板撑满页面剩余高度，素材少时底部不留大块空白 -->
+<section style="flex: 1 0 auto; margin-top: 16px; border-radius: 26px; padding: 22px; box-sizing: border-box; background: rgba(255,255,255,0.62); backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 24px 48px -28px rgba(46,38,120,0.28)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<!-- 素材类型（通用，系统按文件格式自动判断，不能手动改）：全部 / 视频 / 图片。video = MP4、MOV；image = JPG、PNG、WEBP -->
+<div role="radiogroup" aria-label="素材类型" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(40,36,90,0.05)">
+<sc-for list="{{ typeTabs }}" as="tt" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ tt.on }}" onClick="{{ tt.pick }}" style="{{ tt.style }}">{{ tt.name }} <span style="font-weight: 600; opacity: 0.6">{{ tt.count }}</span></button></sc-for>
+</div>
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
 <!-- 排序：点击在 上传日期最新在前 / 最早在前 之间切换（列表接口支持排序参数） -->
@@ -98,20 +102,61 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </div>
 </div>
-<!-- 原始素材卡片（各项目通用）：封面 + 时长，编号、标题、上传日期 · 上传人。语言版本数、审核通过率暂不展示 -->
+<!-- 项目标签：只在选中某个项目时出现。标签按“分组”排列，每组一行，例如广告素材的“类型”（素材 / 成片 / 封面）和“语言”（中文 / 英语 / 西语…）
+  每组：“全部”+ 组内标签，单选筛选，带数量；各组筛选叠加（例如 成片 + 英语）
+  分组分单选 / 多选：单选组一个素材只能贴组内一个标签（如语言），多选组可贴多个
+  “+ 标签”在该组新建标签；“+ 新建分组”填名称、选单选 / 多选；“编辑”后分组名和标签名都变成输入框，可直接改名（空名、同项目内重名不保存）
+  新项目默认有一个“类型”分组（单选，素材 / 成片 / 封面）（需后端：标签分组、标签的新建、改名接口） -->
+<sc-if value="{{ hasProj }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.9)">
+<sc-for list="{{ groupRows }}" as="gr" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ gr.viewing }}" hint-placeholder-val="{{ true }}"><span style="width: 56px; flex: none; font-size: 12px; font-weight: 700; color: #5C5A72">{{ gr.name }}</span></sc-if>
+<sc-if value="{{ gr.editing }}" hint-placeholder-val="{{ false }}"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">分组名称</span><input type="text" value="{{ gr.name }}" onChange="{{ gr.rename }}" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box; width: 80px; color: #5C5A72"></label></sc-if>
+<sc-if value="{{ gr.viewing }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ gr.tabs }}" as="tg" hint-placeholder-count="4"><button type="button" onClick="{{ tg.pick }}" aria-pressed="{{ tg.on }}" style="{{ tg.style }}">{{ tg.name }}<span style="font-size: 12px; font-weight: 600; opacity: 0.6">{{ tg.count }}</span></button></sc-for>
+</sc-if>
+<sc-if value="{{ gr.editing }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ gr.edits }}" as="te" hint-placeholder-count="3"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">标签名称</span><input type="text" value="{{ te.name }}" onChange="{{ te.rename }}" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box"></label></sc-for>
+</sc-if>
+<sc-if value="{{ gr.adding }}" hint-placeholder-val="{{ false }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新标签名称</span><input type="text" value="{{ newTagName }}" onChange="{{ onNewTagName }}" placeholder="标签名称" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box; border-color: rgba(40,36,90,0.2); font-weight: 400"></label>
+<button type="button" onClick="{{ gr.add }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">添加</button>
+</sc-if>
+<sc-if value="{{ gr.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ gr.openAdd }}" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 标签</button></sc-if>
+<span style="font-size: 11px; color: #9A98AE">{{ gr.mode }}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ groupFormOpen }}" hint-placeholder-val="{{ false }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">分组名称</span><input type="text" value="{{ groupName }}" onChange="{{ onGroupName }}" placeholder="分组名称，如 语言" style="{{ groupNameStyle }}"></label>
+<div role="radiogroup" aria-label="选择方式" style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(40,36,90,0.06)">
+<button type="button" role="radio" aria-checked="{{ gSingleOn }}" onClick="{{ setGSingle }}" style="{{ gSingleStyle }}">单选</button>
+<button type="button" role="radio" aria-checked="{{ gMultiOn }}" onClick="{{ setGMulti }}" style="{{ gMultiStyle }}">多选</button>
+</div>
+<button type="button" onClick="{{ addGroup }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">创建</button>
+<button type="button" onClick="{{ cancelGroup }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
+</sc-if>
+<sc-if value="{{ groupFormClosed }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openGroup }}" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 新建分组</button></sc-if>
+<button type="button" onClick="{{ toggleTagEdit }}" aria-pressed="{{ tagEditOn }}" style="margin-left: auto; height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: #6A5BFF; cursor: pointer">{{ tagEditLabel }}</button>
+</div>
+</div>
+</sc-if>
+<!-- 素材卡片：图片缩略图或视频占位，编号、标题、标签、项目 · 上传日期 · 上传人。 -->
 <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 16px">
 <sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
 <button type="button" onClick="{{ it.open }}" aria-label="{{ it.aria }}" style="{{ it.cardStyle }}">
 <span style="{{ it.cover }}">
 <span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,30,0) 45%, rgba(10,8,30,0.72) 100%)"></span>
-<span style="position: absolute; right: 10px; top: 10px; padding: 2px 8px; border-radius: 8px; background: rgba(10,8,30,0.55); backdrop-filter: blur(6px); color: #FFFFFF; font-size: 11px; font-weight: 600">{{ it.dur }}</span>
+<span style="position: absolute; right: 10px; top: 10px; padding: 2px 8px; border-radius: 8px; background: rgba(10,8,30,0.55); backdrop-filter: blur(6px); color: #FFFFFF; font-size: 11px; font-weight: 600">{{ it.mediaLabel }}</span>
 <sc-if value="{{ it.isNew }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 8px; background: linear-gradient(135deg, #6A5BFF, #B07CFF); color: #FFFFFF; font-size: 11px; font-weight: 700">刚上传</span></sc-if>
 <sc-if value="{{ it.isVideo }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></span></sc-if>
 </span>
 <span style="display: flex; flex-direction: column; gap: 3px; padding: 12px 6px 4px">
 <span style="font-size: 12px; font-weight: 700; color: #6A5BFF">{{ it.code }}</span>
 <span style="font-size: 15px; font-weight: 800; color: #111318; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.title }}</span>
+<span style="display: flex; gap: 4px; flex-wrap: wrap; min-height: 20px"><sc-for list="{{ it.tagChips }}" as="c" hint-placeholder-count="1"><span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(106,91,255,0.1); color: #4A3BD6">{{ c.name }}</span></sc-for></span>
 <span style="font-size: 12px; color: #5C5A72">{{ it.projName }} · {{ it.date }} · {{ it.by }}</span>
 </span>
 </button>
@@ -121,8 +166,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <!-- 列表模式：一行一个素材，显示通用字段。点击整行打开详情 -->
 <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
 <div role="table" aria-label="素材列表" style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px">
-<div role="row" style="display: grid; grid-template-columns: 56px 110px minmax(0, 2.4fr) 110px 70px 90px 70px 110px 80px 150px; gap: 14px; align-items: center; padding: 0 14px 4px; font-size: 12px; font-weight: 600; color: #5C5A72">
-<span role="columnheader"></span><span role="columnheader">编号</span><span role="columnheader">标题</span><span role="columnheader">项目</span><span role="columnheader">格式</span><span role="columnheader">大小</span><span role="columnheader">时长</span><span role="columnheader">文件夹</span><span role="columnheader">上传人</span><span role="columnheader">上传时间</span>
+<div role="row" style="display: grid; grid-template-columns: 56px 110px minmax(0, 2.4fr) 110px 70px 90px 110px 80px 150px; gap: 14px; align-items: center; padding: 0 14px 4px; font-size: 12px; font-weight: 600; color: #5C5A72">
+<span role="columnheader"></span><span role="columnheader">编号</span><span role="columnheader">标题</span><span role="columnheader">项目</span><span role="columnheader">格式</span><span role="columnheader">大小</span><span role="columnheader">标签</span><span role="columnheader">上传人</span><span role="columnheader">上传时间</span>
 </div>
 <sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
 <button type="button" role="row" onClick="{{ it.open }}" aria-label="{{ it.aria }}" style="{{ it.rowStyle }}">
@@ -132,8 +177,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #111318; white-space: nowrap"><span aria-hidden="true" style="{{ it.projDot }}"></span>{{ it.projName }}</span>
 <span style="font-size: 13px; color: #111318">{{ it.ext }}</span>
 <span style="font-size: 13px; color: #111318">{{ it.size }}</span>
-<span style="font-size: 13px; color: #111318">{{ it.durText }}</span>
-<span style="font-size: 13px; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.dir }}</span>
+<span style="font-size: 13px; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.tagText }}</span>
 <span style="font-size: 13px; color: #111318">{{ it.by }}</span>
 <span style="font-size: 13px; color: #5C5A72">{{ it.when }}</span>
 </button>
@@ -146,8 +190,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </section>
 </main>
 
-<!-- 原始素材详情：列表和详情默认只加载封面图；点“播放”后才向服务器请求视频流（video preload="none" + poster=封面），节省流量
-  右侧只显示各项目通用的字段 -->
+<!-- 素材详情：图片加载原图；视频先显示占位，点播放才开始请求。 -->
 <sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 30; background: rgba(23,20,50,0.30); backdrop-filter: blur(6px); animation: fadeIn 0.25s ease"></div>
 <div role="dialog" aria-modal="true" aria-labelledby="dt-title" style="position: absolute; left: 50%; top: 40px; width: 900px; max-width: calc(100% - 48px); transform: translateX(-50%); z-index: 31; display: flex; flex-direction: column; border-radius: 30px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.55); animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
@@ -157,8 +200,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="font-size: 12px; color: #5C5A72">{{ dt.code }}</div>
 <h2 id="dt-title" style="margin: 2px 0 0; font-size: 22px; font-weight: 800; color: #111318">{{ dt.title }}</h2>
 </div>
-<!-- 下载原始素材：内网直接下载原文件。下载文件名由后端生成：编号_标题.扩展名，例如 AD-0312_护肤精华-实拍开箱.mp4（需后端：原始素材下载接口，返回文件流） -->
-<button type="button" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg>下载原始素材</button>
+<!-- 下载素材：内网直接下载原文件。下载文件名由后端生成：编号_标题.扩展名，例如 AD-0312_护肤精华-实拍开箱.mp4（需后端：素材下载接口，返回文件流） -->
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg>下载素材</button>
 <button type="button" onClick="{{ closeDetail }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 
@@ -166,7 +209,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div style="flex: 0 0 340px; display: flex; flex-direction: column; gap: 12px">
 <div style="{{ player.frame }}">
 <sc-if value="{{ player.canPlay }}" hint-placeholder-val="{{ true }}">
-<!-- 播放：此时才请求视频地址并开始加载（需后端：返回可播放的视频地址，建议带过期时间的签名链接，支持 Range 请求） -->
+<!-- 点击播放后才给播放器设置地址。原型演示加载与暂停，正式页面边载边播并使用浏览器缓冲。后续另生成首帧封面。 -->
 <button type="button" onClick="{{ play }}" aria-label="播放" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.94); box-shadow: 0 14px 30px -10px rgba(0,0,0,0.45); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#111318"></path></svg></button>
 </sc-if>
 <sc-if value="{{ player.loading }}" hint-placeholder-val="{{ false }}">
@@ -177,7 +220,6 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <span style="position: absolute; left: 64px; right: 14px; bottom: 32px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.35); overflow: hidden"><span style="display: block; height: 4px; width: 100%; background: #FFFFFF; transform-origin: left; animation: playbar 12s linear forwards"></span></span>
 </sc-if>
 <span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(17,19,24,0.66); color: #FFFFFF; font-size: 12px; font-weight: 700">{{ player.label }}</span>
-<sc-if value="{{ player.hasDur }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: 12px; top: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(17,19,24,0.66); color: #FFFFFF; font-size: 12px">{{ player.dur }}</span></sc-if>
 </div>
 </div>
 
@@ -190,20 +232,51 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: #111318; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.v }}</span>
 </div>
 </sc-for>
+<!-- 标签：按分组列出素材所属项目的标签，点一下贴上 / 取消，立即保存（需后端：修改素材标签接口）。单选组点另一个会替换；只能用素材所属项目的标签 -->
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95)">
+<sc-for list="{{ dt.groups }}" as="dgp" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="width: 56px; flex: none; font-size: 13px; color: #5C5A72">{{ dgp.name }}</span>
+<sc-for list="{{ dgp.tags }}" as="dg" hint-placeholder-count="3"><button type="button" aria-pressed="{{ dg.on }}" onClick="{{ dg.pick }}" style="{{ dg.style }}">{{ dg.name }}</button></sc-for>
+</div>
+</sc-for>
+</div>
+<!-- 关联素材：用户手动选择同项目素材，建立双向关联，按上传时间从新到旧展示。 -->
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; color: #5C5A72">关联素材 <b style="color: #111318">{{ dt.linkCount }}</b></span>
+<button type="button" onClick="{{ dt.openPicker }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 选择关联素材</button>
+</div>
+<sc-if value="{{ dt.hasLinks }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px; max-height: 196px; overflow: auto">
+<sc-for list="{{ dt.links }}" as="lk" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 6px; border-radius: 12px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.08)">
+<button type="button" onClick="{{ lk.open }}" aria-label="{{ lk.aria }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer">
+<span style="{{ lk.mini }}"></span>
+<span style="font-size: 12px; font-weight: 700; color: #6A5BFF; flex: none">{{ lk.code }}</span>
+<span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ lk.title }}</span>
+<span style="font-size: 11px; color: #5C5A72; flex: none">{{ lk.tagText }}</span>
+</button>
+<button type="button" onClick="{{ lk.remove }}" aria-label="{{ lk.removeAria }}" title="取消关联" style="width: 28px; height: 28px; flex: none; border-radius: 8px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
 </div>
 </div>
 </div>
 </sc-if>
 
-<!-- 上传原始素材面板（右侧滑出）：1 放到哪个文件夹（默认当前文件夹，可新建）→ 2 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”
+<!-- 上传表单（页面中间弹出）：1 项目 → 2 标签（按分组）→ 3 关联素材（可选）→ 4 选文件（视频 / 图片，可多选）→ 队列显示每个文件的进度 → 完成后出现在列表里，标“刚上传”。视频 / 图片由系统按格式自动判断
   上传日期由后台自动记录 -->
 <sc-if value="{{ panel }}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.24); backdrop-filter: blur(3px); animation: fadeIn 0.25s ease"></div>
-<div role="dialog" aria-modal="true" aria-labelledby="up-title" style="position: absolute; top: 16px; right: 16px; bottom: 16px; width: 520px; z-index: 41; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 40px 90px -30px rgba(40,30,100,0.55); animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
+<div style="position: absolute; inset: 0; z-index: 40; background: rgba(23,20,50,0.30); backdrop-filter: blur(6px); animation: fadeIn 0.25s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="up-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 680px; max-width: calc(100% - 48px); height: 820px; max-height: calc(100% - 64px); z-index: 41; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.55); animation: popCenter 0.45s cubic-bezier(0.22, 1, 0.36, 1)">
 <div style="display: flex; align-items: center; gap: 12px; padding: 22px 24px 16px">
 <span style="{{ upIcon }}"></span>
 <div style="flex: 1">
-<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">上传素材</h2>
+<h2 id="up-title" style="margin: 0; font-size: 20px; font-weight: 800; color: #111318">上传</h2>
 <div style="font-size: 12px; color: #5C5A72; margin-top: 2px">{{ upSub }}</div>
 </div>
 <button type="button" onClick="{{ closeUpload }}" aria-label="关闭" style="width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -211,30 +284,33 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 
 <div style="flex: 1; min-height: 0; overflow: auto; padding: 4px 24px 20px; display: flex; flex-direction: column; gap: 22px">
 <div style="animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both">
-<!-- 1 选项目：默认当前筛选的项目；在“全部项目”下打开时默认第一个项目。切换项目时文件夹回到“默认目录”（文件夹按项目独立） -->
+<!-- 1 选项目：默认当前筛选的项目；在“全部”下打开时默认第一个项目。切换项目时清空已选标签（标签只属于一个项目） -->
 <div id="proj-label" style="font-size: 14px; font-weight: 800; color: #111318">1 · 项目</div>
 <div role="radiogroup" aria-labelledby="proj-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 22px">
 <sc-for list="{{ projChoices }}" as="pc" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ pc.checked }}" onClick="{{ pc.pick }}" style="{{ pc.style }}"><span aria-hidden="true" style="{{ pc.dot }}"></span>{{ pc.name }}</button></sc-for>
 </div>
-<!-- 2 选分类：原始素材 / 成片 / 封面，决定调用哪个上传接口。默认当前列表的分类。切到封面时，队列里的视频会被移除（封面只能是图片） -->
-<div id="kind-label" style="font-size: 14px; font-weight: 800; color: #111318">2 · 分类</div>
-<div role="radiogroup" aria-labelledby="kind-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 22px">
-<sc-for list="{{ kindChoices }}" as="kc" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ kc.checked }}" onClick="{{ kc.pick }}" style="{{ kc.style }}">{{ kc.name }}</button></sc-for>
+<!-- 2 选标签：按分组选，单选组只能选一个（再点另一个会替换），多选组可多选；都可以不选，以后在详情里再标记
+  默认带上当前筛选中的标签 -->
+<div style="font-size: 14px; font-weight: 800; color: #111318">2 · 标签</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+<sc-for list="{{ upGroups }}" as="ug" hint-placeholder-count="2">
+<div role="group" aria-label="{{ ug.name }}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="width: 56px; flex: none; font-size: 13px; font-weight: 700; color: #5C5A72">{{ ug.name }}</span>
+<sc-for list="{{ ug.tags }}" as="dc" hint-placeholder-count="3"><button type="button" aria-pressed="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}">{{ dc.name }}</button></sc-for>
 </div>
-<div id="dir-label" style="font-size: 14px; font-weight: 800; color: #111318">3 · 放到哪个文件夹</div>
-<div role="radiogroup" aria-labelledby="dir-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-<sc-for list="{{ dirChoices }}" as="dc" hint-placeholder-count="2">
-<button type="button" role="radio" aria-checked="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>{{ dc.name }}</button>
 </sc-for>
-<sc-if value="{{ newDirClosed }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ openNewDir }}" style="display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; color: #5C5A72; cursor: pointer">+ 新建文件夹</button>
-</sc-if>
 </div>
-<sc-if value="{{ newDirOpen }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; gap: 6px; margin-top: 8px">
-<label style="flex: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新文件夹名称</span><input type="text" value="{{ newDirName }}" onChange="{{ onNewDirName }}" placeholder="文件夹名称" style="width: 100%; height: 42px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 14px; color: #111318; box-sizing: border-box"></label>
-<!-- 新建文件夹：名称为空则取消；同名不重复添加；新建后自动选中（需后端：在当前项目下创建文件夹） -->
-<button type="button" onClick="{{ addDir }}" style="height: 42px; padding: 0 14px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">添加</button>
+</div>
+
+<!-- 3 关联素材（可选）：从所选项目里挑已有素材，这一批上传的每个文件都会和它们关联。切换项目时清空 -->
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 800; color: #111318">3 · 关联素材</span>
+<button type="button" onClick="{{ upOpenPicker }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 选择关联素材</button>
+</div>
+<sc-if value="{{ upHasLinks }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{ upLinks }}" as="ul" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.1); font-size: 12px; font-weight: 700; color: #111318"><span style="color: #6A5BFF">{{ ul.code }}</span>{{ ul.title }}<button type="button" onClick="{{ ul.remove }}" aria-label="{{ ul.removeAria }}" style="width: 22px; height: 22px; border-radius: 6px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></sc-for>
 </div>
 </sc-if>
 </div>
@@ -274,10 +350,45 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 
 <div style="display: flex; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55)">
-<span style="font-size: 12px; color: #5C5A72">上传到「{{ curDir }}」</span>
+<span style="font-size: 12px; color: #5C5A72">{{ upFoot }}</span>
 <!-- 开始上传：没有文件时前端拦截并标红上传区；逐个上传并显示进度，全部完成后按钮变“完成”，新素材出现在列表顶部标“刚上传”
-  需后端：上传接口（内网直传，大文件建议分片 / 断点续传，返回进度所需信息）；上传日期由后台记录；返回新素材 id、封面地址 -->
+  需后端：统一批量上传接口、队列及文件传输进度。上传日期由后台记录 -->
 <button type="button" onClick="{{ startUpload }}" style="{{ startStyle }}">{{ startLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 选择关联素材（从详情或上传表单打开，盖在它们上面）：只列同一项目的素材（详情里不含素材自己）
+  搜索编号或标题；点一行勾选 / 取消，可多选；“确定”保存（详情里立即保存，上传表单里随上传一起提交）；“取消”不改动 -->
+<sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 50; background: rgba(23,20,50,0.28); animation: fadeIn 0.2s ease"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="pk-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; height: 720px; max-height: calc(100% - 64px); z-index: 51; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: linear-gradient(165deg, #FBFAFF 0%, #F3F1FF 55%, #EEF5FF 100%); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 50px 110px -30px rgba(40,30,100,0.6); animation: popCenter 0.35s cubic-bezier(0.22, 1, 0.36, 1)">
+<div style="display: flex; align-items: center; gap: 12px; padding: 20px 22px 12px">
+<div style="flex: 1">
+<h2 id="pk-title" style="margin: 0; font-size: 19px; font-weight: 800; color: #111318">选择关联素材</h2>
+<div style="font-size: 12px; color: #5C5A72; margin-top: 2px">{{ pkSub }}</div>
+</div>
+<button type="button" onClick="{{ pkCancel }}" aria-label="关闭" style="width: 38px; height: 38px; border-radius: 12px; border: 0; background: rgba(40,36,90,0.06); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="padding: 0 22px 12px">
+<label style="display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid rgba(40,36,90,0.1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">搜索</span><input type="search" value="{{ pkQ }}" onChange="{{ pkOnQ }}" placeholder="搜索编号或标题" style="flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #111318"></label>
+</div>
+<div role="listbox" aria-multiselectable="true" aria-label="素材" style="flex: 1; min-height: 0; overflow: auto; padding: 0 22px 12px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ pkRows }}" as="pr" hint-placeholder-count="6">
+<button type="button" role="option" aria-selected="{{ pr.on }}" onClick="{{ pr.toggle }}" style="{{ pr.style }}">
+<span style="{{ pr.box }}"><sc-if value="{{ pr.checked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
+<span style="{{ pr.mini }}"></span>
+<span style="font-size: 12px; font-weight: 700; color: #6A5BFF; flex: none">{{ pr.code }}</span>
+<span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ pr.title }}</span>
+<span style="font-size: 11px; color: #5C5A72; flex: none">{{ pr.tagText }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ pkEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding: 40px; text-align: center; font-size: 13px; color: #5C5A72">没有素材</div></sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.55)">
+<span style="font-size: 13px; color: #5C5A72">已选 <b style="color: #111318">{{ pkCount }}</b></span>
+<button type="button" onClick="{{ pkCancel }}" style="margin-left: auto; height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
+<button type="button" onClick="{{ pkOk }}" style="height: 42px; padding: 0 20px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">确定</button>
 </div>
 </div>
 </sc-if>
@@ -285,128 +396,282 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
-// 项目：id 固定不变，名称可改；prefix 为编号前缀（见 contract/README.md）
-const PROJECTS = [
-  { id: 'ad', name: '广告素材', prefix: 'AD', g: ['#B8C6FF', '#8FB0FF'] },
-  { id: 'cj', name: '超交&顶点', prefix: 'CJ', g: ['#D2BEFF', '#F0B2DC'] },
-  { id: 'hl', name: '韩老师', prefix: 'HL', g: ['#FFD0A6', '#F6A8A0'] },
-  { id: 'ol', name: '订单流', prefix: 'OL', g: ['#E2F09C', '#A6DFB6'] },
-  { id: 'tk', name: 'tk外星人', prefix: 'TK', g: ['#9DEBFF', '#B9A6FF'] }
-];
-const projOf = (id) => PROJECTS.find((p) => p.id === id) || PROJECTS[0];
-const dotOf = (id, size) => 'display: inline-block; flex: none; width: ' + (size || 12) + 'px; height: ' + (size || 12) + 'px; border-radius: 4px; background: linear-gradient(140deg, ' + projOf(id).g[0] + ', ' + projOf(id).g[1] + ')';
+// 数据模型（与 contract/README.md 一致）：
+// - 项目 = 一级标签：唯一 id + 可改的名称 + 建项目时定的编号前缀。每个素材只属于一个项目
+// - 素材类型：视频 / 图片，系统按文件格式自动判断，所有项目通用
+// - 项目标签 = 二级标签：每个项目自己维护，按“分组”组织（分组分单选 / 多选）。新项目默认“类型”分组（单选：素材 / 成片 / 封面）
+//   例：广告素材另有“语言”分组（单选：中文 / 英语 / 西语 / 日语）。由人在上传或详情里标记
+// - 关联素材：同一项目内的素材可以互相关联（双向），例如成片关联原素材、封面关联成片。存在 links（成对的素材 id）里
+// - 编号：项目前缀 + 流水号（如 AD-0321），与标签无关；改项目名、改标签都不影响编号
+const PALETTE = [['#B8C6FF', '#8FB0FF'], ['#D2BEFF', '#F0B2DC'], ['#FFD0A6', '#F6A8A0'], ['#E2F09C', '#A6DFB6'], ['#9DEBFF', '#B9A6FF'], ['#A4E8D6', '#8FCBF2'], ['#FFC7E0', '#C9B8FF']];
+const DEFAULT_TAGS = ['素材', '成片', '封面'];
+const defaultGroups = (pid) => [{ id: pid + '_g0', name: '类型', single: true }];
+const defaultTags = (pid) => DEFAULT_TAGS.map((n, i) => ({ id: pid + '_t' + i, name: n, group: pid + '_g0' }));
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    const projects = [
+      { id: 'prj_4k9t2a', name: '广告素材', prefix: 'AD', g: PALETTE[0] },
+      { id: 'prj_7m3x8c', name: '超交&顶点', prefix: 'CJ', g: PALETTE[1] },
+      { id: 'prj_2q6w5h', name: '韩老师', prefix: 'HL', g: PALETTE[2] },
+      { id: 'prj_9r1v4o', name: '订单流', prefix: 'OL', g: PALETTE[3] },
+      { id: 'prj_5n8e3k', name: 'tk外星人', prefix: 'TK', g: PALETTE[4] }
+    ];
+    const tagsBy = {}, groupsBy = {};
+    projects.forEach((p) => { groupsBy[p.id] = defaultGroups(p.id); tagsBy[p.id] = defaultTags(p.id); });
+    // 示例：广告素材多一个“语言”分组
+    const AD = projects[0].id;
+    groupsBy[AD] = groupsBy[AD].concat({ id: AD + '_g1', name: '语言', single: true });
+    tagsBy[AD] = tagsBy[AD].concat(['中文', '英语', '西语', '日语'].map((n, i) => ({ id: AD + '_l' + i, name: n, group: AD + '_g1' })));
+    const adLang = { 5: 1, 10: 2 };
+    // 示例素材：[标题, 日期, 时间, 上传人, 原始文件名, 大小, 标签序号, 封面配色]
+    const rows = [
+      ['保温杯 · 办公桌场景', '2026-12-08', '14:22', 'LM', '保温杯-办公桌.mp4', '96 MB', [0], ['#40362A', '#8C7A5E', '#F1E4CC']],
+      ['扫地机器人 · 客厅演示', '2026-12-07', '10:05', 'QW', 'IMG_4471.MOV', '312 MB', [0], ['#2E3A40', '#6D8590', '#E6EEF2']],
+      ['防晒喷雾 · 主图', '2026-12-06', '15:10', 'ZY', '防晒主图.png', '2.4 MB', [2], ['#5A6F8E', '#A9C6E8', '#FFF0C2']],
+      ['夏季防晒 · 户外口播', '2026-12-05', '16:48', 'LM', '防晒口播-最终版.mp4', '142 MB', [1], ['#2F4A66', '#7FB2D9', '#FFE3A3']],
+      ['护肤精华 · 实拍开箱', '2026-12-02', '11:30', 'ZY', '精华开箱 (2).mp4', '188 MB', [0], ['#2B3445', '#5C6FA8', '#F3D9C4']],
+      ['咖啡机 · 详情页图', '2026-11-30', '17:26', 'QW', '咖啡机详情-01.jpg', '1.8 MB', [2], ['#4A3A30', '#B58E6E', '#F3E2CF']],
+      ['咖啡机 · 厨房开箱', '2026-11-28', '09:12', 'QW', '咖啡机.mov', '74 MB', [1], ['#3B2F2A', '#8A6A55', '#E9D3BE']],
+      ['运动耳机 · 跑步实测', '2026-11-20', '18:40', 'LM', '耳机跑步实测.mp4', '205 MB', [0], ['#1F3A33', '#4F8A75', '#D7F0E4']],
+      ['保温杯 · 英文字幕版', '2026-12-08', '17:40', 'QW', 'thermos_EN.mp4', '88 MB', [1], ['#3A3428', '#9A8460', '#F4E6CC']],
+      ['防晒口播 · 西语版', '2026-12-07', '11:02', 'ZY', '防晒_ES.mp4', '120 MB', [1], ['#28425C', '#6FA2CC', '#FFE0A0']],
+      ['精华开箱 · 横版剪辑', '2026-12-04', '15:55', 'LM', '精华开箱_横版.mov', '260 MB', [], ['#262E40', '#55669E', '#F0D5C0']],
+      ['保温杯 · 封面', '2026-12-08', '18:05', 'ZY', '保温杯封面.png', '1.2 MB', [2], ['#463C30', '#A89070', '#F6EAD4']],
+      ['防晒口播 · 封面', '2026-12-06', '09:44', 'ZY', 'cover_防晒.jpg', '860 KB', [2], ['#2C4762', '#78AAD3', '#FFE6AE']],
+      ['课程第 3 讲 · 原视频', '2026-12-03', '20:10', 'HL', '第3讲-原始.mp4', '1.9 GB', [0], ['#3A2E26', '#A07A5A', '#F5DEC4']],
+      ['订单流 · 复盘口播', '2026-11-27', '13:05', 'QW', '复盘口播.mp4', '220 MB', [1], ['#2C3424', '#7E9460', '#E8F0CF']]
+    ];
+    const seqBy = {};
+    const items = rows.map((r, i) => {
+      const p = projects[i % projects.length];
+      seqBy[p.id] = (seqBy[p.id] || 300) + 1;
+      const tags = r[6].map((k) => p.id + '_t' + k).concat(p.id === AD && adLang[i] !== undefined ? [AD + '_l' + adLang[i]] : []);
+      return { id: 'mat_' + i, proj: p.id, code: p.prefix + '-' + String(seqBy[p.id]).padStart(4, '0'), title: r[0], date: r[1], time: r[2], by: r[3], name: r[4], size: r[5], tags, c: r[7], isNew: false };
+    });
+    // 示例：为同一原素材的不同字幕成片手动选择语言标签和关联素材
+    const extra = [
+      ['保温杯 · 英语字幕成片', '2026-12-08', '15:02', 'QW', 'thermos_EN_1.mp4', '86 MB', 'l1'],
+      ['保温杯 · 英语字幕成片', '2026-12-08', '16:40', 'QW', 'thermos_EN_2.mp4', '88 MB', 'l1'],
+      ['保温杯 · 西语字幕成片', '2026-12-08', '17:15', 'ZY', 'thermos_ES_1.mp4', '90 MB', 'l2'],
+      ['保温杯 · 英语字幕成片', '2026-12-09', '10:20', 'LM', 'thermos_EN_3.mp4', '84 MB', 'l1']
+    ].map((r, k) => {
+      seqBy[AD] += 1;
+      return { id: 'mat_x' + k, proj: AD, code: 'AD-' + String(seqBy[AD]).padStart(4, '0'), title: r[0], date: r[1], time: r[2], by: r[3], name: r[4], size: r[5], tags: [AD + '_t1', AD + '_' + r[6]], c: ['#3A3428', '#9A8460', '#F4E6CC'], isNew: false };
+    });
+    items.push(...extra);
+    const links = [['mat_0', 'mat_x0'], ['mat_0', 'mat_x1'], ['mat_0', 'mat_x2'], ['mat_0', 'mat_x3'], ['mat_1', 'mat_6']];
     this.state = {
-      proj: 'all', upProj: 'ad', upKind: 'raw', kind: 'raw', ftype: 'all', view: 'grid', sortNew: true, panel: false,
-      dirsBy: { ad: ['默认目录'], cj: ['默认目录'], hl: ['默认目录'], ol: ['默认目录'], tk: ['默认目录'] }, dir: '默认目录', newDirOpen: false, newDirName: '',
-      queue: [], queueErr: false, uploading: false, seq: 1,
+      projects, tagsBy, groupsBy, items, seqBy, links,
+      picker: null, pkSel: [], pkQ: '', upLinks: [],
+      // 设计稿默认展示“广告素材”，方便看到标签分组；实际页面默认“全部”
+      proj: projects[0].id, tagF: {}, ftype: 'all', view: 'grid', sortNew: true,
+      projForm: null, formName: '', formPrefix: '', formErr: '',
+      tagEdit: false, newTagFor: null, newTagName: '', groupForm: false, groupName: '', groupSingle: true, groupErr: false,
       detail: null, playState: 'idle',
-      items: [
-        // [编号, 标题, 时长, 上传日期, 上传时间, 上传人, 原始文件名, 大小, 封面配色…]
-        ['AD-0319', '保温杯 · 办公桌场景', '0:18', '2026-12-08', '14:22', 'LM', '保温杯-办公桌.mp4', '96 MB', '#40362A', '#8C7A5E', '#F1E4CC'],
-        ['AD-0318', '扫地机器人 · 客厅演示', '0:40', '2026-12-07', '10:05', 'QW', 'IMG_4471.MOV', '312 MB', '#2E3A40', '#6D8590', '#E6EEF2'],
-        ['AD-0317', '防晒喷雾 · 主图', '', '2026-12-06', '15:10', 'ZY', '防晒主图.png', '2.4 MB', '#5A6F8E', '#A9C6E8', '#FFF0C2'],
-        ['AD-0315', '夏季防晒 · 户外口播', '0:21', '2026-12-05', '16:48', 'LM', '防晒口播-最终版.mp4', '142 MB', '#2F4A66', '#7FB2D9', '#FFE3A3'],
-        ['AD-0312', '护肤精华 · 实拍开箱', '0:28', '2026-12-02', '11:30', 'ZY', '精华开箱 (2).mp4', '188 MB', '#2B3445', '#5C6FA8', '#F3D9C4'],
-        ['AD-0310', '咖啡机 · 详情页图', '', '2026-11-30', '17:26', 'QW', '咖啡机详情-01.jpg', '1.8 MB', '#4A3A30', '#B58E6E', '#F3E2CF'],
-        ['AD-0309', '咖啡机 · 厨房开箱', '0:15', '2026-11-28', '09:12', 'QW', '咖啡机.mov', '74 MB', '#3B2F2A', '#8A6A55', '#E9D3BE'],
-        ['AD-0301', '运动耳机 · 跑步实测', '0:32', '2026-11-20', '18:40', 'LM', '耳机跑步实测.mp4', '205 MB', '#1F3A33', '#4F8A75', '#D7F0E4']
-      ].map((r) => ({ kind: 'raw', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false })).concat([
-        // 成片
-        ['AD-P0014', '保温杯 · 英文字幕版', '0:18', '2026-12-08', '17:40', 'QW', 'thermos_EN_v1.mp4', '88 MB', '#3A3428', '#9A8460', '#F4E6CC'],
-        ['AD-P0013', '防晒口播 · 西语版', '0:21', '2026-12-07', '11:02', 'ZY', '防晒_ES_v2.mp4', '120 MB', '#28425C', '#6FA2CC', '#FFE0A0'],
-        ['AD-P0012', '精华开箱 · 横版剪辑', '0:30', '2026-12-04', '15:55', 'LM', '精华开箱_横版.mov', '260 MB', '#262E40', '#55669E', '#F0D5C0'],
-        ['AD-P0011', '耳机实测 · 竖版海报', '', '2026-11-26', '10:20', 'QW', '耳机海报-竖版.jpg', '3.1 MB', '#1D362F', '#4A8470', '#D2EEE0']
-      ].map((r) => ({ kind: 'cut', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false }))).concat([
-        // 封面
-        ['AD-C0009', '保温杯 · 封面', '', '2026-12-08', '18:05', 'ZY', '保温杯封面.png', '1.2 MB', '#463C30', '#A89070', '#F6EAD4'],
-        ['AD-C0008', '防晒口播 · 封面', '', '2026-12-06', '09:44', 'ZY', 'cover_防晒.jpg', '860 KB', '#2C4762', '#78AAD3', '#FFE6AE'],
-        ['AD-C0007', '咖啡机 · 封面', '', '2026-11-29', '14:31', 'LM', '咖啡机-cover.webp', '640 KB', '#3E312B', '#94735C', '#EDD8C4']
-      ].map((r) => ({ kind: 'cover', code: r[0], title: r[1], dur: r[2], date: r[3], time: r[4], by: r[5], name: r[6], size: r[7], c: [r[8], r[9], r[10]], dir: '默认目录', isNew: false })))
-        // 示例数据分给各项目，编号前缀换成对应项目
-        .map((x, i) => { const p = PROJECTS[i % PROJECTS.length]; return { ...x, proj: p.id, code: x.code.replace(/^AD/, p.prefix) }; })
+      panel: false, upProj: projects[0].id, upTags: [],
+      queue: [], queueErr: false, uploading: false
     };
   }
   componentWillUnmount() { clearInterval(this._timer); clearTimeout(this._load); }
+  // 新建标签：同一项目内不能重名（跨分组也不行）
+  addTagTo(projId, groupId, name) {
+    const n = (name || '').trim();
+    const list = this.state.tagsBy[projId] || [];
+    if (!n || list.some((t) => t.name === n)) return null;
+    const id = projId + '_t' + Date.now().toString(36);
+    this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [projId]: list.concat({ id, name: n, group: groupId }) }) });
+    return id;
+  }
   renderVals() {
     const s = this.state;
+    const projOf = (id) => s.projects.find((p) => p.id === id) || s.projects[0];
+    const dotOf = (id, size) => 'display: inline-block; flex: none; width: ' + size + 'px; height: ' + size + 'px; border-radius: 4px; background: linear-gradient(140deg, ' + projOf(id).g[0] + ', ' + projOf(id).g[1] + ')';
+    const tagName = (pid, tid) => ((s.tagsBy[pid] || []).find((t) => t.id === tid) || {}).name;
+    const isImg = (x) => /\.(jpe?g|png|webp)$/i.test(x.name);
+    const uploadTime = (x) => x.date + 'T' + x.time;
+    const newestFirst = (a, b) => uploadTime(b).localeCompare(uploadTime(a));
+    const videoPlaceholder = ['#27243D', '#3B3857', '#53506E'];
+    const previewColors = (x) => isImg(x) ? x.c : videoPlaceholder;
+    const linkedOf = (id) => s.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0]));
+    const tagTextOf = (x) => { const tl = s.tagsBy[x.proj] || []; return x.tags.map((t) => (tl.find((o) => o.id === t) || {}).name).filter(Boolean).join('、'); };
+    const miniOf = (x, sz) => {
+      const [base, shade, light] = previewColors(x);
+      return 'display: block; flex: none; width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 8px; background: radial-gradient(ellipse 40% 30% at 50% 46%, ' + light + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + shade + ' 0%, ' + base + ' 70%)';
+    };
     const thumb = (c, extra) => 'position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; '
       + 'background: radial-gradient(ellipse 42% 22% at 50% 46%, ' + c[2] + ' 0 70%, transparent 72%), linear-gradient(180deg, ' + c[1] + ' 0%, ' + c[0] + ' 62%, ' + c[0] + ' 100%); ' + (extra || '');
-    // 分类：[kind, 名称, 编号中缀]
-    const KINDS = [['raw', '原始素材', '-'], ['cut', '成片', '-P'], ['cover', '封面', '-C']];
-    const kindNow = KINDS.find((k) => k[0] === s.kind);
-    const ofKind = s.items.filter((x) => x.kind === s.kind);
     const tabOn = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #FFFFFF; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%)';
     const tabOff = 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #3B3566; background: rgba(255,255,255,0.7)';
-    // 项目筛选：全部项目 + 各项目，数量只算当前分类
-    const projTabs = [{ id: 'all', name: '全部项目' }].concat(PROJECTS).map((p) => ({
-      name: p.name, on: s.proj === p.id ? 'true' : 'false',
-      count: p.id === 'all' ? ofKind.length : ofKind.filter((x) => x.proj === p.id).length,
-      style: s.proj === p.id ? tabOn : tabOff,
-      dot: p.id === 'all' ? 'display: none' : dotOf(p.id, 12),
-      countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
-      pick: () => this.setState({ proj: p.id })
-    }));
-    // 文件格式：按扩展名区分视频 / 图片（后端返回 mimeType，前端按 video/* 、image/* 判断）
-    const isImg = (x) => /\.(jpe?g|png|webp)$/i.test(x.name);
-    const inDir = ofKind.filter((x) => s.proj === 'all' || x.proj === s.proj);
     const segOn = 'height: 30px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; color: #111318; background: #FFFFFF; box-shadow: 0 1px 3px rgba(17,19,24,0.12)';
     const segOff = 'height: 30px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: #5C5A72; background: transparent';
-    const typeTabs = [['all', '全部'], ['video', '视频'], ['image', '图片']].map((t) => ({
-      name: t[1], on: s.ftype === t[0] ? 'true' : 'false', style: s.ftype === t[0] ? segOn : segOff,
-      count: inDir.filter((x) => t[0] === 'all' || (t[0] === 'image') === isImg(x)).length,
-      pick: () => this.setState({ ftype: t[0] })
-    }));
-    const iconOn = segOn.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
-    const iconOff = segOff.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
-    const kindTabs = KINDS.map((k) => ({
-      name: k[1], on: s.kind === k[0] ? 'true' : 'false',
-      count: s.items.filter((x) => x.kind === k[0]).length,
-      style: 'height: 36px; padding: 0 16px; border: 0; border-radius: 11px; font: inherit; font-size: 15px; cursor: pointer; ' + (s.kind === k[0] ? 'font-weight: 800; color: #111318; background: #FFFFFF; box-shadow: 0 2px 6px rgba(17,19,24,0.12)' : 'font-weight: 600; color: #5C5A72; background: transparent'),
-      pick: () => this.setState({ kind: k[0], ftype: 'all', detail: null })
-    }));
-    const list = inDir.filter((x) => s.ftype === 'all' || (s.ftype === 'image') === isImg(x))
-      .slice().sort((a, b) => (s.sortNew ? (a.date < b.date ? 1 : -1) : (a.date > b.date ? 1 : -1)));
-    const items = list.map((x) => ({
-      ...x, date: x.date.slice(5).replace('-', '/'), dur: isImg(x) ? '图片' : x.dur,
-      projName: projOf(x.proj).name, projDot: dotOf(x.proj, 10),
-      isVideo: !isImg(x),
-      ext: (x.name.match(/\.([a-z0-9]+)$/i) || ['', '—'])[1].toUpperCase(),
-      durText: isImg(x) ? '—' : x.dur,
-      when: x.date.replace(/-/g, '/') + ' ' + x.time,
-      mini: 'display: block; width: 44px; height: 44px; border-radius: 10px; background: radial-gradient(ellipse 40% 30% at 50% 46%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)',
-      rowStyle: 'display: grid; grid-template-columns: 56px 110px minmax(0, 2.4fr) 110px 70px 90px 70px 110px 80px 150px; gap: 14px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 16px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.85); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 8px 18px -16px rgba(46,38,120,0.45)',
-      aria: '查看 ' + x.title,
-      open: () => { clearTimeout(this._load); this.setState({ detail: x.code, playState: 'idle' }); },
-      cover: 'position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse 40% 26% at 50% 44%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)',
-      cardStyle: 'display: flex; flex-direction: column; align-items: stretch; padding: 8px; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.8); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 12px 24px -20px rgba(46,38,120,0.45)'
-    }));
-
-    // —— 上传面板 ——
+    const chip = (on) => 'display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 11px; font: inherit; font-size: 13px; cursor: pointer; '
+      + (on ? 'font-weight: 700; border: 1.5px solid #6A5BFF; background: rgba(106,91,255,0.1); color: #2A2266' : 'font-weight: 600; border: 1px solid rgba(40,36,90,0.1); background: #FFFFFF; color: #3B3566');
     const pill = (on) => 'display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; '
       + (on ? 'border: 1.5px solid #6A5BFF; background: linear-gradient(150deg, #FFFFFF, #EFEBFF); color: #2A2266; box-shadow: 0 8px 18px -12px rgba(106,91,255,0.7)' : 'border: 1.5px solid rgba(255,255,255,0.95); background: rgba(255,255,255,0.75); color: #111318');
-    const upDirs = s.dirsBy[s.upProj] || ['默认目录'];
-    const projChoices = PROJECTS.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, dir: '默认目录', newDirOpen: false }); } }));
-    const isImgName = (n) => /\.(jpe?g|png|webp)$/i.test(n);
-    const kindChoices = KINDS.map((k) => ({ name: k[1], checked: s.upKind === k[0] ? 'true' : 'false', style: pill(s.upKind === k[0]), pick: () => { if (this.state.uploading) return; this.setState({ upKind: k[0], queue: k[0] === 'cover' ? this.state.queue.filter((q) => isImgName(q.name)) : this.state.queue }); } }));
-    const dirChoices = upDirs.map((d) => ({ name: d, checked: s.dir === d ? 'true' : 'false', style: pill(s.dir === d), pick: () => this.setState({ dir: d }) }));
-    // 封面只能上传图片（JPG、PNG、WEBP）
-    const coverSample = [
-      ['新品口红 · 封面.jpg', '920 KB · 图片', ['#3A2433', '#A55A7A', '#F7C9D6']],
-      ['厨房刀具 · 封面.png', '1.4 MB · 图片', ['#2C2F2A', '#6E7A5E', '#E4EBD2']]
-    ];
+
+    // —— 筛选：项目 → 素材类型 → 标签（与搜索叠加）——
+    const inProj = s.items.filter((x) => s.proj === 'all' || x.proj === s.proj);
+    const projTabs = [{ id: 'all', name: '全部' }].concat(s.projects).map((p) => ({
+      name: p.name, on: s.proj === p.id ? 'true' : 'false',
+      count: p.id === 'all' ? s.items.length : s.items.filter((x) => x.proj === p.id).length,
+      style: s.proj === p.id ? (p.id === 'all' ? tabOn : tabOn + '; border-radius: 12px 0 0 12px') : tabOff,
+      editable: s.proj === p.id && p.id !== 'all',
+      renameAria: '重命名 ' + p.name,
+      rename: () => this.setState({ projForm: 'rename', formName: p.name, formErr: '' }),
+      dot: p.id === 'all' ? 'display: none' : dotOf(p.id, 12),
+      countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
+      pick: () => this.setState({ proj: p.id, tagF: {}, tagEdit: false, newTagFor: null, groupForm: false, projForm: null })
+    }));
+    const typeOk = (x) => s.ftype === 'all' || (s.ftype === 'image') === isImg(x);
+    const typeTabs = [['all', '全部'], ['video', '视频'], ['image', '图片']].map((t) => ({
+      name: t[1], on: s.ftype === t[0] ? 'true' : 'false', style: s.ftype === t[0] ? segOn : segOff,
+      count: inProj.filter((x) => t[0] === 'all' || (t[0] === 'image') === isImg(x)).length,
+      pick: () => this.setState({ ftype: t[0] })
+    }));
+    const ofType = inProj.filter(typeOk);
+    const projTags = s.proj === 'all' ? [] : (s.tagsBy[s.proj] || []);
+    const projGroups = s.proj === 'all' ? [] : (s.groupsBy[s.proj] || []);
+    const inputBase = 'height: 34px; padding: 0 10px; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box; ';
+    const setTagF = (gid, tid) => this.setState({ tagF: Object.assign({}, this.state.tagF, { [gid]: tid }) });
+    const renameTag = (tid, n2) => {
+      const n = n2.trim(); const pid = this.state.proj; const lst = this.state.tagsBy[pid];
+      if (!n || lst.some((o) => o.id !== tid && o.name === n)) return;
+      this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [pid]: lst.map((o) => (o.id === tid ? { ...o, name: n } : o)) }) });
+    };
+    const groupRows = projGroups.map((g) => {
+      const inG = projTags.filter((t) => t.group === g.id);
+      const sel = s.tagF[g.id] || 'all';
+      return {
+        name: g.name, mode: g.single ? '单选' : '多选',
+        viewing: !s.tagEdit, editing: s.tagEdit,
+        rename: (e) => {
+          const n = e.target.value.trim(); const pid = this.state.proj; const gl = this.state.groupsBy[pid];
+          if (!n || gl.some((o) => o.id !== g.id && o.name === n)) return;
+          this.setState({ groupsBy: Object.assign({}, this.state.groupsBy, { [pid]: gl.map((o) => (o.id === g.id ? { ...o, name: n } : o)) }) });
+        },
+        tabs: [{ id: 'all', name: '全部' }].concat(inG).map((t) => ({
+          name: t.name, on: sel === t.id ? 'true' : 'false', style: chip(sel === t.id).replace('height: 36px', 'height: 34px'),
+          count: t.id === 'all' ? '' : ofType.filter((x) => x.tags.includes(t.id)).length,
+          pick: () => setTagF(g.id, t.id)
+        })),
+        edits: inG.map((t) => ({ name: t.name, rename: (e) => renameTag(t.id, e.target.value) })),
+        adding: !s.tagEdit && s.newTagFor === g.id,
+        canAdd: !s.tagEdit && s.newTagFor !== g.id,
+        openAdd: () => this.setState({ newTagFor: g.id, newTagName: '' }),
+        add: () => { this.addTagTo(this.state.proj, g.id, this.state.newTagName); this.setState({ newTagFor: null, newTagName: '' }); }
+      };
+    });
+    const list = ofType.filter((x) => Object.keys(s.tagF).every((gid) => s.tagF[gid] === 'all' || x.tags.includes(s.tagF[gid])))
+      .sort((a, b) => s.sortNew ? newestFirst(a, b) : newestFirst(b, a));
+    const iconOn = segOn.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
+    const iconOff = segOff.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
+    const items = list.map((x) => {
+      const gOrder = (s.groupsBy[x.proj] || []).map((g) => g.id);
+      const tl = s.tagsBy[x.proj] || [];
+      const colors = previewColors(x);
+      const names = x.tags.map((t) => tl.find((o) => o.id === t)).filter(Boolean).sort((a, b) => gOrder.indexOf(a.group) - gOrder.indexOf(b.group)).map((o) => o.name);
+      return {
+        ...x, date: x.date.slice(5).replace('-', '/'), mediaLabel: isImg(x) ? '图片' : '视频',
+        projName: projOf(x.proj).name, projDot: dotOf(x.proj, 10),
+        tagChips: names.map((n) => ({ name: n })), tagText: names.join('、') || '—',
+        isVideo: !isImg(x),
+        ext: (x.name.match(/\.([a-z0-9]+)$/i) || ['', '—'])[1].toUpperCase(),
+        when: x.date.replace(/-/g, '/') + ' ' + x.time,
+        mini: miniOf(x, 44),
+        rowStyle: 'display: grid; grid-template-columns: 56px 110px minmax(0, 2.4fr) 110px 70px 90px 110px 80px 150px; gap: 14px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 16px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.85); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 8px 18px -16px rgba(46,38,120,0.45)',
+        aria: '查看 ' + x.title,
+        open: () => this.setState({ detail: x.id, playState: 'idle' }),
+        cover: 'position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse 40% 26% at 50% 44%, ' + colors[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + colors[1] + ' 0%, ' + colors[0] + ' 70%)',
+        cardStyle: 'display: flex; flex-direction: column; align-items: stretch; padding: 8px; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; background: rgba(255,255,255,0.8); border: 1px solid ' + (x.isNew ? 'rgba(106,91,255,0.5)' : 'rgba(255,255,255,0.95)') + '; box-shadow: 0 12px 24px -20px rgba(46,38,120,0.45)'
+      };
+    });
+
+    // —— 新建 / 重命名项目 ——
+    const inputStyle = (bad, w) => 'width: ' + w + 'px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid ' + (bad ? '#F04438' : 'rgba(40,36,90,0.16)') + '; background: ' + (bad ? '#FFF5F4' : '#FFFFFF') + '; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box';
+    const errText = { name: '请填写项目名称', dupName: '已有同名项目', prefix: '编号前缀为 2～4 个大写字母', dupPrefix: '编号前缀已被使用' }[s.formErr] || '';
+    const submitProjForm = () => {
+      const t = this.state;
+      const name = (t.formName || '').trim();
+      const others = t.projects.filter((p) => t.projForm === 'new' || p.id !== t.proj);
+      if (!name) { this.setState({ formErr: 'name' }); return; }
+      if (others.some((p) => p.name === name)) { this.setState({ formErr: 'dupName' }); return; }
+      if (t.projForm === 'rename') {
+        this.setState({ projects: t.projects.map((p) => (p.id === t.proj ? { ...p, name } : p)), projForm: null, formErr: '' });
+        return;
+      }
+      const prefix = (t.formPrefix || '').trim().toUpperCase();
+      if (!/^[A-Z]{2,4}$/.test(prefix)) { this.setState({ formErr: 'prefix' }); return; }
+      if (t.projects.some((p) => p.prefix === prefix)) { this.setState({ formErr: 'dupPrefix' }); return; }
+      const id = 'prj_' + Date.now().toString(36);
+      this.setState({
+        projects: t.projects.concat({ id, name, prefix, g: PALETTE[t.projects.length % PALETTE.length] }),
+        tagsBy: Object.assign({}, t.tagsBy, { [id]: defaultTags(id) }),
+        groupsBy: Object.assign({}, t.groupsBy, { [id]: defaultGroups(id) }),
+        proj: id, tagF: {}, projForm: null, formErr: ''
+      });
+    };
+
+    // 贴 / 取消标签：单选组内只保留一个
+    const toggleTag = (pid, arr, tid) => {
+      if (arr.includes(tid)) return arr.filter((k) => k !== tid);
+      const tl = this.state.tagsBy[pid] || [];
+      const t = tl.find((o) => o.id === tid);
+      const g = (this.state.groupsBy[pid] || []).find((o) => o.id === t.group);
+      const kept = g && g.single ? arr.filter((k) => (tl.find((o) => o.id === k) || {}).group !== g.id) : arr;
+      return kept.concat(tid);
+    };
+    // —— 详情 ——
+    const cur = s.items.find((x) => x.id === s.detail);
+    let dt = {}, player = {};
+    if (cur) {
+      const ext = (cur.name.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toUpperCase();
+      dt = {
+        code: cur.code, title: cur.title,
+        rows: [
+          { k: '编号', v: cur.code },
+          { k: '项目', v: projOf(cur.proj).name },
+          { k: '类型', v: (isImg(cur) ? '图片' : '视频') + ' · ' + ext },
+          { k: '原始文件名', v: cur.name },
+          { k: '大小', v: cur.size },
+          { k: '上传人', v: cur.by },
+          { k: '上传时间', v: cur.date.replace(/-/g, '/') + ' ' + cur.time }
+        ],
+        linkCount: linkedOf(cur.id).length,
+        hasLinks: linkedOf(cur.id).length > 0,
+        links: linkedOf(cur.id).map((lid) => s.items.find((x) => x.id === lid)).filter(Boolean).sort(newestFirst).map((x) => ({
+          code: x.code, title: x.title, tagText: tagTextOf(x), mini: miniOf(x, 34), aria: '查看 ' + x.title, removeAria: '取消关联 ' + x.code,
+          open: () => this.setState({ detail: x.id, playState: 'idle' }),
+          remove: () => this.setState({ links: this.state.links.filter((l) => !((l[0] === cur.id && l[1] === x.id) || (l[1] === cur.id && l[0] === x.id))) })
+        })),
+        openPicker: () => this.setState({ picker: 'detail', pkSel: linkedOf(cur.id), pkQ: '' }),
+        groups: (s.groupsBy[cur.proj] || []).map((g) => ({
+          name: g.name,
+          tags: (s.tagsBy[cur.proj] || []).filter((t) => t.group === g.id).map((t) => {
+            const on = cur.tags.includes(t.id);
+            return { name: t.name, on: on ? 'true' : 'false', style: chip(on), pick: () => { const its = this.state.items.map((x) => (x.id === cur.id ? { ...x, tags: toggleTag(x.proj, x.tags, t.id) } : x)); this.setState({ items: its }); } };
+          })
+        }))
+      };
+      player = {
+        frame: thumb(previewColors(cur), 'border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(20,16,60,0.6)' + (s.playState === 'playing' ? '; filter: saturate(1.15) brightness(1.05)' : '')),
+        loading: s.playState === 'loading', playing: s.playState === 'playing',
+        label: isImg(cur) ? '图片' : '视频',
+        canPlay: !isImg(cur) && s.playState === 'idle'
+      };
+    }
+
+    // —— 上传 ——
     const sample = [
-      ['新品口红 · 试色口播.mp4', '186 MB · 0:34', ['#3A2433', '#A55A7A', '#F7C9D6']],
-      ['厨房刀具 · 切配实拍.mov', '242 MB · 0:41', ['#2C2F2A', '#6E7A5E', '#E4EBD2']],
+      ['新品口红 · 试色口播.mp4', '186 MB · 视频', ['#3A2433', '#A55A7A', '#F7C9D6']],
+      ['厨房刀具 · 切配实拍.mov', '242 MB · 视频', ['#2C2F2A', '#6E7A5E', '#E4EBD2']],
       ['宠物零食 · 开箱封面.jpg', '3.2 MB · 图片', ['#3A3226', '#B08A55', '#FBE6C2']],
-      ['户外背包 · 徒步口播.mp4', '158 MB · 0:27', ['#24343E', '#5B8AA0', '#D9EEF6']]
+      ['户外背包 · 徒步口播.mp4', '158 MB · 视频', ['#24343E', '#5B8AA0', '#D9EEF6']]
     ];
     const done = s.queue.filter((q) => q.p >= 100).length;
     const queue = s.queue.map((q, i) => ({
       name: q.name, meta: q.meta,
-      thumb: thumb(q.c, 'width: 40px; flex: none; border-radius: 8px'),
+      thumb: thumb(previewColors(q), 'width: 40px; flex: none; border-radius: 8px'),
       status: q.p >= 100 ? '已完成' : (s.uploading ? q.p + '%' : '等待上传'),
       statusStyle: 'font-size: 12px; font-weight: 700; white-space: nowrap; color: ' + (q.p >= 100 ? '#1C8B5A' : (s.uploading ? '#5B4BFF' : '#5C5A72')),
       barStyle: 'display: block; height: 6px; border-radius: 3px; transition: width 0.3s ease; width: ' + q.p + '%; background: ' + (q.p >= 100 ? 'linear-gradient(90deg, #34C38F, #1C8B5A)' : 'linear-gradient(90deg, #6A5BFF, #B07CFF)'),
@@ -415,71 +680,109 @@ class Component extends DCLogic {
     }));
     const allDone = s.queue.length > 0 && done === s.queue.length;
     const startBase = 'margin-left: auto; height: 46px; padding: 0 24px; border-radius: 14px; border: 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; ';
-    // —— 原始素材详情 ——
-    const cur = s.items.find((x) => x.code === s.detail);
-    let dt = {}, player = {};
-    if (cur) {
-      const ext = (cur.name.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toUpperCase();
-      // 通用字段，对应后端素材记录：code、title、folder、originalName、mimeType / 扩展名、size、时长、uploadedBy、uploadedAt
-      dt = {
-        code: cur.code, title: cur.title,
-        rows: [
-          { k: '编号', v: cur.code },
-          { k: '项目', v: projOf(cur.proj).name },
-          { k: '文件夹', v: cur.dir },
-          { k: '原始文件名', v: cur.name },
-          { k: '格式', v: ext || '—' },
-          { k: '大小', v: cur.size },
-          { k: '时长', v: isImg(cur) ? '—' : cur.dur },
-          { k: '上传人', v: cur.by },
-          { k: '上传时间', v: cur.date.replace(/-/g, '/') + ' ' + cur.time }
-        ]
+    const upTagNames = s.upTags.map((t) => tagName(s.upProj, t)).filter(Boolean);
+
+    // —— 选择关联素材 ——
+    const pkProj = s.picker === 'detail' && cur ? cur.proj : s.upProj;
+    const pkSelf = s.picker === 'detail' && cur ? cur.id : null;
+    const q = (s.pkQ || '').trim().toLowerCase();
+    const pkList = s.items.filter((x) => x.proj === pkProj && x.id !== pkSelf && (!q || x.code.toLowerCase().includes(q) || x.title.toLowerCase().includes(q))).sort(newestFirst);
+    const pkRows = pkList.map((x) => {
+      const on = s.pkSel.includes(x.id);
+      return {
+        code: x.code, title: x.title, tagText: tagTextOf(x), mini: miniOf(x, 36), on: on ? 'true' : 'false', checked: on,
+        box: 'width: 20px; height: 20px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: #6A5BFF; border: 0' : 'background: #FFFFFF; border: 1.5px solid rgba(40,36,90,0.25)'),
+        style: 'display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 10px; border-radius: 14px; font: inherit; text-align: left; cursor: pointer; ' + (on ? 'background: rgba(106,91,255,0.08); border: 1.5px solid #6A5BFF' : 'background: rgba(255,255,255,0.85); border: 1.5px solid rgba(255,255,255,0.95)'),
+        toggle: () => this.setState({ pkSel: on ? this.state.pkSel.filter((k) => k !== x.id) : this.state.pkSel.concat(x.id) })
       };
-      player = {
-        frame: thumb(cur.c, 'border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(20,16,60,0.6)' + (s.playState === 'playing' ? '; filter: saturate(1.15) brightness(1.05)' : '')),
-        idle: s.playState === 'idle', loading: s.playState === 'loading', playing: s.playState === 'playing',
-        label: isImg(cur) ? '图片' : '视频', dur: isImg(cur) ? '' : cur.dur,
-        canPlay: !isImg(cur) && s.playState === 'idle', hasDur: !isImg(cur)
-      };
-    }
+    });
+    const pkOk = () => {
+      const t = this.state;
+      if (t.picker === 'detail' && cur) {
+        const keep = t.links.filter((l) => l[0] !== cur.id && l[1] !== cur.id);
+        const old = t.links.filter((l) => (l[0] === cur.id || l[1] === cur.id) && t.pkSel.includes(l[0] === cur.id ? l[1] : l[0]));
+        const added = t.pkSel.filter((id) => !old.some((l) => l[0] === id || l[1] === id)).map((id) => [cur.id, id]);
+        this.setState({ links: keep.concat(old, added), picker: null });
+      } else {
+        this.setState({ upLinks: t.pkSel.slice(), picker: null });
+      }
+    };
+
     return {
-      detailOpen: !!cur, dt, player,
-      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, playState: 'idle' }); },
-      // 点播放才请求视频：idle → loading（拉取视频流）→ playing
-      play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
-      pause: () => this.setState({ playState: 'idle' }),
-      projTabs, items, listCount: list.length, typeTabs, kindTabs, showType: s.kind !== 'cover',
-      projChoices, kindChoices,
-      upIcon: 'width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; flex: none; background: linear-gradient(140deg, ' + projOf(s.upProj).g[0] + ', ' + projOf(s.upProj).g[1] + ')',
-      upSub: projOf(s.upProj).name + ' · ' + KINDS.find((k) => k[0] === s.upKind)[1],
-      isGrid: s.view === 'grid', isList: s.view === 'list', isEmpty: list.length === 0,
+      projTabs, typeTabs, items, isEmpty: list.length === 0,
+      pickerOpen: !!s.picker, pkRows, pkEmpty: pkRows.length === 0, pkCount: s.pkSel.length, pkQ: s.pkQ,
+      pkSub: projOf(pkProj).name + (pkSelf && cur ? ' · 关联到 ' + cur.code : ''),
+      pkOnQ: (e) => this.setState({ pkQ: e.target.value }),
+      pkCancel: () => this.setState({ picker: null }), pkOk,
+      upOpenPicker: () => this.setState({ picker: 'upload', pkSel: this.state.upLinks.slice(), pkQ: '' }),
+      upHasLinks: s.upLinks.length > 0,
+      upLinks: s.upLinks.map((id) => s.items.find((x) => x.id === id)).filter(Boolean).map((x) => ({ code: x.code, title: x.title, removeAria: '移除 ' + x.code, remove: () => this.setState({ upLinks: this.state.upLinks.filter((k) => k !== x.id) }) })),
+      // 项目表单
+      showRenameBtn: s.proj !== 'all',
+      startRename: () => this.setState({ projForm: 'rename', formName: projOf(this.state.proj).name, formErr: '' }),
+      startNewProj: () => this.setState({ projForm: 'new', formName: '', formPrefix: '', formErr: '' }),
+      projFormOpen: !!s.projForm, projFormIsNew: s.projForm === 'new', projFormOk: s.projForm === 'new' ? '创建' : '保存',
+      formName: s.formName, formPrefix: s.formPrefix,
+      onFormName: (e) => this.setState({ formName: e.target.value, formErr: '' }),
+      onFormPrefix: (e) => this.setState({ formPrefix: e.target.value.toUpperCase(), formErr: '' }),
+      formNameStyle: inputStyle(['name', 'dupName'].includes(s.formErr), 200),
+      formPrefixStyle: inputStyle(['prefix', 'dupPrefix'].includes(s.formErr), 150),
+      projFormErr: !!s.formErr, projFormErrText: errText,
+      submitProjForm, cancelProjForm: () => this.setState({ projForm: null, formErr: '' }),
+      // 标签分组
+      hasProj: s.proj !== 'all', groupRows,
+      tagEditOn: s.tagEdit ? 'true' : 'false', tagEditLabel: s.tagEdit ? '完成' : '编辑',
+      toggleTagEdit: () => this.setState({ tagEdit: !this.state.tagEdit, newTagFor: null, groupForm: false }),
+      newTagName: s.newTagName, onNewTagName: (e) => this.setState({ newTagName: e.target.value }),
+      groupFormOpen: s.groupForm && !s.tagEdit, groupFormClosed: !s.groupForm && !s.tagEdit,
+      openGroup: () => this.setState({ groupForm: true, groupName: '', groupSingle: true, groupErr: false }),
+      cancelGroup: () => this.setState({ groupForm: false }),
+      groupName: s.groupName, onGroupName: (e) => this.setState({ groupName: e.target.value, groupErr: false }),
+      groupNameStyle: inputBase + 'width: 160px; border: 1.5px solid ' + (s.groupErr ? '#F04438' : 'rgba(40,36,90,0.2)'),
+      gSingleOn: s.groupSingle ? 'true' : 'false', gMultiOn: s.groupSingle ? 'false' : 'true',
+      gSingleStyle: s.groupSingle ? segOn : segOff, gMultiStyle: s.groupSingle ? segOff : segOn,
+      setGSingle: () => this.setState({ groupSingle: true }), setGMulti: () => this.setState({ groupSingle: false }),
+      // 新建分组：名称必填，同项目内不能重名
+      addGroup: () => {
+        const t = this.state; const n = (t.groupName || '').trim(); const gl = t.groupsBy[t.proj] || [];
+        if (!n || gl.some((o) => o.name === n)) { this.setState({ groupErr: true }); return; }
+        const gid = t.proj + '_g' + Date.now().toString(36);
+        this.setState({ groupsBy: Object.assign({}, t.groupsBy, { [t.proj]: gl.concat({ id: gid, name: n, single: t.groupSingle }) }), groupForm: false, newTagFor: gid, newTagName: '' });
+      },
+      // 排序、视图
+      isGrid: s.view === 'grid', isList: s.view === 'list',
       gridOn: s.view === 'grid' ? 'true' : 'false', listOn: s.view === 'list' ? 'true' : 'false',
       gridBtn: s.view === 'grid' ? iconOn : iconOff, listBtn: s.view === 'list' ? iconOn : iconOff,
       setGrid: () => this.setState({ view: 'grid' }), setList: () => this.setState({ view: 'list' }),
       sortLabel: s.sortNew ? '上传日期 · 最新在前' : '上传日期 · 最早在前',
       toggleSort: () => this.setState({ sortNew: !this.state.sortNew }),
+      // 详情
+      detailOpen: !!cur, dt, player,
+      closeDetail: () => { clearTimeout(this._load); this.setState({ detail: null, playState: 'idle', picker: null }); },
+      play: () => { this.setState({ playState: 'loading' }); clearTimeout(this._load); this._load = setTimeout(() => this.setState({ playState: 'playing' }), 900); },
+      pause: () => this.setState({ playState: 'idle' }),
+      // 上传表单
       panel: s.panel,
-      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? 'ad' : this.state.proj, upKind: this.state.kind, dir: '默认目录', queue: [], queueErr: false, uploading: false }),
-      closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false, newDirOpen: false }); },
-      dirChoices, curDir: s.dir,
-      newDirOpen: s.newDirOpen, newDirClosed: !s.newDirOpen, newDirName: s.newDirName,
-      openNewDir: () => this.setState({ newDirOpen: true, newDirName: '' }),
-      onNewDirName: (e) => this.setState({ newDirName: e.target.value }),
-      addDir: () => {
-        const n = (this.state.newDirName || '').trim();
-        if (!n) { this.setState({ newDirOpen: false }); return; }
-        const cur2 = this.state.dirsBy[this.state.upProj] || ['默认目录'];
-        const dirsBy = Object.assign({}, this.state.dirsBy, { [this.state.upProj]: cur2.includes(n) ? cur2 : cur2.concat(n) });
-        this.setState({ dirsBy, dir: n, newDirOpen: false, newDirName: '' });
-      },
+      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? this.state.projects[0].id : this.state.proj, upTags: Object.values(this.state.tagF).filter((v) => v !== 'all'), upLinks: [], queue: [], queueErr: false, uploading: false }),
+      closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false }); },
+      upIcon: 'width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; flex: none; background: linear-gradient(140deg, ' + projOf(s.upProj).g[0] + ', ' + projOf(s.upProj).g[1] + ')',
+      upSub: projOf(s.upProj).name,
+      upFoot: '上传到「' + projOf(s.upProj).name + '」' + (upTagNames.length ? ' · ' + upTagNames.join('、') : ''),
+      projChoices: s.projects.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, upTags: [], upLinks: [] }); } })),
+      upGroups: (s.groupsBy[s.upProj] || []).map((g) => ({
+        name: g.name,
+        tags: (s.tagsBy[s.upProj] || []).filter((t) => t.group === g.id).map((t) => {
+          const on = s.upTags.includes(t.id);
+          return { name: t.name, checked: on ? 'true' : 'false', style: chip(on), pick: () => { if (!this.state.uploading) this.setState({ upTags: toggleTag(this.state.upProj, this.state.upTags, t.id) }); } };
+        })
+      })),
       dropStyle: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 200px; border-radius: 20px; font: inherit; cursor: pointer; '
         + (s.queueErr ? 'border: 2px dashed #F04438; background: #FFF5F4' : 'border: 2px dashed rgba(106,91,255,0.35); background: linear-gradient(160deg, rgba(255,255,255,0.8), rgba(238,234,255,0.7))'),
-      queueErr: s.queueErr, queueError: s.queueErr,
+      queueError: s.queueErr,
       addFiles: () => {
         if (this.state.uploading) return;
         const k = this.state.queue.length;
-        const pool = this.state.upKind === 'cover' ? coverSample : sample;
-        const add = [pool[k % pool.length], pool[(k + 1) % pool.length]].map((f) => ({ name: f[0], meta: f[1], c: f[2], p: 0 }));
+        const add = [sample[k % 4], sample[(k + 1) % 4]].map((f) => ({ name: f[0], meta: f[1], c: f[2], p: 0 }));
         this.setState({ queue: this.state.queue.concat(add), queueErr: false });
       },
       queue,
@@ -499,12 +802,19 @@ class Component extends DCLogic {
           const q = this.state.queue.map((x, i) => ({ ...x, p: Math.min(100, x.p + 9 + ((i * 7) % 11)) }));
           if (q.every((x) => x.p >= 100)) {
             clearInterval(this._timer);
-            let n = this.state.seq;
-            const today = '2026-12-09';
-            const kd = KINDS.find((k) => k[0] === this.state.upKind);
-            const pj = projOf(this.state.upProj);
-            const added = q.map((x) => ({ kind: kd[0], proj: pj.id, code: pj.prefix + kd[2] + String(320 + n++).padStart(4, '0'), title: x.name.replace(/\.[a-z0-9]+$/i, ''), dur: x.meta.split(' · ')[1] === '图片' ? '图片' : x.meta.split(' · ')[1], date: today, time: new Date().toTimeString().slice(0, 5), by: 'LM', name: x.name, size: x.meta.split(' · ')[0], c: x.c, dir: this.state.dir, isNew: true }));
-            this.setState({ queue: q, uploading: false, seq: n, kind: this.state.upKind, items: added.concat(this.state.items.map((it) => ({ ...it, isNew: false }))) });
+            const t = this.state;
+            const pj = t.projects.find((p) => p.id === t.upProj);
+            let n = t.seqBy[pj.id] || 0;
+            const uploadedAt = new Date().toISOString();
+            const added = q.map((x) => ({
+              id: 'mat_new_' + Date.now().toString(36) + '_' + n, proj: pj.id, code: pj.prefix + '-' + String(++n).padStart(4, '0'),
+              title: x.name.replace(/\.[a-z0-9]+$/i, ''),
+              date: uploadedAt.slice(0, 10), time: uploadedAt.slice(11, 19), by: 'LM', name: x.name, size: x.meta.split(' · ')[0],
+              tags: t.upTags.slice(), c: x.c, isNew: true
+            }));
+            const newLinks = [];
+            added.forEach((a) => t.upLinks.forEach((lid) => newLinks.push([a.id, lid])));
+            this.setState({ links: t.links.concat(newLinks), queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, sortNew: true, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
           }
