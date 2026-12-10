@@ -250,16 +250,45 @@ function renderPreview(item) {
     target.append(image);
     return;
   }
-  const play = button('▶  播放', () => {
-    const video = el('video', { controls: true, playsInline: true, preload: 'none', 'aria-label': item.title });
-    video.addEventListener('error', () => { if (video.isConnected) target.replaceChildren(fallback()); }, { once: true });
-    target.replaceChildren(video);
-    video.src = path;
+  const cover = el('img', { src: item.thumbnailUrl, alt: '', className: 'video-poster' });
+  cover.addEventListener('error', () => cover.remove(), { once: true });
+  const play = button('▶  播放', () => playVideo(target, item, path, fallback), 'button play-button', '播放');
+  target.append(el('div', { className: 'player-placeholder' }, cover, play));
+}
+
+function playVideo(target, item, path, fallback) {
+  const video = el('video', {
+    controls: true, playsInline: true, preload: 'none', poster: item.thumbnailUrl, 'aria-label': item.title,
+  });
+  const status = el('p', { className: 'player-status', role: 'status' });
+  let mode;
+
+  function start(format) {
+    mode = format;
+    showMessage(status, format === 'compatible' ? '正在准备兼容播放…' : '正在加载视频…');
+    video.src = path + '?format=' + format;
     void video.play().catch((error) => {
-      if (error.name !== 'AbortError' && video.isConnected) target.replaceChildren(fallback());
+      if (mode !== format || error.name === 'AbortError') return;
+      if (error.name === 'NotAllowedError') showMessage(status, '请点播放器的播放按钮');
+      else retry();
     });
-  }, 'button play-button', '播放');
-  target.append(el('div', { className: 'player-placeholder' }, play));
+  }
+
+  function retry() {
+    if (!video.isConnected) return;
+    if (mode === 'browser') start('compatible');
+    else target.replaceChildren(fallback());
+  }
+
+  video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) retry(); });
+  video.addEventListener('loadeddata', () => { if (video.videoWidth) showMessage(status); });
+  video.addEventListener('error', retry);
+  video.addEventListener('timeupdate', () => {
+    if (mode === 'browser' && !video.paused && video.currentTime >= 1.5 &&
+        video.getVideoPlaybackQuality?.().totalVideoFrames === 0) retry();
+  });
+  target.replaceChildren(video, status);
+  start('browser');
 }
 
 function renderDetailRelations() {

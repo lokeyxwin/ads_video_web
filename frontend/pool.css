@@ -143,10 +143,12 @@ progress { width: 100%; accent-color: #6549e4; }
 .upload-locked .queue-remove { visibility: hidden; }
 .detail-content { grid-template-columns: minmax(240px, 1.05fr) minmax(0, 1fr); }
 .detail-fields { display: flex; flex-direction: column; gap: 15px; min-width: 0; }
-.media-preview { aspect-ratio: 4/5; max-height: 65vh; display: grid; justify-items: center; align-items: center; border-radius: 15px; background: #26223b; overflow: hidden; }
+.media-preview { position: relative; aspect-ratio: 4/5; max-height: 65vh; display: grid; justify-items: center; align-items: center; border-radius: 15px; background: #26223b; overflow: hidden; }
 .media-preview img, .media-preview video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.player-placeholder { display: grid; place-items: center; height: 100%; width: 100%; background: radial-gradient(ellipse at center, #4e4667, transparent 60%); }
-.play-button { padding: 13px 22px; border-radius: 30px; box-shadow: 0 5px 18px #05040d63; }
+.player-placeholder { position: relative; display: grid; place-items: center; height: 100%; width: 100%; background: radial-gradient(ellipse at center, #4e4667, transparent 60%); }
+.player-placeholder .video-poster { position: absolute; inset: 0; }
+.player-status { position: absolute; inset-inline: 12px; bottom: 58px; padding: 8px; text-align: center; color: white; background: #171329e6; border-radius: 9px; pointer-events: none; }
+.play-button { position: relative; padding: 13px 22px; border-radius: 30px; box-shadow: 0 5px 18px #05040d63; }
 .preview-error { color: #fff; padding: 16px; text-align: center; }
 dl { margin: 0; display: grid; gap: 6px; }
 dl div, .linked-row, .picker-option { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; background: #fff; }

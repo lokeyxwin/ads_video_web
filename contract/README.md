@@ -300,8 +300,8 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | PUT | `/api/materials/{materialId}/tags` | 修改素材标签。请求 `{ "tagIds": [...] }`，整体替换 |
 | GET | `/api/materials/{materialId}/links` | 关联素材列表，返回 `{ "materials": [...] }`，字段同统一列表，按上传时间从新到旧排序 |
 | PUT | `/api/materials/{materialId}/links` | 修改关联。请求 `{ "materialIds": [...] }`，整体替换这个素材的关联（对方素材的详情里同步可见） |
-| GET | `/api/materials/{materialId}/thumbnail` | 返回 JPEG 图片小图，按需生成并复用。小图暂不可用时显示占位 |
-| GET | `/api/materials/{materialId}/preview` | 图片返回可直接显示的原图。视频返回可按字节范围读取的播放流，点击播放时请求 |
+| GET | `/api/materials/{materialId}/thumbnail` | 返回 JPEG 缩略图，图片缩放，视频取首个可解码画面，按需生成并复用 |
+| GET | `/api/materials/{materialId}/preview` | 图片返回原图。视频默认返回原件，可按字节范围读取；网页播放附带 `format=browser`，也可传 `format=compatible` |
 | GET | `/api/materials/{materialId}/download` | 下载，规则同第一版，下载文件名 `编号_标题.扩展名` |
 
 列表参数（都可选，叠加生效）：
@@ -314,11 +314,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | `keyword` | 匹配编号或标题 |
 | `sort` | `new`（默认，上传时间最新在前）或 `old` |
 
-列表每项在第一版公开字段之外增加 `linkCount`（关联素材数）、`mediaType`（`video` / `image`）、`tags`（`[{ "id", "name", "groupId" }]`）和 `thumbnailUrl`（图片小图地址，视频为 `null`），不再返回 `kind`。本版可不分页。
+列表每项在第一版公开字段之外增加 `linkCount`（关联素材数）、`mediaType`（`video` / `image`）、`tags`（`[{ "id", "name", "groupId" }]`）和 `thumbnailUrl`（图片缩略图或视频首帧封面地址），不再返回 `kind`。本版可不分页。
 
 **上传队列**：单文件与批量上传共用现有队列和调度规则。批次查询及文件传输继续使用 `GET /api/upload-batches/{batchId}`、`PUT /api/upload-jobs/{jobId}/file`。任务状态和字段沿用第一版，第二版响应去掉分类字段 `kind`。
 
-**预览**：打开图片详情直接显示原图。视频详情先显示占位及播放按钮，点击后才给播放器设置地址（`preload="none"`）。播放接口支持 `Range`，合法范围返回 `206 Partial Content`，支持边载边播和拖动。优先复用浏览器缓冲，HTTP 缓存限浏览器私有保存，跨次复用前重新校验登录态。预览不写下载记录，浏览器无法播放时可以下载原件。视频抽帧与时长后续实现，抽帧时取首帧生成独立封面图。
+**预览**：打开图片详情直接显示原图。视频在列表和详情显示首帧 JPEG，封面暂不可用时显示占位。点击播放后才给播放器设置地址（`preload="none"`）。网页传 `format=browser`，后端识别 HEVC 后按需生成 H.264/AAC MP4；其他视频从原件读取。浏览器无法解码时可用 `format=compatible` 强制生成兼容预览。兼容预览按原文件缓存，首次生成期间显示加载状态，生成失败时可下载原件。播放接口支持 `Range`，合法范围返回 `206 Partial Content`，支持边载边播和拖动。浏览器可复用缓冲，HTTP 缓存限浏览器私有保存，跨次复用前重新校验登录态。预览和封面不写下载记录，素材原件仍由下载接口提供。素材时长字段后续实现。
 
 贴标签的校验（上传带 `tagIds`、修改素材标签都适用）：标签必须属于素材所在项目；同一单选分组的标签只能有一个，否则返回 `400 TAG_GROUP_SINGLE`。
 
@@ -574,3 +574,5 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 第二版切换：测试环境直接切到统一素材接口，同版停用三套分类接口，保留现有素材及编号。
 
 - 实现第二版素材池与统一接口，新增 `002-projects-tags.sql`。旧 `/upload` 跳转到 `/pool`，停用旧分类接口。图片缩略图使用 FFmpeg，视频预览支持范围读取和私有缓存重验证。
+
+- 素材池支持视频首帧 JPEG、HEVC 视频的 H.264/AAC 兼容预览和缓存。网页仍仅在点击播放后请求视频流。

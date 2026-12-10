@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -6,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { createApp } from './server.mjs';
 
 const origin = 'http://ads.test';
@@ -124,4 +126,35 @@ test('迁移旧分类后保留编号、记录和流水号', async (t) => {
   assert.equal(materials[0].code, 'AD-P0022');
   assert.deepEqual(materials[0].tags.map(({ name }) => name), ['成片']);
   assert.equal((await upload('新素材.png', png, 'image/png')).code, 'AD-0020');
+});
+
+test('视频提供首帧 JPEG，并按需缓存可分段读取的 H.264 预览', async (t) => {
+  const { request, upload, dataDir } = await fixture(t);
+  const source = join(dataDir, 'hevc-source.mp4');
+  await promisify(execFile)('ffmpeg', [
+    '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x120:rate=12', '-t', '1',
+    '-c:v', 'libx265', '-x265-params', 'pools=1:frame-threads=1:log-level=error', '-tag:v', 'hvc1', source,
+  ]);
+  const bytes = await readFile(source);
+  const video = await upload('HEVC.mp4', bytes, 'video/mp4');
+  assert.ok(video.thumbnailUrl, '视频条目返回首帧封面地址');
+  const cover = await request(video.thumbnailUrl);
+  assert.equal(cover.status, 200);
+  assert.equal(cover.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual(Buffer.from(await cover.arrayBuffer()).subarray(0, 3), Buffer.from('ffd8ff', 'hex'));
+  assert.equal((await request(video.thumbnailUrl, { headers: { Cookie: '' } })).status, 401);
+  const path = '/api/materials/' + video.id + '/preview';
+  const sourcePreview = await request(path);
+  assert.deepEqual(Buffer.from(await sourcePreview.arrayBuffer()), bytes);
+
+  const compatiblePath = path + '?format=compatible';
+  const compatible = await request(path + '?format=browser');
+  assert.equal(compatible.status, 200);
+  const compatibleBytes = Buffer.from(await compatible.arrayBuffer());
+  assert.ok(compatibleBytes.includes(Buffer.from('avc1')), '兼容版本使用 H.264');
+  assert.notDeepEqual(compatibleBytes, bytes);
+  const partial = await request(compatiblePath, { headers: { Range: 'bytes=0-39' } });
+  assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get('etag'), compatible.headers.get('etag'));
+  assert.deepEqual(Buffer.from(await partial.arrayBuffer()), compatibleBytes.subarray(0, 40));
 });
