@@ -1,16 +1,15 @@
 import { $, api, button, colorize, el, formatSize, formatTime, showMessage } from './library-ui.js';
-import { uploadFiles } from './batch.js';
+import { fileType, uploadFiles } from './batch.js';
 
 const state = {
   projects: [], stats: [], project: '', groups: [], type: '', filters: new Map(), sort: 'new', view: 'grid',
   items: [], fresh: new Set(), editing: false, listRequest: 0, projectRequest: 0,
 };
-const uploads = { files: [], tags: [], links: [], groups: [], busy: false, finished: false, requested: 0 };
+const uploads = { project: '', files: [], tags: [], links: [], groups: [], busy: false, finished: false, requested: 0 };
 const uploadDialog = $('#upload-dialog');
 const detailDialog = $('#detail-dialog');
 const manageDialog = $('#manage-dialog');
 const pickerDialog = $('#picker-dialog');
-const projectSelect = $('#upload-project');
 let detail;
 let picker;
 let manageSave;
@@ -37,11 +36,20 @@ function renderFilters() {
   const { total, video, image } = counts(state.project);
   $('#project-tabs').replaceChildren(
     chip('全部 ' + counts('').total, !state.project, () => void chooseProject('').catch(report)),
-    ...state.projects.map((item) => colorize(
-      chip(item.name + ' ' + counts(item.id).total, state.project === item.id, () => void chooseProject(item.id).catch(report)), item,
-    )),
+    ...state.projects.map((item) => {
+      const tab = colorize(
+        chip(item.name + ' ' + counts(item.id).total, state.project === item.id, () => void chooseProject(item.id).catch(report)), item,
+      );
+      if (state.project !== item.id) return tab;
+      // 重命名按钮贴在当前选中的项目按钮右侧，跟着选中项移动；“全部”没有
+      const rename = el('button', {
+        type: 'button', className: 'project-rename', title: '重命名', 'aria-label': '重命名 ' + item.name,
+        click: () => editProject(item),
+      });
+      rename.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>';
+      return colorize(el('span', { className: 'project-tab is-selected' }, tab, rename), item);
+    }),
   );
-  $('#rename-project').hidden = !project;
   $('#type-tabs').replaceChildren(...[['', '全部', total], ['video', '视频', video], ['image', '图片', image]]
     .map(([type, label, amount]) => chip(label + ' ' + amount, state.type === type, () => {
       state.type = type;
@@ -457,19 +465,52 @@ function renderPicker() {
   $('#picker-count').textContent = '已选 ' + picker.chosen.size + ' 条';
 }
 
+// 上传表单（设计稿 frontend/design/prototypes/Pool.dc.html）：1 项目 → 2 标签 → 3 关联素材 → 4 选择文件
+const locked = () => uploads.busy || uploads.finished;
+
+function renderUploadHeader() {
+  const project = projectOf(uploads.project);
+  colorize($('#upload-swatch'), project);
+  $('#upload-project-name').textContent = project?.name || '';
+  const names = uploads.groups.flatMap((group) => group.tags).filter((tag) => uploads.tags.includes(tag.id)).map((tag) => tag.name);
+  $('#upload-target').textContent = project ? '上传到「' + project.name + '」' + (names.length ? ' · ' + names.join('、') : '') : '';
+}
+
+function renderUploadProjects() {
+  $('#upload-projects').replaceChildren(...state.projects.map((project) => {
+    const pill = colorize(el('button', {
+      type: 'button', className: 'upload-pill', disabled: locked(),
+      click: () => { if (!locked() && uploads.project !== project.id) setUploadProject(project.id); },
+    }, el('span', { className: 'pill-swatch', 'aria-hidden': 'true' }), project.name), project);
+    pill.setAttribute('role', 'radio');
+    pill.setAttribute('aria-checked', String(uploads.project === project.id));
+    return pill;
+  }));
+}
+
+function setUploadProject(id) {
+  uploads.project = id;
+  uploads.tags = [];
+  uploads.links = [];
+  renderUploadProjects();
+  void loadUploadGroups(id);
+}
+
 function renderUploadSelection() {
   renderTagSelection($('#upload-tags'), uploads.groups, uploads.tags, (tags) => {
-    if (!uploads.busy && !uploads.finished) { uploads.tags = tags; renderUploadSelection(); }
+    if (!locked()) { uploads.tags = tags; renderUploadSelection(); }
   });
-  $('#upload-links').replaceChildren(...uploads.links.map((item) =>
-    button(item.code + ' ×', () => {
-      if (!uploads.busy && !uploads.finished) {
+  $('#upload-links').replaceChildren(...uploads.links.map((item) => el('span', { className: 'link-chip' },
+    el('span', { className: 'code' }, item.code), el('span', { className: 'link-chip-title' }, item.title || ''),
+    button('×', () => {
+      if (!locked()) {
         uploads.links = uploads.links.filter(({ id }) => id !== item.id);
         renderUploadSelection();
       }
-    }, 'chip', '移除待关联素材 ' + item.code),
-  ));
-  $('#pick-upload').disabled = !projectSelect.value || uploads.busy || uploads.finished;
+    }, 'link-chip-remove', '移除待关联素材 ' + item.code),
+  )));
+  $('#pick-upload').disabled = !uploads.project || locked();
+  renderUploadHeader();
 }
 
 async function loadUploadGroups(id) {
@@ -487,30 +528,61 @@ async function loadUploadGroups(id) {
   }
 }
 
+function renderQueueSummary() {
+  const done = uploads.files.filter((entry) => entry.done).length;
+  $('#queue-summary').textContent = uploads.files.length ? done + ' / ' + uploads.files.length + ' 已完成' : '';
+}
+
 function renderUploadQueue() {
+  // 缩略图地址每个文件只建一次，移除或关闭表单时释放
   $('#queue').replaceChildren(...uploads.files.map((entry) => {
-    entry.bar = el('progress', { max: 100, value: 0, 'aria-label': entry.file.name + ' 上传进度' });
-    entry.status = el('span', { className: 'subtle' }, '等待上传');
-    return el('li', {}, el('span', { className: 'queue-file' }, el('strong', {}, entry.file.name),
-      el('small', {}, formatSize(entry.file.size))), entry.bar, entry.status,
-      button('×', () => { uploads.files = uploads.files.filter((value) => value !== entry); renderUploadQueue(); },
-        'button compact queue-remove', '移除 ' + entry.file.name));
+    const image = fileType(entry.file).startsWith('image/');
+    if (image && !entry.preview) entry.preview = URL.createObjectURL(entry.file);
+    entry.fill = el('span', { className: 'queue-fill' });
+    entry.bar = el('span', { className: 'queue-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': entry.file.name + ' 上传进度' }, entry.fill);
+    entry.status = el('span', { className: 'queue-status' }, '等待上传');
+    entry.row = el('li', { className: 'queue-row' },
+      el('span', { className: 'queue-thumb' + (image ? '' : ' is-video') }, image ? el('img', { src: entry.preview, alt: '' }) : null),
+      el('span', { className: 'queue-main' },
+        el('span', { className: 'queue-line' }, el('strong', { className: 'queue-name', title: entry.file.name }, entry.file.name), entry.status),
+        entry.bar,
+        el('small', {}, formatSize(entry.file.size))),
+      button('×', () => {
+        if (entry.preview) URL.revokeObjectURL(entry.preview);
+        uploads.files = uploads.files.filter((value) => value !== entry);
+        renderUploadQueue();
+      }, 'queue-remove', '移除 ' + entry.file.name));
+    return entry.row;
   }));
+  renderQueueSummary();
+}
+
+function addUploadFiles(list) {
+  if (locked()) return;
+  const files = Array.from(list).filter((file) => fileType(file) !== 'application/octet-stream');
+  if (!files.length) return;
+  uploads.files.push(...files.map((file) => ({ file })));
+  $('#drop-zone').classList.remove('has-error');
+  $('#drop-error').hidden = true;
+  renderUploadQueue();
 }
 
 function openUpload() {
   if (!state.projects.length) return editProject();
-  Object.assign(uploads, { files: [], links: [], tags: [...state.filters.values()], busy: false, finished: false });
-  projectSelect.replaceChildren(...state.projects.map((project) => el('option', { value: project.id }, project.name)));
-  projectSelect.value = state.project || state.projects[0].id;
+  Object.assign(uploads, { project: state.project || state.projects[0].id, files: [], links: [], tags: [...state.filters.values()], busy: false, finished: false });
   $('#files').value = '';
+  $('#files').disabled = false;
   $('#upload-submit').textContent = '开始上传';
+  $('#upload-submit').classList.remove('is-busy');
   $('#upload-status').textContent = '';
+  $('#drop-zone').classList.remove('has-error');
+  $('#drop-error').hidden = true;
   $('#upload-form').classList.remove('upload-locked');
-  for (const control of [projectSelect, $('#files'), $('#upload-submit')]) control.disabled = false;
+  $('#upload-submit').disabled = false;
+  renderUploadProjects();
   renderUploadQueue();
   uploadDialog.showModal();
-  void loadUploadGroups(projectSelect.value);
+  void loadUploadGroups(uploads.project);
 }
 
 $('#upload-form').addEventListener('submit', async (event) => {
@@ -518,44 +590,59 @@ $('#upload-form').addEventListener('submit', async (event) => {
   if (uploads.busy) return;
   if (uploads.finished) return uploadDialog.close();
   if (!uploads.files.length) {
-    $('#upload-status').textContent = '请选择要上传的视频或图片';
+    $('#drop-zone').classList.add('has-error');
+    $('#drop-error').hidden = false;
     $('#files').focus();
     return;
   }
   uploads.busy = true;
   $('#upload-form').classList.add('upload-locked');
   $('#upload-submit').textContent = '上传中…';
-  for (const control of [projectSelect, $('#files'), $('#upload-submit'), $('#pick-upload'), $('[data-close]', uploadDialog)]) control.disabled = true;
+  $('#upload-submit').classList.add('is-busy');
+  for (const control of [$('#files'), $('#upload-submit'), $('#pick-upload'), $('[data-close]', uploadDialog)]) control.disabled = true;
+  renderUploadProjects();
   const entries = uploads.files.map((entry) => ({
     file: entry.file,
     update: (text, progress, failed) => {
       entry.status.textContent = text;
       entry.status.classList.toggle('error', Boolean(failed));
-      if (progress !== undefined) entry.bar.value = progress;
+      entry.row.classList.toggle('is-failed', Boolean(failed));
+      if (progress !== undefined) {
+        entry.fill.style.width = progress + '%';
+        entry.bar.setAttribute('aria-valuenow', String(progress));
+      }
+      if (progress === 100 && text.endsWith(' · 已完成')) {
+        entry.done = true;
+        entry.row.classList.add('is-done');
+        renderQueueSummary();
+      }
       if (progress === 100 && text.endsWith(' · 已完成')) state.fresh.add(text.split(' · ')[0]);
     },
   }));
   try {
-    const { completed, failed } = await uploadFiles(projectSelect.value, entries, {
+    const { completed, failed } = await uploadFiles(uploads.project, entries, {
       tagIds: uploads.tags, linkIds: uploads.links.map(({ id }) => id),
     });
     uploads.finished = true;
     $('#upload-submit').textContent = '完成';
+    $('#upload-submit').classList.remove('is-busy');
     $('#upload-status').textContent = '已完成 ' + completed + ' 个文件' + (failed ? '，失败 ' + failed + ' 个' : '');
     if (completed) {
       state.type = '';
       state.sort = 'new';
       $('#search').value = '';
       await refreshSummary();
-      await chooseProject(projectSelect.value);
+      await chooseProject(uploads.project);
     }
   } catch (error) {
     $('#upload-status').textContent = error.message;
     $('#upload-submit').textContent = uploads.finished ? '完成' : '开始上传';
+    $('#upload-submit').classList.remove('is-busy');
     if (!uploads.finished) $('#upload-form').classList.remove('upload-locked');
-    for (const control of [projectSelect, $('#files'), $('#pick-upload')]) control.disabled = uploads.finished;
+    for (const control of [$('#files'), $('#pick-upload')]) control.disabled = uploads.finished;
   } finally {
     uploads.busy = false;
+    renderUploadProjects();
     $('#upload-submit').disabled = false;
     $('[data-close]', uploadDialog).disabled = false;
   }
@@ -579,6 +666,9 @@ for (const dialog of [manageDialog, uploadDialog, detailDialog, pickerDialog]) {
   $('[data-close]', dialog).addEventListener('click', () => dialog.close());
 }
 uploadDialog.addEventListener('cancel', (event) => { if (uploads.busy) event.preventDefault(); });
+uploadDialog.addEventListener('close', () => {
+  for (const entry of uploads.files) if (entry.preview) URL.revokeObjectURL(entry.preview);
+});
 detailDialog.addEventListener('close', () => {
   if (detailDialog.open) return;
   detail = undefined;
@@ -603,20 +693,26 @@ for (const view of ['grid', 'list']) {
   });
 }
 $('#new-project').addEventListener('click', () => editProject());
-$('#rename-project').addEventListener('click', () => editProject(projectOf(state.project)));
 $('#open-upload').addEventListener('click', openUpload);
 $('#empty-upload').addEventListener('click', openUpload);
 $('#files').addEventListener('change', (event) => {
-  uploads.files.push(...Array.from(event.target.files, (file) => ({ file })));
+  addUploadFiles(event.target.files);
   event.target.value = '';
-  renderUploadQueue();
 });
-projectSelect.addEventListener('change', () => {
-  uploads.tags = [];
-  uploads.links = [];
-  void loadUploadGroups(projectSelect.value);
+const dropZone = $('#drop-zone');
+for (const name of ['dragenter', 'dragover']) {
+  dropZone.addEventListener(name, (event) => {
+    event.preventDefault();
+    if (!locked()) dropZone.classList.add('is-over');
+  });
+}
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('is-over'));
+dropZone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  dropZone.classList.remove('is-over');
+  addUploadFiles(event.dataTransfer.files);
 });
-$('#pick-upload').addEventListener('click', () => void openPicker(projectSelect.value, uploads.links, (items) => {
+$('#pick-upload').addEventListener('click', () => void openPicker(uploads.project, uploads.links, (items) => {
   uploads.links = items;
   renderUploadSelection();
 }));
