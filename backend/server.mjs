@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { promisify } from 'node:util';
 import { defaultUploadMaxBytes, uploadInactivityMs } from './file-storage.mjs';
 import { HttpError } from './http-error.mjs';
-import { createMaterials, materialCategories } from './materials.mjs';
+import { createMaterials } from './materials.mjs';
 
 const deriveKey = promisify(scrypt);
 const sessionLifetime = 12 * 60 * 60;
@@ -19,12 +19,17 @@ const frontend = new URL('../frontend/', import.meta.url);
 const assets = new Map([
   ['/login.css', ['login.css', 'text/css; charset=utf-8']],
   ['/auth.js', ['auth.js', 'text/javascript; charset=utf-8']],
-  ['/upload.css', ['upload.css', 'text/css; charset=utf-8']],
-  ['/upload.js', ['upload.js', 'text/javascript; charset=utf-8']],
+  ['/pool.css', ['pool.css', 'text/css; charset=utf-8']],
+  ['/pool.js', ['pool.js', 'text/javascript; charset=utf-8']],
+  ['/home.js', ['home.js', 'text/javascript; charset=utf-8']],
+  ['/library-ui.js', ['library-ui.js', 'text/javascript; charset=utf-8']],
+  ['/batch.js', ['batch.js', 'text/javascript; charset=utf-8']],
 ]);
 
-const materialsRoute = /^\/api\/projects\/([^/]+)\/([^/]+)(?:\/(stats|upload-batches))?$/;
-const downloadRoute = /^\/api\/([^/]+)\/([^/]+)\/download$/;
+const projectRoute = /^\/api\/projects\/([^/]+)(?:\/(tags|tag-groups|materials)(?:\/(upload-batches))?)?$/;
+const materialRoute = /^\/api\/materials\/([^/]+)\/(tags|links|preview|thumbnail|download)$/;
+const groupRoute = /^\/api\/tag-groups\/([^/]+)(\/tags)?$/;
+const tagRoute = /^\/api\/tags\/([^/]+)$/;
 const uploadBatchRoute = /^\/api\/upload-batches\/([0-9a-f-]{36})$/;
 const uploadJobRoute = /^\/api\/upload-jobs\/([0-9a-f-]{36})\/file$/;
 
@@ -84,9 +89,9 @@ async function readCredentials(request) {
 }
 
 export function createApp({
-  account, phrase, origin, now = Date.now, dataDir = 'data', uploadMaxBytes = defaultUploadMaxBytes, uploadScheduling,
+  account, phrase, origin, now = Date.now, dataDir = 'data', uploadMaxBytes = defaultUploadMaxBytes, uploadScheduling, ffmpeg,
 }) {
-  const materials = createMaterials({ dataDir, maxBytes: uploadMaxBytes, now, uploadScheduling });
+  const materials = createMaterials({ dataDir, maxBytes: uploadMaxBytes, now, uploadScheduling, ffmpeg });
   const secure = new URL(origin).protocol === 'https:';
   const cookieName = secure ? '__Host-ads_video_session' : 'ads_video_session';
   const salt = randomBytes(32);
@@ -168,12 +173,13 @@ export function createApp({
 
   async function handle(request, response) {
     const { pathname, searchParams } = new URL(request.url, origin);
-    const [, projectId, path, action] = materialsRoute.exec(pathname) ?? [];
-    const [, downloadPath, materialId] = downloadRoute.exec(pathname) ?? [];
+    const [, projectId, projectAction, uploadBatch] = projectRoute.exec(pathname) ?? [];
+    const [, materialId, materialAction] = materialRoute.exec(pathname) ?? [];
+    const [, groupId, groupTags] = groupRoute.exec(pathname) ?? [];
+    const tagId = tagRoute.exec(pathname)?.[1];
     const batchId = uploadBatchRoute.exec(pathname)?.[1];
     const jobId = uploadJobRoute.exec(pathname)?.[1];
-    const category = materialCategories.get(path);
-    const downloadCategory = materialCategories.get(downloadPath);
+    const method = request.method;
     const id = sessionId(request);
     const authenticated = hasSession(id);
 
@@ -188,20 +194,70 @@ export function createApp({
       return;
     }
 
-    if ((request.method === 'POST' && category && action !== 'stats') || (request.method === 'PUT' && jobId)) {
+    const projectsPath = pathname === '/api/projects';
+    const listPath = pathname === '/api/materials';
+    const statsPath = pathname === '/api/stats';
+    if (projectsPath || listPath || statsPath || projectId || materialId || groupId || tagId || batchId || jobId) {
       if (!authenticated) throw new HttpError(401, 'UNAUTHENTICATED', '请先登录');
-      if (request.headers.origin !== origin) {
+      const read = method === 'GET' || method === 'HEAD';
+      if (!read && request.headers.origin !== origin) {
         throw new HttpError(403, 'ORIGIN_NOT_ALLOWED', '请求来源不受允许');
       }
-      if (action === 'upload-batches') {
-        const body = await readJsonBody(request, 192 * 1024, '请使用 JSON 提交上传批次');
-        return json(response, 201, await materials.createBatch(projectId, category, body?.files, user.id));
+      const catalog = await materials.catalog();
+      const body = async (limit = maxBodySize) => {
+        const value = await readJsonBody(request, limit, '请使用 JSON 提交请求');
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+          throw new HttpError(400, 'INVALID_JSON', '请求格式不正确');
+        }
+        return value;
+      };
+
+      if (method === 'GET') {
+        if (projectsPath) return json(response, 200, { projects: catalog.projects() });
+        if (listPath) return json(response, 200, { materials: catalog.list(searchParams) });
+        if (statsPath) return json(response, 200, catalog.stats(searchParams.getAll('month')));
+        if (batchId) return json(response, 200, await materials.batch(batchId, user.id));
+        if (projectAction === 'tags' && !uploadBatch) return json(response, 200, { groups: catalog.tagsFor(projectId) });
+        if (materialAction === 'links') return json(response, 200, { materials: catalog.links(materialId) });
+        if (materialAction === 'download') return materials.download(response, materialId, user.id);
       }
-      request.setTimeout(uploadInactivityMs);
-      const record = jobId
-        ? await materials.uploadJob(request, response, jobId, user.id)
-        : await materials.upload(request, response, projectId, category, searchParams.getAll('filename'), user.id);
-      return json(response, 201, record);
+
+      if (read && (materialAction === 'preview' || materialAction === 'thumbnail')) {
+        return materials.readMedia(request, response, materialId, materialAction);
+      }
+
+      if (method === 'POST') {
+        if (projectsPath) return json(response, 201, catalog.createProject(await body(), user.id));
+        if (projectAction === 'tag-groups' && !uploadBatch) {
+          return json(response, 201, catalog.createGroup(projectId, await body(), user.id));
+        }
+        if (groupTags) return json(response, 201, catalog.createTag(groupId, await body(), user.id));
+        if (projectAction === 'materials') {
+          if (uploadBatch) {
+            const { files, tagIds, linkIds } = await body(192 * 1024);
+            return json(response, 201, await materials.createBatch(projectId, files, user.id, { tagIds, linkIds }));
+          }
+          request.setTimeout(uploadInactivityMs);
+          return json(response, 201, await materials.upload(request, response, projectId, searchParams, user.id));
+        }
+      }
+
+      if (method === 'PATCH') {
+        if (projectId && !projectAction) return json(response, 200, catalog.renameProject(projectId, await body()));
+        if (groupId && !groupTags) return json(response, 200, catalog.renameGroup(groupId, await body(), user.id));
+        if (tagId) return json(response, 200, catalog.renameTag(tagId, await body(), user.id));
+      }
+
+      if (method === 'PUT') {
+        if (jobId) {
+          request.setTimeout(uploadInactivityMs);
+          return json(response, 201, await materials.uploadJob(request, response, jobId, user.id));
+        }
+        if (materialAction === 'tags') return json(response, 200, catalog.updateTags(materialId, (await body()).tagIds));
+        if (materialAction === 'links') {
+          return json(response, 200, { materials: catalog.updateLinks(materialId, (await body()).materialIds, user.id) });
+        }
+      }
     }
 
     if (request.method === 'GET') {
@@ -215,18 +271,9 @@ export function createApp({
       if (pathname === '/login') {
         return authenticated ? redirect(response, '/') : sendFile(response, 'login.html');
       }
-      if (pathname === '/upload') {
-        return authenticated ? sendFile(response, 'upload.html') : redirect(response, '/login');
-      }
-      if (pathname === '/api/projects' || (category && action !== 'upload-batches') || downloadCategory || batchId) {
-        if (!authenticated) throw new HttpError(401, 'UNAUTHENTICATED', '请先登录');
-        if (batchId) return json(response, 200, await materials.batch(batchId, user.id));
-        if (action === 'stats') {
-          return json(response, 200, await materials.stats(projectId, category.kind, searchParams.getAll('month')));
-        }
-        if (category) return json(response, 200, { materials: await materials.list(projectId, category.kind) });
-        if (downloadCategory) return materials.download(response, downloadCategory.kind, materialId, user.id);
-        return json(response, 200, { projects: await materials.getProjects() });
+      if (pathname === '/upload') return redirect(response, '/pool');
+      if (pathname === '/pool') {
+        return authenticated ? sendFile(response, 'pool.html') : redirect(response, '/login');
       }
       const asset = assets.get(pathname);
       if (asset) return sendFile(response, ...asset);

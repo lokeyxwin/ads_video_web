@@ -227,7 +227,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 浏览器验收：从电脑打开目标服务器的 `/upload`，在三个分类分别上传适用的文件，看到进度和编号。刷新页面后按分类点击下载，对比电脑原件、服务端保存的文件和下载文件的 SHA-256。截图留档。
 
-## 第二版：项目、标签与统一素材接口（已确认，待实现）
+## 第二版：项目、标签与统一素材接口
 
 第一版把“原始素材 / 成片 / 封面”做成了三个固定分类、三套接口。各项目的业务不同，这三类并不通用。第二版改为“一个素材池 + 项目 + 标签”：
 
@@ -300,7 +300,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | PUT | `/api/materials/{materialId}/tags` | 修改素材标签。请求 `{ "tagIds": [...] }`，整体替换 |
 | GET | `/api/materials/{materialId}/links` | 关联素材列表，返回 `{ "materials": [...] }`，字段同统一列表，按上传时间从新到旧排序 |
 | PUT | `/api/materials/{materialId}/links` | 修改关联。请求 `{ "materialIds": [...] }`，整体替换这个素材的关联（对方素材的详情里同步可见） |
-| GET | `/api/materials/{materialId}/thumbnail` | 返回图片小图，按需生成并复用。小图暂不可用时显示占位 |
+| GET | `/api/materials/{materialId}/thumbnail` | 返回 JPEG 图片小图，按需生成并复用。小图暂不可用时显示占位 |
 | GET | `/api/materials/{materialId}/preview` | 图片返回可直接显示的原图。视频返回可按字节范围读取的播放流，点击播放时请求 |
 | GET | `/api/materials/{materialId}/download` | 下载，规则同第一版，下载文件名 `编号_标题.扩展名` |
 
@@ -572,3 +572,5 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 第二版补充：关联素材（同一项目内双向关联），新增 `material_links` 表、关联查询和修改接口，上传可带 `linkIds`。
 - 第二版定稿：支持手动贴标签和双向关联，按上传时间排序；自动派生和版本号暂缓。新增图片小图、原图预览和视频按需点播；视频首帧封面及素材时长后续实现。
 - 第二版切换：测试环境直接切到统一素材接口，同版停用三套分类接口，保留现有素材及编号。
+
+- 实现第二版素材池与统一接口，新增 `002-projects-tags.sql`。旧 `/upload` 跳转到 `/pool`，停用旧分类接口。图片缩略图使用 FFmpeg，视频预览支持范围读取和私有缓存重验证。

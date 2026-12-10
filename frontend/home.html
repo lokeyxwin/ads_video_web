@@ -3,21 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>广告素材库</title>
-  <link rel="stylesheet" href="/login.css">
+  <title>首页 · 广告素材库</title>
+  <link rel="stylesheet" href="/pool.css">
+  <script type="module" src="/home.js"></script>
   <script type="module" src="/auth.js"></script>
 </head>
 <body>
-  <main class="auth-shell">
-    <section class="auth-card" aria-labelledby="page-title">
-      <header class="auth-header">
-        <div class="brand"><span class="brand-mark" aria-hidden="true"></span>广告素材库</div>
-        <h1 id="page-title">已登录</h1>
-      </header>
-      <p><a href="/upload">上传与下载素材</a></p>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">▶</span>广告素材库</a>
+      <nav aria-label="主导航"><a href="/" aria-current="page">首页</a><a href="/pool">素材池</a></nav>
+      <button id="logout" class="button button-quiet" type="button">退出登录</button>
       <p id="auth-error" class="error" role="alert" hidden></p>
-      <button id="logout" class="primary-button" type="button">退出登录</button>
-    </section>
-  </main>
+    </aside>
+    <main class="workspace">
+      <header class="page-header"><h1>首页</h1></header>
+      <section id="projects" class="project-folders" aria-label="项目统计"></section>
+      <section class="calendar-panel" aria-labelledby="calendar-title">
+        <div class="section-header">
+          <h2 id="calendar-title">上传日历</h2>
+          <div class="toolbar"><button class="button compact" id="prev" aria-label="上个月" type="button">‹</button><button class="button compact" id="today" type="button">今天</button><button class="button compact" id="next" aria-label="下个月" type="button">›</button></div>
+        </div>
+        <p id="month" class="subtle" aria-live="polite"></p>
+        <p id="home-error" class="error" role="alert" hidden></p>
+        <div id="calendar" class="calendar"></div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
