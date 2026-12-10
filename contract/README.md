@@ -239,6 +239,14 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 关联素材：同一项目内的素材可以互相关联，关联是双向的。例如广告素材的成片关联它用到的原素材，超交&顶点的一个成片关联多个原素材，封面关联成片。
 
+版本依据（项目设置）：项目可以指定一个单选标签分组作为版本依据，一个项目最多一个。广告素材设为“语言”，其他项目不设。设了以后：
+
+- 一个基础素材关联的派生素材，按版本依据分组里的标签分开，同一标签内按关联的先后编号 v1、v2、v3…。例如原素材 `AD-0301` 关联了 3 个英语成片和 1 个西语成片，就是英语 v1、v2、v3 和西语 v1，加原素材共 5 个素材。
+- 哪个是派生：贴了版本依据分组标签的一方是派生；两边都贴了，后上传的一方是派生；两边都没贴，就是普通关联，没有版本号。
+- 版本号在关联时由后端定下，之后不变：删除关联、改标签都不重排。派生素材关联时还没贴版本标签的，等贴上时再编号。
+- 同一标签的版本数不设上限。
+- 没设版本依据的项目，关联只是普通关联。
+
 素材编号改为“项目前缀 + 流水号”（如 `AD-0321`），与标签无关。改项目名、改标签都不影响编号。
 
 页面：素材池是唯一的上传、下载入口，左侧导航只有“首页”“素材池”。设计见 `frontend/design/prototypes/Pool.dc.html` 和 `frontend/design/README.md`。
@@ -249,11 +257,11 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 | 表 | 字段 | 约束 |
 | --- | --- | --- |
-| `projects` | `id`、`name`、`prefix`、`color_from`、`color_to`、`sort_order`、`created_by`、`created_at` | `name` 唯一；`prefix` 唯一，2～4 个大写字母 |
+| `projects` | `id`、`name`、`prefix`、`color_from`、`color_to`、`version_group_id`（版本依据分组，可为空）、`sort_order`、`created_by`、`created_at` | `name` 唯一；`prefix` 唯一，2～4 个大写字母 |
 | `tag_groups` | `id`、`project_id`、`name`、`single`（1 单选 / 0 多选）、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一 |
 | `tags` | `id`、`project_id`、`group_id`、`name`、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一（跨分组也不重名）；`group_id` 必须属于同一项目 |
 | `material_tags` | `material_id`、`tag_id` | 主键为两者组合；标签必须和素材属于同一项目（由后端校验） |
-| `material_links` | `material_a`、`material_b`、`created_by`、`created_at` | 一对素材存一行，`material_a` 取两个 id 中较小的那个，主键为两者组合；不能关联自己；两个素材必须属于同一项目 |
+| `material_links` | `material_a`、`material_b`、`base_id`、`version`、`created_by`、`created_at` | 一对素材存一行，`material_a` 取两个 id 中较小的那个，主键为两者组合；不能关联自己；两个素材必须属于同一项目。有版本号时 `base_id` 为基础素材，`version` 为派生素材在该基础素材、该标签下的版本号；普通关联两者为空 |
 
 迁移时：
 
@@ -274,7 +282,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- | --- |
 | GET | `/api/projects` | 项目列表，按 `sort_order`。每项 `id`、`name`、`prefix`、`color` |
 | POST | `/api/projects` | 新建项目。请求 `{ "name", "prefix" }`，配色由后端从调色板依次分配。同时预置三个标签。返回 `201` 和新项目 |
-| PATCH | `/api/projects/{projectId}` | 改名。请求 `{ "name" }`。不接受改 `prefix` |
+| PATCH | `/api/projects/{projectId}` | 改名或设版本依据。请求 `{ "name" }` 或 `{ "versionGroupId" }`（单选分组 id，或 `null` 取消）。不接受改 `prefix` |
 
 **项目标签**
 
@@ -296,7 +304,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | POST | `/api/projects/{projectId}/materials/upload-batches` | 批量上传。请求 `{ "files": [...], "tagIds": [...], "linkIds": [...] }`，`files` 同第一版；`tagIds`、`linkIds` 可为空，会贴到 / 关联到这一批的每个文件上 |
 | POST | `/api/projects/{projectId}/materials?filename=<文件名>&tagIds=<id,id>` | 单个上传，规则同第一版 |
 | PUT | `/api/materials/{materialId}/tags` | 修改素材标签。请求 `{ "tagIds": [...] }`，整体替换 |
-| GET | `/api/materials/{materialId}/links` | 关联素材列表，返回 `{ "materials": [...] }`，字段同列表 |
+| GET | `/api/materials/{materialId}/links` | 关联素材列表，返回 `{ "materials": [...] }`，字段同列表，每项另带 `version`（`{ "tagName", "number" }`，没有版本号为 `null`）。有版本号的排前面，按标签、版本号排序 |
 | PUT | `/api/materials/{materialId}/links` | 修改关联。请求 `{ "materialIds": [...] }`，整体替换这个素材的关联（对方素材的详情里同步可见） |
 | GET | `/api/materials/{materialId}/download` | 下载，规则同第一版，下载文件名 `编号_标题.扩展名` |
 
@@ -310,7 +318,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | `keyword` | 匹配编号或标题 |
 | `sort` | `new`（默认，上传时间最新在前）或 `old` |
 
-列表每项在第一版字段之外增加 `linkCount`（关联素材数）、`mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name", "groupId" }]`），不再返回 `kind`。本版可不分页。
+列表每项在第一版字段之外增加 `version`（派生素材的版本，如 `{ "tagName": "英语", "number": 2 }`，没有为 `null`）、`linkCount`（关联素材数）、`mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name", "groupId" }]`），不再返回 `kind`。本版可不分页。
 
 贴标签的校验（上传带 `tagIds`、修改素材标签都适用）：标签必须属于素材所在项目；同一单选分组的标签只能有一个，否则返回 `400 TAG_GROUP_SINGLE`。
 
@@ -350,6 +358,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 400 | `TAG_GROUP_SINGLE` | 该分组只能选一个标签 |
 | 400 | `LINK_NOT_IN_PROJECT` | 只能关联同一项目的素材 |
 | 400 | `LINK_SELF` | 不能关联素材自己 |
+| 400 | `VERSION_GROUP_INVALID` | 版本依据只能是本项目的单选分组 |
 
 **第一版接口**：`raw-materials`、`cuts`、`covers` 三套接口和分类统计接口保留到前端切换完成，之后删除。
 
@@ -366,6 +375,7 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 新素材编号沿用该项目原始素材的计数，不重复、不跳号。
 - 列表：`projectId`、`type`、`tagIds`、`keyword` 各自和组合筛选正确（如“成片 + 英语”）；`tagIds` 不带 `projectId` 返回 `400`。
 - 修改素材标签：整体替换；跨项目标签返回 `400`。
+- 版本：广告素材设语言为版本依据；原素材依次关联 3 个英语成片和 1 个西语成片，得到英语 v1、v2、v3 和西语 v1；取消英语 v1 的关联后，再关联一个英语成片得到 v4（不重排）；派生素材后贴语言标签时补上版本号；没设版本依据的项目关联不产生版本号；把多选分组设为版本依据返回 `400`。
 - 关联素材：A 关联 B 后，B 的关联列表里有 A；整体替换会同时去掉旧关联；跨项目、关联自己返回 `400`；上传带 `linkIds` 时这一批每个文件都关联上。
 - 统计：每个项目的 `total` = `video` + `image`，与列表一致；按北京时间归日。
 
@@ -557,3 +567,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 第二版：去掉固定的“原始素材 / 成片 / 封面”分类，改为项目（一级标签，可新建、改名）+ 素材类型（视频 / 图片，自动判断）+ 项目标签（二级标签，各项目自定义，默认“素材 / 成片 / 封面”）。新增项目、标签、统一素材列表与上传、素材标签修改、首页统计接口和迁移要求。左侧导航只保留首页和素材池。
 - 第二版补充：项目标签按“标签分组”组织（单选 / 多选），新增分组表和分组接口；默认“类型”分组；列表按多个标签筛选；单选分组校验。
 - 第二版补充：关联素材（同一项目内双向关联），新增 `material_links` 表、关联查询和修改接口，上传可带 `linkIds`。
+- 第二版补充：项目“版本依据”设置。设了以后，派生素材按该分组标签、关联先后自动编号 v1、v2…，编号固定不重排；广告素材设为语言。

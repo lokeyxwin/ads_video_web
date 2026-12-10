@@ -127,6 +127,9 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </sc-if>
 <sc-if value="{{ gr.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ gr.openAdd }}" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 标签</button></sc-if>
 <span style="font-size: 11px; color: #9A98AE">{{ gr.mode }}</span>
+<!-- 版本依据（项目设置，只有单选分组可设，一个项目最多一个）：设了以后，同一素材关联的派生素材按该分组的标签分组，同一标签内按关联先后自动编号 v1、v2、v3…
+  编号在关联时定下，之后不变（删除或改标签也不重排）。广告素材设为“语言”；其他项目不设，关联只是普通关联 -->
+<sc-if value="{{ gr.canVer }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ gr.toggleVer }}" aria-pressed="{{ gr.verOn }}" style="{{ gr.verStyle }}">版本依据</button></sc-if>
 </div>
 </sc-for>
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -246,7 +249,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </sc-for>
 </div>
-<!-- 关联素材：把同一项目里相关的素材连起来（例如成片关联它用到的原素材、封面关联成片）。关联是双向的：A 关联 B，B 的详情里也能看到 A
+<!-- 关联素材（排序：有版本号的按版本依据的标签、再按 v1、v2… 排在前面，其余按上传时间）。派生素材显示“英语 v2”这样的版本标记
+  把同一项目里相关的素材连起来（例如成片关联它用到的原素材、封面关联成片）。关联是双向的：A 关联 B，B 的详情里也能看到 A
   只能关联同一项目的素材；点某一条打开它的详情；× 取消关联；“选择关联素材”打开选择窗口（需后端：查询、新增、取消关联接口） -->
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -261,6 +265,7 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <span style="{{ lk.mini }}"></span>
 <span style="font-size: 12px; font-weight: 700; color: #6A5BFF; flex: none">{{ lk.code }}</span>
 <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ lk.title }}</span>
+<sc-if value="{{ lk.hasVer }}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #6A5BFF, #B07CFF); color: #FFFFFF">{{ lk.ver }}</span></sc-if>
 <span style="font-size: 11px; color: #5C5A72; flex: none">{{ lk.tagText }}</span>
 </button>
 <button type="button" onClick="{{ lk.remove }}" aria-label="{{ lk.removeAria }}" title="取消关联" style="width: 28px; height: 28px; flex: none; border-radius: 8px; border: 0; background: rgba(40,36,90,0.05); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5C5A72" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -408,6 +413,8 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 // - 项目标签 = 二级标签：每个项目自己维护，按“分组”组织（分组分单选 / 多选）。新项目默认“类型”分组（单选：素材 / 成片 / 封面）
 //   例：广告素材另有“语言”分组（单选：中文 / 英语 / 西语 / 日语）。由人在上传或详情里标记
 // - 关联素材：同一项目内的素材可以互相关联（双向），例如成片关联原素材、封面关联成片。存在 links（成对的素材 id）里
+// - 版本依据：项目可指定一个单选分组（广告素材 = 语言）。同一基础素材关联的派生素材，同一标签内按关联先后编号 v1、v2…，编号关联时定下不再变
+//   links 每项 [基础素材 id, 派生素材 id, 版本号]；没有版本号的关联只是普通关联
 // - 编号：项目前缀 + 流水号（如 AD-0321），与标签无关；改项目名、改标签都不影响编号
 const PALETTE = [['#B8C6FF', '#8FB0FF'], ['#D2BEFF', '#F0B2DC'], ['#FFD0A6', '#F6A8A0'], ['#E2F09C', '#A6DFB6'], ['#9DEBFF', '#B9A6FF'], ['#A4E8D6', '#8FCBF2'], ['#FFC7E0', '#C9B8FF']];
 const DEFAULT_TAGS = ['素材', '成片', '封面'];
@@ -429,7 +436,7 @@ class Component extends DCLogic {
     const AD = projects[0].id;
     groupsBy[AD] = groupsBy[AD].concat({ id: AD + '_g1', name: '语言', single: true });
     tagsBy[AD] = tagsBy[AD].concat(['中文', '英语', '西语', '日语'].map((n, i) => ({ id: AD + '_l' + i, name: n, group: AD + '_g1' })));
-    const adLang = { 0: 0, 5: 1, 10: 2 };
+    const adLang = { 5: 1, 10: 2 };
     // 示例素材：[标题, 时长, 日期, 时间, 上传人, 原始文件名, 大小, 标签序号, 封面配色]
     const rows = [
       ['保温杯 · 办公桌场景', '0:18', '2026-12-08', '14:22', 'LM', '保温杯-办公桌.mp4', '96 MB', [0], ['#40362A', '#8C7A5E', '#F1E4CC']],
@@ -456,9 +463,21 @@ class Component extends DCLogic {
       return { id: 'mat_' + i, proj: p.id, code: p.prefix + '-' + String(seqBy[p.id]).padStart(4, '0'), title: r[0], dur: r[1], date: r[2], time: r[3], by: r[4], name: r[5], size: r[6], tags, c: r[8], isNew: false };
     });
     // 示例关联：同一项目的前两个素材互相关联
-    const links = [['mat_0', 'mat_5'], ['mat_0', 'mat_10'], ['mat_1', 'mat_6']];
+    // 示例：广告素材的原素材“保温杯 · 办公桌场景”派生出 3 个英语版本和 1 个西语版本
+    const extra = [
+      ['保温杯 · 英语 第 1 版', '0:18', '2026-12-08', '15:02', 'QW', 'thermos_EN_1.mp4', '86 MB', 'l1'],
+      ['保温杯 · 英语 第 2 版', '0:18', '2026-12-08', '16:40', 'QW', 'thermos_EN_2.mp4', '88 MB', 'l1'],
+      ['保温杯 · 西语 第 1 版', '0:19', '2026-12-08', '17:15', 'ZY', 'thermos_ES_1.mp4', '90 MB', 'l2'],
+      ['保温杯 · 英语 第 3 版', '0:17', '2026-12-09', '10:20', 'LM', 'thermos_EN_3.mp4', '84 MB', 'l1']
+    ].map((r, k) => {
+      seqBy[AD] += 1;
+      return { id: 'mat_x' + k, proj: AD, code: 'AD-' + String(seqBy[AD]).padStart(4, '0'), title: r[0], dur: r[1], date: r[2], time: r[3], by: r[4], name: r[5], size: r[6], tags: [AD + '_t1', AD + '_' + r[7]], c: ['#3A3428', '#9A8460', '#F4E6CC'], isNew: false };
+    });
+    items.push(...extra);
+    const links = [['mat_0', 'mat_x0', 1], ['mat_0', 'mat_x1', 2], ['mat_0', 'mat_x2', 1], ['mat_0', 'mat_x3', 3], ['mat_1', 'mat_6']];
     this.state = {
       projects, tagsBy, groupsBy, items, seqBy, links,
+      versionBy: { [AD]: AD + '_g1' },
       picker: null, pkSel: [], pkQ: '', upLinks: [],
       // 设计稿默认展示“广告素材”，方便看到标签分组；实际页面默认“全部”
       proj: projects[0].id, tagF: {}, ftype: 'all', view: 'grid', sortNew: true,
@@ -470,6 +489,24 @@ class Component extends DCLogic {
     };
   }
   componentWillUnmount() { clearInterval(this._timer); clearTimeout(this._load); }
+  // 给还没有版本号的关联补上版本号（已有的不动）。基础 / 派生：贴了版本依据分组标签的一方是派生；两边都贴了，后上传的是派生
+  withVersions(links, items, versionBy, tagsBy) {
+    const byId = {}; items.forEach((x) => { byId[x.id] = x; });
+    const verTag = (x) => { const g = versionBy[x.proj]; if (!g) return null; const t = (tagsBy[x.proj] || []).find((o) => o.group === g && x.tags.includes(o.id)); return t ? t.id : null; };
+    const out = links.map((l) => l.slice());
+    out.forEach((l) => {
+      if (l[2]) return;
+      const a = byId[l[0]], b = byId[l[1]];
+      if (!a || !b) return;
+      const ta = verTag(a), tb = verTag(b);
+      if (!ta && !tb) return;
+      let base = a, der = b, tag = tb;
+      if ((ta && !tb) || (ta && tb && (a.date + a.time) > (b.date + b.time))) { base = b; der = a; tag = ta; }
+      const max = out.filter((o) => o[2] && o[0] === base.id && verTag(byId[o[1]] || { proj: '', tags: [] }) === tag).reduce((m, o) => Math.max(m, o[2]), 0);
+      l[0] = base.id; l[1] = der.id; l[2] = max + 1;
+    });
+    return out;
+  }
   // 新建标签：同一项目内不能重名（跨分组也不行）
   addTagTo(projId, groupId, name) {
     const n = (name || '').trim();
@@ -485,6 +522,7 @@ class Component extends DCLogic {
     const dotOf = (id, size) => 'display: inline-block; flex: none; width: ' + size + 'px; height: ' + size + 'px; border-radius: 4px; background: linear-gradient(140deg, ' + projOf(id).g[0] + ', ' + projOf(id).g[1] + ')';
     const tagName = (pid, tid) => ((s.tagsBy[pid] || []).find((t) => t.id === tid) || {}).name;
     const isImg = (x) => /\.(jpe?g|png|webp)$/i.test(x.name);
+    const verOf = (id) => { const l = s.links.find((o) => o[1] === id && o[2]); return l ? l[2] : 0; };
     const linkedOf = (id) => s.links.filter((l) => l[0] === id || l[1] === id).map((l) => (l[0] === id ? l[1] : l[0]));
     const tagTextOf = (x) => { const tl = s.tagsBy[x.proj] || []; return x.tags.map((t) => (tl.find((o) => o.id === t) || {}).name).filter(Boolean).join('、'); };
     const miniOf = (x, sz) => 'display: block; flex: none; width: ' + sz + 'px; height: ' + sz + 'px; border-radius: 8px; background: radial-gradient(ellipse 40% 30% at 50% 46%, ' + x.c[2] + ' 0 70%, transparent 72%), linear-gradient(170deg, ' + x.c[1] + ' 0%, ' + x.c[0] + ' 70%)';
@@ -533,6 +571,9 @@ class Component extends DCLogic {
       const sel = s.tagF[g.id] || 'all';
       return {
         name: g.name, mode: g.single ? '单选' : '多选',
+        canVer: g.single && !s.tagEdit, verOn: s.versionBy[s.proj] === g.id ? 'true' : 'false',
+        verStyle: 'height: 26px; padding: 0 10px; border-radius: 999px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; ' + (s.versionBy[s.proj] === g.id ? 'border: 0; color: #FFFFFF; background: linear-gradient(135deg, #6A5BFF, #B07CFF)' : 'border: 1px solid rgba(40,36,90,0.15); color: #5C5A72; background: transparent'),
+        toggleVer: () => { const t = this.state; const on = t.versionBy[t.proj] === g.id; const vb = Object.assign({}, t.versionBy, { [t.proj]: on ? null : g.id }); this.setState({ versionBy: vb, links: on ? t.links : this.withVersions(t.links, t.items, vb, t.tagsBy) }); },
         viewing: !s.tagEdit, editing: s.tagEdit,
         rename: (e) => {
           const n = e.target.value.trim(); const pid = this.state.proj; const gl = this.state.groupsBy[pid];
@@ -558,7 +599,8 @@ class Component extends DCLogic {
     const items = list.map((x) => {
       const gOrder = (s.groupsBy[x.proj] || []).map((g) => g.id);
       const tl = s.tagsBy[x.proj] || [];
-      const names = x.tags.map((t) => tl.find((o) => o.id === t)).filter(Boolean).sort((a, b) => gOrder.indexOf(a.group) - gOrder.indexOf(b.group)).map((o) => o.name);
+      const xv = verOf(x.id);
+      const names = x.tags.map((t) => tl.find((o) => o.id === t)).filter(Boolean).sort((a, b) => gOrder.indexOf(a.group) - gOrder.indexOf(b.group)).map((o) => o.name + (xv && o.group === s.versionBy[x.proj] ? ' v' + xv : ''));
       return {
         ...x, date: x.date.slice(5).replace('-', '/'), dur: isImg(x) ? '图片' : x.dur,
         projName: projOf(x.proj).name, projDot: dotOf(x.proj, 10),
@@ -629,7 +671,14 @@ class Component extends DCLogic {
         ],
         linkCount: linkedOf(cur.id).length,
         hasLinks: linkedOf(cur.id).length > 0,
-        links: linkedOf(cur.id).map((lid) => s.items.find((x) => x.id === lid)).filter(Boolean).map((x) => ({
+        links: linkedOf(cur.id).map((lid) => s.items.find((x) => x.id === lid)).filter(Boolean).map((x) => {
+          const l = s.links.find((o) => (o[0] === cur.id && o[1] === x.id) || (o[1] === cur.id && o[0] === x.id));
+          const vg = s.versionBy[x.proj];
+          const der = l && l[2] ? (l[1] === x.id ? x : cur) : null;
+          const vt = der ? (s.tagsBy[x.proj] || []).find((o) => o.group === vg && der.tags.includes(o.id)) : null;
+          return { x, ver: l && l[2] ? (vt ? vt.name + ' ' : '') + 'v' + l[2] : '', key: l && l[2] ? '0' + (vt ? vt.name : '') + String(l[2]).padStart(3, '0') : '1' + x.date + x.time };
+        }).sort((a, b) => (a.key > b.key ? 1 : -1)).map(({ x, ver }) => ({
+          ver, hasVer: !!ver,
           code: x.code, title: x.title, tagText: tagTextOf(x), mini: miniOf(x, 34), aria: '查看 ' + x.title, removeAria: '取消关联 ' + x.code,
           open: () => this.setState({ detail: x.id, playState: 'idle' }),
           remove: () => this.setState({ links: this.state.links.filter((l) => !((l[0] === cur.id && l[1] === x.id) || (l[1] === cur.id && l[0] === x.id))) })
@@ -639,7 +688,7 @@ class Component extends DCLogic {
           name: g.name,
           tags: (s.tagsBy[cur.proj] || []).filter((t) => t.group === g.id).map((t) => {
             const on = cur.tags.includes(t.id);
-            return { name: t.name, on: on ? 'true' : 'false', style: chip(on), pick: () => this.setState({ items: this.state.items.map((x) => (x.id === cur.id ? { ...x, tags: toggleTag(x.proj, x.tags, t.id) } : x)) }) };
+            return { name: t.name, on: on ? 'true' : 'false', style: chip(on), pick: () => { const its = this.state.items.map((x) => (x.id === cur.id ? { ...x, tags: toggleTag(x.proj, x.tags, t.id) } : x)); this.setState({ items: its, links: this.withVersions(this.state.links, its, this.state.versionBy, this.state.tagsBy) }); } };
           })
         }))
       };
@@ -690,7 +739,9 @@ class Component extends DCLogic {
       const t = this.state;
       if (t.picker === 'detail' && cur) {
         const keep = t.links.filter((l) => l[0] !== cur.id && l[1] !== cur.id);
-        this.setState({ links: keep.concat(t.pkSel.map((id) => [cur.id, id])), picker: null });
+        const old = t.links.filter((l) => (l[0] === cur.id || l[1] === cur.id) && t.pkSel.includes(l[0] === cur.id ? l[1] : l[0]));
+        const added = t.pkSel.filter((id) => !old.some((l) => l[0] === id || l[1] === id)).map((id) => [cur.id, id]);
+        this.setState({ links: this.withVersions(keep.concat(old, added), t.items, t.versionBy, t.tagsBy), picker: null });
       } else {
         this.setState({ upLinks: t.pkSel.slice(), picker: null });
       }
@@ -802,7 +853,7 @@ class Component extends DCLogic {
             }));
             const newLinks = [];
             added.forEach((a) => t.upLinks.forEach((lid) => newLinks.push([a.id, lid])));
-            this.setState({ links: t.links.concat(newLinks), queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
+            this.setState({ links: this.withVersions(t.links.concat(newLinks), added.concat(t.items), t.versionBy, t.tagsBy), queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
           }
