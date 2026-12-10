@@ -4,7 +4,6 @@ import { incompleteUpload } from './file-storage.mjs';
 import { HttpError } from './http-error.mjs';
 import { transaction } from './material-db.mjs';
 
-const concurrentUploads = 2;
 const queuedLifetime = 120_000;
 const readyLifetime = 20_000;
 const jobColumns = `
@@ -14,7 +13,24 @@ const jobColumns = `
   materials.code AS materialCode
 `;
 
-export function createUploadQueue(db, now) {
+export function validateUploadScheduling({
+  concurrency = 3,
+  largeConcurrency = 1,
+  largeFileBytes = 128 * 1024 ** 2,
+} = {}) {
+  if (!Number.isInteger(concurrency) || concurrency < 2 || concurrency > 8) {
+    throw new RangeError('ADS_VIDEO_WEB_UPLOAD_CONCURRENCY 必须是 2 到 8 的整数');
+  }
+  if (!Number.isInteger(largeConcurrency) || largeConcurrency < 1 || largeConcurrency >= concurrency) {
+    throw new RangeError('ADS_VIDEO_WEB_UPLOAD_LARGE_CONCURRENCY 必须是大于零且小于总并发数的整数');
+  }
+  if (!Number.isSafeInteger(largeFileBytes) || largeFileBytes < 1) {
+    throw new RangeError('大文件分界值必须是大于零的整数字节数');
+  }
+  return { concurrency, largeConcurrency, largeFileBytes };
+}
+
+export function createUploadQueue(db, now, { concurrency, largeConcurrency, largeFileBytes }) {
   const timestamp = () => new Date(now()).toISOString();
   const insert = db.prepare(`
     INSERT INTO upload_jobs (id, batch_id, project_id, kind, filename, size, mime_type, uploaded_by,
@@ -28,8 +44,30 @@ export function createUploadQueue(db, now) {
     SELECT ${jobColumns} FROM upload_jobs LEFT JOIN materials ON materials.id = upload_jobs.material_id
     WHERE batch_id = ? AND upload_jobs.uploaded_by = ? ORDER BY upload_jobs.rowid
   `);
-  const next = db.prepare('SELECT id FROM upload_jobs WHERE status = ? ORDER BY rowid LIMIT ?');
-  const active = db.prepare("SELECT count(*) AS total FROM upload_jobs WHERE status IN ('ready', 'uploading')");
+  const next = db.prepare(`
+    WITH candidates AS (
+      SELECT batch_id, MIN(rowid) AS first_job
+      FROM upload_jobs
+      WHERE status = 'queued' AND (? OR size < ?)
+      GROUP BY batch_id
+    )
+    SELECT job.id, job.size FROM candidates
+    JOIN upload_jobs AS job ON job.rowid = candidates.first_job
+    LEFT JOIN upload_jobs AS assigned ON assigned.batch_id = candidates.batch_id
+      AND (assigned.status = 'ready' OR assigned.started_at IS NOT NULL)
+    GROUP BY job.rowid
+    ORDER BY COUNT(*) FILTER (WHERE assigned.status IN ('ready', 'uploading')),
+      COALESCE(MAX(CASE
+        WHEN assigned.status = 'ready' THEN assigned.expires_at - ?
+        ELSE unixepoch(COALESCE(assigned.finished_at, assigned.started_at), 'subsec') * 1000
+      END), unixepoch(job.queued_at, 'subsec') * 1000),
+      job.rowid
+    LIMIT 1
+  `);
+  const active = db.prepare(`
+    SELECT COUNT(*) AS total, COUNT(CASE WHEN size >= ? THEN 1 END) AS large
+    FROM upload_jobs WHERE status IN ('ready', 'uploading')
+  `);
   const markReady = db.prepare("UPDATE upload_jobs SET status = 'ready', expires_at = ? WHERE id = ?");
   const expire = db.prepare(`
     UPDATE upload_jobs SET status = 'failed', finished_at = ?, expires_at = NULL,
@@ -56,10 +94,16 @@ export function createUploadQueue(db, now) {
   `).run(timestamp());
 
   function advance() {
-    expire.run(timestamp(), now());
-    const free = concurrentUploads - active.get().total;
-    if (free <= 0) return;
-    for (const job of next.all('queued', free)) markReady.run(now() + readyLifetime, job.id);
+    const time = now();
+    expire.run(new Date(time).toISOString(), time);
+    const { total, large } = active.get(largeFileBytes);
+    let largeSlots = largeConcurrency - large;
+    for (let free = concurrency - total; free > 0; free -= 1) {
+      const job = next.get(largeSlots > 0 ? 1 : 0, largeFileBytes, readyLifetime);
+      if (!job) return;
+      markReady.run(time + readyLifetime, job.id);
+      if (job.size >= largeFileBytes) largeSlots -= 1;
+    }
   }
 
   function enqueue(projectId, kind, files, userId) {

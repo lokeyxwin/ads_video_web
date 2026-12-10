@@ -29,9 +29,9 @@ async function dataFolder(t) {
   return dataDir;
 }
 
-async function startApp(t, dataDir, uploadMaxBytes = 128, now = Date.now) {
+async function startApp(t, dataDir, uploadMaxBytes = 128, now = Date.now, uploadScheduling) {
   const [account, password] = [12, 24].map((size) => randomBytes(size).toString('hex'));
-  const server = createApp({ account, phrase: password, origin, dataDir, uploadMaxBytes, now });
+  const server = createApp({ account, phrase: password, origin, dataDir, uploadMaxBytes, now, uploadScheduling });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -346,28 +346,72 @@ test('SQLite 导入已有素材、保留编号且重启不会重复导入', asyn
   assert.equal(await readFile(legacyFile, 'utf8'), source);
 });
 
-test('批次先记录全部任务，由后端跨批次分配上传名额', async (t) => {
+test('批次先记录全部任务，跨批次轮流使用三个上传名额', async (t) => {
   const dataDir = await dataFolder(t);
   const { batch, get, putFile } = await startApp(t, dataDir);
-  const files = ['一.mp4', '二.mp4', '三.mp4', '四.txt'].map((filename) =>
+  const files = ['一.mp4', '二.mp4', '三.mp4', '四.mp4', '五.txt'].map((filename) =>
     ({ filename, size: video.length, mimeType: 'video/mp4' }));
   const response = await batch(files);
   assert.equal(response.status, 201);
   const first = await response.json();
-  assert.deepEqual(first.jobs.map(({ status }) => status), ['ready', 'ready', 'queued', 'failed']);
+  assert.deepEqual(first.jobs.map(({ status }) => status), ['ready', 'ready', 'ready', 'queued', 'failed']);
   const second = await (await batch([files[0]])).json();
   assert.equal(second.jobs[0].status, 'queued');
-  const [one, two, three] = first.jobs;
-  assert.equal((await putFile(three.id)).status, 409);
+  const [one, two, , four] = first.jobs;
+  assert.equal((await putFile(four.id)).status, 409);
   assert.equal((await get(`/api/upload-batches/${first.batchId}`, false)).status, 401);
   assert.equal((await uploaded(putFile(one.id))).code, 'AD-0001');
   assert.equal((await putFile(one.id)).status, 409);
-  assert.equal((await (await get(`/api/upload-batches/${first.batchId}`)).json()).jobs[2].status, 'ready');
-  assert.equal((await (await get(`/api/upload-batches/${second.batchId}`)).json()).jobs[0].status, 'queued');
-  assert.equal((await putFile(two.id, Buffer.alloc(video.length + 1))).status, 400);
+  assert.equal((await (await get(`/api/upload-batches/${first.batchId}`)).json()).jobs[3].status, 'queued');
   assert.equal((await (await get(`/api/upload-batches/${second.batchId}`)).json()).jobs[0].status, 'ready');
-  assert.equal((await uploaded(putFile(three.id))).code, 'AD-0002');
+  assert.equal((await putFile(two.id, Buffer.alloc(video.length + 1))).status, 400);
+  assert.equal((await (await get(`/api/upload-batches/${first.batchId}`)).json()).jobs[3].status, 'ready');
+  assert.equal((await uploaded(putFile(four.id))).code, 'AD-0002');
   assert.deepEqual(queryDb(dataDir, 'SELECT status, material_id IS NOT NULL AS registered FROM upload_jobs ORDER BY rowid'),
-    [{ status: 'completed', registered: 1 }, { status: 'failed', registered: 0 },
+    [{ status: 'completed', registered: 1 }, { status: 'failed', registered: 0 }, { status: 'ready', registered: 0 },
       { status: 'completed', registered: 1 }, { status: 'failed', registered: 0 }, { status: 'ready', registered: 0 }]);
+});
+
+test('大文件正在传输时小文件可以先完成，新批次也能获得大文件名额', async (t) => {
+  const dataDir = await dataFolder(t);
+  const large = Buffer.concat([video, Buffer.from([0])]);
+  const { base, cookie, batch, get, putFile, upload } = await startApp(t, dataDir, 128, Date.now, {
+    concurrency: 2,
+    largeConcurrency: 1,
+    largeFileBytes: large.length,
+  });
+  const newFile = (filename) => ({ filename, size: large.length, mimeType: 'video/mp4' });
+  const first = await (await batch([newFile('大文件甲.mp4'), newFile('大文件乙.mp4')])).json();
+  assert.deepEqual(first.jobs.map(({ status }) => status), ['ready', 'queued']);
+  const second = await (await batch([newFile('另一批.mp4')])).json();
+  assert.equal(second.jobs[0].status, 'queued');
+
+  const client = httpRequest(base + `/api/upload-jobs/${first.jobs[0].id}/file`, {
+    method: 'PUT', headers: {
+      Cookie: cookie, Origin: origin, 'Content-Type': 'video/mp4', 'Content-Length': large.length,
+    },
+  });
+  const completion = once(client, 'response');
+  void completion.catch(() => {});
+  client.write(video);
+  try {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (queryDb(dataDir, 'SELECT status FROM upload_jobs WHERE id = ?', first.jobs[0].id)[0].status === 'uploading') break;
+      await sleep(10);
+    }
+    assert.equal(queryDb(dataDir, 'SELECT status FROM upload_jobs WHERE id = ?', first.jobs[0].id)[0].status, 'uploading');
+    assert.equal((await uploaded(upload(ad, '单条小文件.mp4'))).code, 'AD-0001');
+    assert.equal((await putFile(second.jobs[0].id, large)).status, 409);
+    client.end(large.subarray(video.length));
+    const [response] = await completion;
+    response.resume();
+    await once(response, 'end');
+    assert.equal(response.statusCode, 201);
+  } finally {
+    client.destroy();
+  }
+
+  assert.equal((await (await get(`/api/upload-batches/${second.batchId}`)).json()).jobs[0].status, 'ready');
+  assert.equal((await uploaded(putFile(second.jobs[0].id, large))).code, 'AD-0003');
+  assert.equal((await (await get(`/api/upload-batches/${first.batchId}`)).json()).jobs[1].status, 'ready');
 });
