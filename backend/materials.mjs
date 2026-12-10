@@ -93,9 +93,9 @@ export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmp
       .run(id, userId, new Date(now()).toISOString(), record.size);
   }
 
-  async function readMedia(request, response, id, action) {
+  async function readMedia(request, response, id, action, format) {
     const record = (await catalog()).byId(id);
-    return media[action](request, response, record);
+    return media[action](request, response, record, format);
   }
 
   function selection(store, projectId, metadata = {}) {

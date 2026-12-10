@@ -23,7 +23,7 @@ function material(row) {
   const mediaType = row.mimeType.startsWith('image/') ? 'image' : 'video';
   return {
     ...row, mediaType, tags: JSON.parse(row.tags),
-    thumbnailUrl: mediaType === 'image' ? '/api/materials/' + row.id + '/thumbnail' : null,
+    thumbnailUrl: '/api/materials/' + row.id + '/thumbnail',
   };
 }
 

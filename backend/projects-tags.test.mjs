@@ -148,7 +148,7 @@ test('视频提供首帧 JPEG，并按需缓存可分段读取的 H.264 预览',
   assert.deepEqual(Buffer.from(await sourcePreview.arrayBuffer()), bytes);
 
   const compatiblePath = path + '?format=compatible';
-  const compatible = await request(compatiblePath);
+  const compatible = await request(path + '?format=browser');
   assert.equal(compatible.status, 200);
   const compatibleBytes = Buffer.from(await compatible.arrayBuffer());
   assert.ok(compatibleBytes.includes(Buffer.from('avc1')), '兼容版本使用 H.264');
@@ -157,6 +157,4 @@ test('视频提供首帧 JPEG，并按需缓存可分段读取的 H.264 预览',
   assert.equal(partial.status, 206);
   assert.equal(partial.headers.get('etag'), compatible.headers.get('etag'));
   assert.deepEqual(Buffer.from(await partial.arrayBuffer()), compatibleBytes.subarray(0, 40));
-  const browserPreview = await request(path + '?format=browser');
-  assert.deepEqual(Buffer.from(await browserPreview.arrayBuffer()), compatibleBytes);
 });

@@ -223,7 +223,7 @@ export function createApp({
       }
 
       if (read && (materialAction === 'preview' || materialAction === 'thumbnail')) {
-        return materials.readMedia(request, response, materialId, materialAction);
+        return materials.readMedia(request, response, materialId, materialAction, searchParams.get('format'));
       }
 
       if (method === 'POST') {
