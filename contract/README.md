@@ -233,7 +233,9 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- | --- |
 | 项目（一级标签） | 广告素材、超交&顶点、韩老师、订单流、tk外星人等。每个素材只属于一个项目，不会和其他项目关联。底层用唯一 `id` 识别，名称可以改；编号前缀建项目时定，之后不能改 | 用户在素材池新建、改名 |
 | 素材类型 | 视频 / 图片，所有项目通用 | 系统按文件格式自动判断，不能手动改 |
-| 项目标签（二级标签） | 每个项目自己的一套标签。新建项目时预置“素材”“成片”“封面”，可以改名、新建。一个素材可以贴多个标签，也可以不贴 | 用户在上传时或素材详情里标记 |
+| 项目标签（二级标签） | 每个项目自己的一套标签，按“标签分组”组织。分组分单选、多选：单选组里一个素材最多贴一个标签（如语言），多选组可贴多个。新建项目时预置“类型”分组（单选：素材、成片、封面）。分组和标签都可以新建、改名 | 用户在上传时或素材详情里标记 |
+
+例：广告素材有“类型”（素材 / 成片 / 封面）和“语言”（中文 / 英语 / 西语 / 日语）两个单选分组，可以筛出“成片 + 英语”。超交&顶点可以建一个多选分组“用途”（超交 / 顶点）。
 
 素材编号改为“项目前缀 + 流水号”（如 `AD-0321`），与标签无关。改项目名、改标签都不影响编号。
 
@@ -246,13 +248,14 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 表 | 字段 | 约束 |
 | --- | --- | --- |
 | `projects` | `id`、`name`、`prefix`、`color_from`、`color_to`、`sort_order`、`created_by`、`created_at` | `name` 唯一；`prefix` 唯一，2～4 个大写字母 |
-| `tags` | `id`、`project_id`、`name`、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一 |
+| `tag_groups` | `id`、`project_id`、`name`、`single`（1 单选 / 0 多选）、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一 |
+| `tags` | `id`、`project_id`、`group_id`、`name`、`sort_order`、`created_by`、`created_at` | 同一项目内 `name` 唯一（跨分组也不重名）；`group_id` 必须属于同一项目 |
 | `material_tags` | `material_id`、`tag_id` | 主键为两者组合；标签必须和素材属于同一项目（由后端校验） |
 
 迁移时：
 
 1. 把 `projects.json` 中现有的 5 个项目写入 `projects`，`id`、名称、前缀、配色保持不变。之后项目以数据库为准，`projects.json` 不再读取。
-2. 为每个项目建“素材”“成片”“封面”三个标签。
+2. 为每个项目建“类型”分组（单选），组内建“素材”“成片”“封面”三个标签。
 3. 已有素材按原来的 `kind`（`raw` / `cut` / `cover`）贴上对应标签。已有编号（含 `AD-P0012`、`AD-C0003` 这类）保持不变。
 4. `materials.kind` 保留为历史字段，新上传的素材一律写 `raw`。新编号沿用该项目原始素材的计数，接着往下编。
 
@@ -274,11 +277,13 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
-| GET | `/api/projects/{projectId}/tags` | 该项目的标签，每项 `id`、`name`、`count`（贴了该标签的素材数） |
-| POST | `/api/projects/{projectId}/tags` | 新建标签。请求 `{ "name" }`，返回 `201` |
-| PATCH | `/api/tags/{tagId}` | 改名。请求 `{ "name" }` |
+| GET | `/api/projects/{projectId}/tags` | 该项目的分组和标签：`{ "groups": [ { "id", "name", "single", "tags": [ { "id", "name", "count" } ] } ] }`，`count` 为贴了该标签的素材数 |
+| POST | `/api/projects/{projectId}/tag-groups` | 新建分组。请求 `{ "name", "single" }`，返回 `201` |
+| PATCH | `/api/tag-groups/{groupId}` | 分组改名。请求 `{ "name" }`。本版不允许改单选 / 多选 |
+| POST | `/api/tag-groups/{groupId}/tags` | 在分组里新建标签。请求 `{ "name" }`，返回 `201` |
+| PATCH | `/api/tags/{tagId}` | 标签改名。请求 `{ "name" }` |
 
-本版不做删除项目和删除标签。
+本版不做删除项目、分组和标签，也不做标签换组。
 
 **素材**
 
@@ -296,11 +301,13 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | --- | --- |
 | `projectId` | 不传为全部项目 |
 | `type` | `video` 或 `image` |
-| `tagId` | 只返回贴了该标签的素材；必须同时传 `projectId` |
+| `tagIds` | 逗号分隔，可传多个（每个分组最多一个），素材要同时贴有这些标签；必须同时传 `projectId` |
 | `keyword` | 匹配编号或标题 |
 | `sort` | `new`（默认，上传时间最新在前）或 `old` |
 
-列表每项在第一版字段之外增加 `mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name" }]`），不再返回 `kind`。本版可不分页。
+列表每项在第一版字段之外增加 `mediaType`（`video` / `image`）和 `tags`（`[{ "id", "name", "groupId" }]`），不再返回 `kind`。本版可不分页。
+
+贴标签的校验（上传带 `tagIds`、修改素材标签都适用）：标签必须属于素材所在项目；同一单选分组的标签只能有一个，否则返回 `400 TAG_GROUP_SINGLE`。
 
 允许的格式同第一版：MP4、MOV、JPG、PNG、WEBP，所有项目都一样。
 
@@ -332,6 +339,10 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 | 404 | `TAG_NOT_FOUND` | 标签不存在 |
 | 400 | `TAG_NOT_IN_PROJECT` | 标签不属于该项目 |
 | 400 | `TAG_FILTER_NEEDS_PROJECT` | 按标签筛选时必须指定项目 |
+| 400 | `TAG_GROUP_NAME_REQUIRED` | 请填写分组名称 |
+| 409 | `TAG_GROUP_NAME_TAKEN` | 本项目已有同名分组 |
+| 404 | `TAG_GROUP_NOT_FOUND` | 分组不存在 |
+| 400 | `TAG_GROUP_SINGLE` | 该分组只能选一个标签 |
 
 **第一版接口**：`raw-materials`、`cuts`、`covers` 三套接口和分类统计接口保留到前端切换完成，之后删除。
 
@@ -339,17 +350,18 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 
 新增 `backend/projects-tags.test.mjs`，至少覆盖：
 
-- 迁移：已有 5 个项目及 `id`、前缀不变；每个项目有三个默认标签；已有素材按原分类贴上标签；已有编号不变。
+- 迁移：已有 5 个项目及 `id`、前缀不变；每个项目有“类型”分组和三个默认标签；已有素材按原分类贴上标签；已有编号不变。
+- 分组：新建单选和多选分组；同项目内不能重名；单选分组贴第二个标签返回 `400`，多选分组可以贴多个。
 - 新建项目：返回 `201`，带三个默认标签；名称或前缀重复返回 `409`；前缀格式不对返回 `400`。
 - 改名项目：已有素材仍属于该项目，编号不变；不能改前缀。
 - 标签：同项目内不能重名，不同项目可以同名；改名后素材上的标签名跟着变。
 - 上传带 `tagIds`：每个文件都贴上标签；用别的项目的标签返回 `400`。
 - 新素材编号沿用该项目原始素材的计数，不重复、不跳号。
-- 列表：`projectId`、`type`、`tagId`、`keyword` 各自和组合筛选正确；`tagId` 不带 `projectId` 返回 `400`。
+- 列表：`projectId`、`type`、`tagIds`、`keyword` 各自和组合筛选正确（如“成片 + 英语”）；`tagIds` 不带 `projectId` 返回 `400`。
 - 修改素材标签：整体替换；跨项目标签返回 `400`。
 - 统计：每个项目的 `total` = `video` + `image`，与列表一致；按北京时间归日。
 
-浏览器验收：在素材池新建一个项目并改名，给它新建、改名标签，上传几个视频和图片并选标签，在详情里改标签，按项目、类型、标签筛选，下载一个文件。截图留档。
+浏览器验收：在素材池新建一个项目并改名，给它新建分组和标签并改名，上传几个视频和图片并选标签，在详情里改标签，按项目、类型、标签筛选，下载一个文件。截图留档。
 
 ## 后端设计参考（待后端确认）
 
@@ -535,3 +547,4 @@ Cookie 设为 `HttpOnly`、`SameSite=Strict`，HTTPS 环境另设 `Secure`。普
 - 实现三个分类的上传、列表、下载与北京时间统计，测试页可切换分类并下载原件。
 - 使用 SQLite 持久化素材、上传任务、下载记录及编号计数。批量上传由后端统一排队，导入现有 JSONL 记录。
 - 第二版：去掉固定的“原始素材 / 成片 / 封面”分类，改为项目（一级标签，可新建、改名）+ 素材类型（视频 / 图片，自动判断）+ 项目标签（二级标签，各项目自定义，默认“素材 / 成片 / 封面”）。新增项目、标签、统一素材列表与上传、素材标签修改、首页统计接口和迁移要求。左侧导航只保留首页和素材池。
+- 第二版补充：项目标签按“标签分组”组织（单选 / 多选），新增分组表和分组接口；默认“类型”分组；列表按多个标签筛选；单选分组校验。

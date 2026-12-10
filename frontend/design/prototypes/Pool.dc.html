@@ -103,25 +103,44 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 </div>
 </div>
 </div>
-<!-- 二级标签（各项目自定义）：只在选中某个项目时出现。“全部标签”+ 该项目的标签（单选筛选，带数量）
-  “素材 / 成片 / 封面”是每个项目默认的业务标签，可以改名、新建；一个素材可以有多个标签，由人在上传表单或详情里标记
-  编辑：标签变成输入框，可直接改名（需后端：项目标签的新建、改名接口；标签只属于一个项目） -->
+<!-- 项目标签：只在选中某个项目时出现。标签按“分组”排列，每组一行，例如广告素材的“类型”（素材 / 成片 / 封面）和“语言”（中文 / 英语 / 西语…）
+  每组：“全部”+ 组内标签，单选筛选，带数量；各组筛选叠加（例如 成片 + 英语）
+  分组分单选 / 多选：单选组一个素材只能贴组内一个标签（如语言），多选组可贴多个
+  “+ 标签”在该组新建标签；“+ 新建分组”填名称、选单选 / 多选；“编辑”后分组名和标签名都变成输入框，可直接改名（空名、同项目内重名不保存）
+  新项目默认有一个“类型”分组（单选，素材 / 成片 / 封面）（需后端：标签分组、标签的新建、改名接口） -->
 <sc-if value="{{ hasProj }}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap">
-<sc-if value="{{ tagViewing }}" hint-placeholder-val="{{ true }}">
-<sc-for list="{{ tagTabs }}" as="tg" hint-placeholder-count="4"><button type="button" onClick="{{ tg.pick }}" aria-pressed="{{ tg.on }}" style="{{ tg.style }}"><span aria-hidden="true" style="font-weight: 800; opacity: 0.55">#</span>{{ tg.name }}<span style="font-size: 12px; font-weight: 600; opacity: 0.6">{{ tg.count }}</span></button></sc-for>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.9)">
+<sc-for list="{{ groupRows }}" as="gr" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ gr.viewing }}" hint-placeholder-val="{{ true }}"><span style="width: 56px; flex: none; font-size: 12px; font-weight: 700; color: #5C5A72">{{ gr.name }}</span></sc-if>
+<sc-if value="{{ gr.editing }}" hint-placeholder-val="{{ false }}"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">分组名称</span><input type="text" value="{{ gr.name }}" onChange="{{ gr.rename }}" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box; width: 80px; color: #5C5A72"></label></sc-if>
+<sc-if value="{{ gr.viewing }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ gr.tabs }}" as="tg" hint-placeholder-count="4"><button type="button" onClick="{{ tg.pick }}" aria-pressed="{{ tg.on }}" style="{{ tg.style }}">{{ tg.name }}<span style="font-size: 12px; font-weight: 600; opacity: 0.6">{{ tg.count }}</span></button></sc-for>
 </sc-if>
-<sc-if value="{{ tagEditing }}" hint-placeholder-val="{{ false }}">
-<sc-for list="{{ tagEditList }}" as="te" hint-placeholder-count="3"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">标签名称</span><input type="text" value="{{ te.name }}" onChange="{{ te.rename }}" style="width: 110px; height: 36px; padding: 0 12px; border-radius: 11px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box"></label></sc-for>
+<sc-if value="{{ gr.editing }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ gr.edits }}" as="te" hint-placeholder-count="3"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">标签名称</span><input type="text" value="{{ te.name }}" onChange="{{ te.rename }}" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box"></label></sc-for>
 </sc-if>
-<sc-if value="{{ newTagOpen }}" hint-placeholder-val="{{ false }}">
-<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新标签名称</span><input type="text" value="{{ newTagName }}" onChange="{{ onNewTagName }}" placeholder="标签名称" style="width: 120px; height: 36px; padding: 0 12px; border-radius: 11px; border: 1.5px solid rgba(40,36,90,0.2); background: #FFFFFF; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box"></label>
-<button type="button" onClick="{{ addTag }}" style="height: 36px; padding: 0 12px; border-radius: 11px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">添加</button>
+<sc-if value="{{ gr.adding }}" hint-placeholder-val="{{ false }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新标签名称</span><input type="text" value="{{ newTagName }}" onChange="{{ onNewTagName }}" placeholder="标签名称" style="width: 100px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #6A5BFF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111318; box-sizing: border-box; border-color: rgba(40,36,90,0.2); font-weight: 400"></label>
+<button type="button" onClick="{{ gr.add }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">添加</button>
 </sc-if>
-<sc-if value="{{ newTagClosed }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ openNewTag }}" style="display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 11px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 标签</button>
+<sc-if value="{{ gr.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ gr.openAdd }}" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 标签</button></sc-if>
+<span style="font-size: 11px; color: #9A98AE">{{ gr.mode }}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ groupFormOpen }}" hint-placeholder-val="{{ false }}">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">分组名称</span><input type="text" value="{{ groupName }}" onChange="{{ onGroupName }}" placeholder="分组名称，如 语言" style="{{ groupNameStyle }}"></label>
+<div role="radiogroup" aria-label="选择方式" style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(40,36,90,0.06)">
+<button type="button" role="radio" aria-checked="{{ gSingleOn }}" onClick="{{ setGSingle }}" style="{{ gSingleStyle }}">单选</button>
+<button type="button" role="radio" aria-checked="{{ gMultiOn }}" onClick="{{ setGMulti }}" style="{{ gMultiStyle }}">多选</button>
+</div>
+<button type="button" onClick="{{ addGroup }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">创建</button>
+<button type="button" onClick="{{ cancelGroup }}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(40,36,90,0.12); background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; color: #111318; cursor: pointer">取消</button>
 </sc-if>
-<button type="button" onClick="{{ toggleTagEdit }}" aria-pressed="{{ tagEditOn }}" style="height: 36px; padding: 0 12px; border-radius: 11px; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: #6A5BFF; cursor: pointer">{{ tagEditLabel }}</button>
+<sc-if value="{{ groupFormClosed }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openGroup }}" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #5C5A72; cursor: pointer">+ 新建分组</button></sc-if>
+<button type="button" onClick="{{ toggleTagEdit }}" aria-pressed="{{ tagEditOn }}" style="margin-left: auto; height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: #6A5BFF; cursor: pointer">{{ tagEditLabel }}</button>
+</div>
 </div>
 </sc-if>
 <!-- 素材卡片：封面 + 时长（图片显示“图片”），编号、标题、标签、项目 · 上传日期 · 上传人 -->
@@ -217,12 +236,14 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: #111318; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.v }}</span>
 </div>
 </sc-for>
-<!-- 标签：本项目的标签，点一下贴上 / 取消，立即保存（需后端：修改素材标签接口）。只能用素材所属项目的标签 -->
+<!-- 标签：按分组列出素材所属项目的标签，点一下贴上 / 取消，立即保存（需后端：修改素材标签接口）。单选组点另一个会替换；只能用素材所属项目的标签 -->
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.95)">
-<span style="font-size: 13px; color: #5C5A72">标签</span>
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
-<sc-for list="{{ dt.tagToggles }}" as="dg" hint-placeholder-count="3"><button type="button" aria-pressed="{{ dg.on }}" onClick="{{ dg.pick }}" style="{{ dg.style }}">{{ dg.name }}</button></sc-for>
+<sc-for list="{{ dt.groups }}" as="dgp" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="width: 56px; flex: none; font-size: 13px; color: #5C5A72">{{ dgp.name }}</span>
+<sc-for list="{{ dgp.tags }}" as="dg" hint-placeholder-count="3"><button type="button" aria-pressed="{{ dg.on }}" onClick="{{ dg.pick }}" style="{{ dg.style }}">{{ dg.name }}</button></sc-for>
 </div>
+</sc-for>
 </div>
 </div>
 </div>
@@ -250,22 +271,17 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 <div role="radiogroup" aria-labelledby="proj-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 22px">
 <sc-for list="{{ projChoices }}" as="pc" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ pc.checked }}" onClick="{{ pc.pick }}" style="{{ pc.style }}"><span aria-hidden="true" style="{{ pc.dot }}"></span>{{ pc.name }}</button></sc-for>
 </div>
-<!-- 2 选标签：本项目的标签，可多选，也可以不选（以后在详情里再标记）；可在这里新建标签，新建后自动选中 -->
-<div id="tag-label" style="font-size: 14px; font-weight: 800; color: #111318">2 · 标签</div>
-<div role="group" aria-labelledby="tag-label" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-<sc-for list="{{ upTagChoices }}" as="dc" hint-placeholder-count="3">
-<button type="button" aria-pressed="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}"><span aria-hidden="true" style="font-weight: 800; opacity: 0.55">#</span>{{ dc.name }}</button>
+<!-- 2 选标签：按分组选，单选组只能选一个（再点另一个会替换），多选组可多选；都可以不选，以后在详情里再标记
+  默认带上当前筛选中的标签 -->
+<div style="font-size: 14px; font-weight: 800; color: #111318">2 · 标签</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+<sc-for list="{{ upGroups }}" as="ug" hint-placeholder-count="2">
+<div role="group" aria-label="{{ ug.name }}" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="width: 56px; flex: none; font-size: 13px; font-weight: 700; color: #5C5A72">{{ ug.name }}</span>
+<sc-for list="{{ ug.tags }}" as="dc" hint-placeholder-count="3"><button type="button" aria-pressed="{{ dc.checked }}" onClick="{{ dc.pick }}" style="{{ dc.style }}">{{ dc.name }}</button></sc-for>
+</div>
 </sc-for>
-<sc-if value="{{ upNewClosed }}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{ openUpNew }}" style="display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed rgba(40,36,90,0.2); background: transparent; font: inherit; font-size: 13px; color: #5C5A72; cursor: pointer">+ 新建标签</button>
-</sc-if>
 </div>
-<sc-if value="{{ upNewOpen }}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; gap: 6px; margin-top: 8px">
-<label style="flex: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">新标签名称</span><input type="text" value="{{ upNewName }}" onChange="{{ onUpNewName }}" placeholder="标签名称" style="width: 100%; height: 42px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(40,36,90,0.16); background: #FFFFFF; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box"></label>
-<button type="button" onClick="{{ upAddTag }}" style="height: 42px; padding: 0 14px; border-radius: 12px; border: 0; background: linear-gradient(140deg, #2B2850 0%, #17162B 60%, #0F0E1C 100%); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">添加</button>
-</div>
-</sc-if>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 12px; animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both">
@@ -317,10 +333,13 @@ a{color:#5B4BFF}a:hover{color:#1E44C4}
 // 数据模型（与 contract/README.md 一致）：
 // - 项目 = 一级标签：唯一 id + 可改的名称 + 建项目时定的编号前缀。每个素材只属于一个项目
 // - 素材类型：视频 / 图片，系统按文件格式自动判断，所有项目通用
-// - 项目标签 = 二级标签：每个项目自己维护（默认“素材 / 成片 / 封面”），可新建、改名；一个素材可以贴多个，由人标记
+// - 项目标签 = 二级标签：每个项目自己维护，按“分组”组织（分组分单选 / 多选）。新项目默认“类型”分组（单选：素材 / 成片 / 封面）
+//   例：广告素材另有“语言”分组（单选：中文 / 英语 / 西语 / 日语）。由人在上传或详情里标记
 // - 编号：项目前缀 + 流水号（如 AD-0321），与标签无关；改项目名、改标签都不影响编号
 const PALETTE = [['#B8C6FF', '#8FB0FF'], ['#D2BEFF', '#F0B2DC'], ['#FFD0A6', '#F6A8A0'], ['#E2F09C', '#A6DFB6'], ['#9DEBFF', '#B9A6FF'], ['#A4E8D6', '#8FCBF2'], ['#FFC7E0', '#C9B8FF']];
 const DEFAULT_TAGS = ['素材', '成片', '封面'];
+const defaultGroups = (pid) => [{ id: pid + '_g0', name: '类型', single: true }];
+const defaultTags = (pid) => DEFAULT_TAGS.map((n, i) => ({ id: pid + '_t' + i, name: n, group: pid + '_g0' }));
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -331,8 +350,13 @@ class Component extends DCLogic {
       { id: 'prj_9r1v4o', name: '订单流', prefix: 'OL', g: PALETTE[3] },
       { id: 'prj_5n8e3k', name: 'tk外星人', prefix: 'TK', g: PALETTE[4] }
     ];
-    const tagsBy = {};
-    projects.forEach((p) => { tagsBy[p.id] = DEFAULT_TAGS.map((n, i) => ({ id: p.id + '_t' + i, name: n })); });
+    const tagsBy = {}, groupsBy = {};
+    projects.forEach((p) => { groupsBy[p.id] = defaultGroups(p.id); tagsBy[p.id] = defaultTags(p.id); });
+    // 示例：广告素材多一个“语言”分组
+    const AD = projects[0].id;
+    groupsBy[AD] = groupsBy[AD].concat({ id: AD + '_g1', name: '语言', single: true });
+    tagsBy[AD] = tagsBy[AD].concat(['中文', '英语', '西语', '日语'].map((n, i) => ({ id: AD + '_l' + i, name: n, group: AD + '_g1' })));
+    const adLang = { 0: 0, 5: 1, 10: 2 };
     // 示例素材：[标题, 时长, 日期, 时间, 上传人, 原始文件名, 大小, 标签序号, 封面配色]
     const rows = [
       ['保温杯 · 办公桌场景', '0:18', '2026-12-08', '14:22', 'LM', '保温杯-办公桌.mp4', '96 MB', [0], ['#40362A', '#8C7A5E', '#F1E4CC']],
@@ -340,7 +364,7 @@ class Component extends DCLogic {
       ['防晒喷雾 · 主图', '', '2026-12-06', '15:10', 'ZY', '防晒主图.png', '2.4 MB', [2], ['#5A6F8E', '#A9C6E8', '#FFF0C2']],
       ['夏季防晒 · 户外口播', '0:21', '2026-12-05', '16:48', 'LM', '防晒口播-最终版.mp4', '142 MB', [1], ['#2F4A66', '#7FB2D9', '#FFE3A3']],
       ['护肤精华 · 实拍开箱', '0:28', '2026-12-02', '11:30', 'ZY', '精华开箱 (2).mp4', '188 MB', [0], ['#2B3445', '#5C6FA8', '#F3D9C4']],
-      ['咖啡机 · 详情页图', '', '2026-11-30', '17:26', 'QW', '咖啡机详情-01.jpg', '1.8 MB', [1, 2], ['#4A3A30', '#B58E6E', '#F3E2CF']],
+      ['咖啡机 · 详情页图', '', '2026-11-30', '17:26', 'QW', '咖啡机详情-01.jpg', '1.8 MB', [2], ['#4A3A30', '#B58E6E', '#F3E2CF']],
       ['咖啡机 · 厨房开箱', '0:15', '2026-11-28', '09:12', 'QW', '咖啡机.mov', '74 MB', [1], ['#3B2F2A', '#8A6A55', '#E9D3BE']],
       ['运动耳机 · 跑步实测', '0:32', '2026-11-20', '18:40', 'LM', '耳机跑步实测.mp4', '205 MB', [0], ['#1F3A33', '#4F8A75', '#D7F0E4']],
       ['保温杯 · 英文字幕版', '0:18', '2026-12-08', '17:40', 'QW', 'thermos_EN_v1.mp4', '88 MB', [1], ['#3A3428', '#9A8460', '#F4E6CC']],
@@ -349,33 +373,34 @@ class Component extends DCLogic {
       ['保温杯 · 封面', '', '2026-12-08', '18:05', 'ZY', '保温杯封面.png', '1.2 MB', [2], ['#463C30', '#A89070', '#F6EAD4']],
       ['防晒口播 · 封面', '', '2026-12-06', '09:44', 'ZY', 'cover_防晒.jpg', '860 KB', [2], ['#2C4762', '#78AAD3', '#FFE6AE']],
       ['课程第 3 讲 · 原视频', '18:42', '2026-12-03', '20:10', 'HL', '第3讲-原始.mp4', '1.9 GB', [0], ['#3A2E26', '#A07A5A', '#F5DEC4']],
-      ['订单流 · 复盘口播', '0:52', '2026-11-27', '13:05', 'QW', '复盘口播.mp4', '220 MB', [0, 1], ['#2C3424', '#7E9460', '#E8F0CF']]
+      ['订单流 · 复盘口播', '0:52', '2026-11-27', '13:05', 'QW', '复盘口播.mp4', '220 MB', [1], ['#2C3424', '#7E9460', '#E8F0CF']]
     ];
     const seqBy = {};
     const items = rows.map((r, i) => {
       const p = projects[i % projects.length];
       seqBy[p.id] = (seqBy[p.id] || 300) + 1;
-      return { id: 'mat_' + i, proj: p.id, code: p.prefix + '-' + String(seqBy[p.id]).padStart(4, '0'), title: r[0], dur: r[1], date: r[2], time: r[3], by: r[4], name: r[5], size: r[6], tags: r[7].map((k) => p.id + '_t' + k), c: r[8], isNew: false };
+      const tags = r[7].map((k) => p.id + '_t' + k).concat(p.id === AD && adLang[i] !== undefined ? [AD + '_l' + adLang[i]] : []);
+      return { id: 'mat_' + i, proj: p.id, code: p.prefix + '-' + String(seqBy[p.id]).padStart(4, '0'), title: r[0], dur: r[1], date: r[2], time: r[3], by: r[4], name: r[5], size: r[6], tags, c: r[8], isNew: false };
     });
     this.state = {
-      projects, tagsBy, items, seqBy,
-      proj: 'all', tagF: 'all', ftype: 'all', view: 'grid', sortNew: true,
+      projects, tagsBy, groupsBy, items, seqBy,
+      // 设计稿默认展示“广告素材”，方便看到标签分组；实际页面默认“全部”
+      proj: projects[0].id, tagF: {}, ftype: 'all', view: 'grid', sortNew: true,
       projForm: null, formName: '', formPrefix: '', formErr: '',
-      tagEdit: false, newTagOpen: false, newTagName: '',
+      tagEdit: false, newTagFor: null, newTagName: '', groupForm: false, groupName: '', groupSingle: true, groupErr: false,
       detail: null, playState: 'idle',
-      panel: false, upProj: projects[0].id, upTags: [], upNewOpen: false, upNewName: '',
+      panel: false, upProj: projects[0].id, upTags: [],
       queue: [], queueErr: false, uploading: false
     };
   }
   componentWillUnmount() { clearInterval(this._timer); clearTimeout(this._load); }
-  addTagTo(projId, name) {
+  // 新建标签：同一项目内不能重名（跨分组也不行）
+  addTagTo(projId, groupId, name) {
     const n = (name || '').trim();
     const list = this.state.tagsBy[projId] || [];
-    if (!n) return null;
-    const hit = list.find((t) => t.name === n);
-    if (hit) return hit.id;
+    if (!n || list.some((t) => t.name === n)) return null;
     const id = projId + '_t' + Date.now().toString(36);
-    this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [projId]: list.concat({ id, name: n }) }) });
+    this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [projId]: list.concat({ id, name: n, group: groupId }) }) });
     return id;
   }
   renderVals() {
@@ -406,7 +431,7 @@ class Component extends DCLogic {
       rename: () => this.setState({ projForm: 'rename', formName: p.name, formErr: '' }),
       dot: p.id === 'all' ? 'display: none' : dotOf(p.id, 12),
       countStyle: 'font-size: 12px; font-weight: 600; opacity: 0.7',
-      pick: () => this.setState({ proj: p.id, tagF: 'all', tagEdit: false, newTagOpen: false, projForm: null })
+      pick: () => this.setState({ proj: p.id, tagF: {}, tagEdit: false, newTagFor: null, groupForm: false, projForm: null })
     }));
     const typeOk = (x) => s.ftype === 'all' || (s.ftype === 'image') === isImg(x);
     const typeTabs = [['all', '全部'], ['video', '视频'], ['image', '图片']].map((t) => ({
@@ -416,17 +441,45 @@ class Component extends DCLogic {
     }));
     const ofType = inProj.filter(typeOk);
     const projTags = s.proj === 'all' ? [] : (s.tagsBy[s.proj] || []);
-    const tagTabs = [{ id: 'all', name: '全部标签' }].concat(projTags).map((t) => ({
-      name: t.name, on: s.tagF === t.id ? 'true' : 'false', style: chip(s.tagF === t.id),
-      count: t.id === 'all' ? ofType.length : ofType.filter((x) => x.tags.includes(t.id)).length,
-      pick: () => this.setState({ tagF: t.id })
-    }));
-    const list = ofType.filter((x) => s.tagF === 'all' || x.tags.includes(s.tagF))
+    const projGroups = s.proj === 'all' ? [] : (s.groupsBy[s.proj] || []);
+    const inputBase = 'height: 34px; padding: 0 10px; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 13px; color: #111318; box-sizing: border-box; ';
+    const setTagF = (gid, tid) => this.setState({ tagF: Object.assign({}, this.state.tagF, { [gid]: tid }) });
+    const renameTag = (tid, n2) => {
+      const n = n2.trim(); const pid = this.state.proj; const lst = this.state.tagsBy[pid];
+      if (!n || lst.some((o) => o.id !== tid && o.name === n)) return;
+      this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [pid]: lst.map((o) => (o.id === tid ? { ...o, name: n } : o)) }) });
+    };
+    const groupRows = projGroups.map((g) => {
+      const inG = projTags.filter((t) => t.group === g.id);
+      const sel = s.tagF[g.id] || 'all';
+      return {
+        name: g.name, mode: g.single ? '单选' : '多选',
+        viewing: !s.tagEdit, editing: s.tagEdit,
+        rename: (e) => {
+          const n = e.target.value.trim(); const pid = this.state.proj; const gl = this.state.groupsBy[pid];
+          if (!n || gl.some((o) => o.id !== g.id && o.name === n)) return;
+          this.setState({ groupsBy: Object.assign({}, this.state.groupsBy, { [pid]: gl.map((o) => (o.id === g.id ? { ...o, name: n } : o)) }) });
+        },
+        tabs: [{ id: 'all', name: '全部' }].concat(inG).map((t) => ({
+          name: t.name, on: sel === t.id ? 'true' : 'false', style: chip(sel === t.id).replace('height: 36px', 'height: 34px'),
+          count: t.id === 'all' ? '' : ofType.filter((x) => x.tags.includes(t.id)).length,
+          pick: () => setTagF(g.id, t.id)
+        })),
+        edits: inG.map((t) => ({ name: t.name, rename: (e) => renameTag(t.id, e.target.value) })),
+        adding: !s.tagEdit && s.newTagFor === g.id,
+        canAdd: !s.tagEdit && s.newTagFor !== g.id,
+        openAdd: () => this.setState({ newTagFor: g.id, newTagName: '' }),
+        add: () => { this.addTagTo(this.state.proj, g.id, this.state.newTagName); this.setState({ newTagFor: null, newTagName: '' }); }
+      };
+    });
+    const list = ofType.filter((x) => Object.keys(s.tagF).every((gid) => s.tagF[gid] === 'all' || x.tags.includes(s.tagF[gid])))
       .slice().sort((a, b) => (a.isNew === b.isNew ? 0 : a.isNew ? -1 : 1) || (s.sortNew ? 1 : -1) * ((b.date + b.time) > (a.date + a.time) ? 1 : (b.date + b.time) < (a.date + a.time) ? -1 : 0));
     const iconOn = segOn.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
     const iconOff = segOff.replace('padding: 0 12px', 'width: 34px; padding: 0; display: flex; align-items: center; justify-content: center');
     const items = list.map((x) => {
-      const names = x.tags.map((t) => tagName(x.proj, t)).filter(Boolean);
+      const gOrder = (s.groupsBy[x.proj] || []).map((g) => g.id);
+      const tl = s.tagsBy[x.proj] || [];
+      const names = x.tags.map((t) => tl.find((o) => o.id === t)).filter(Boolean).sort((a, b) => gOrder.indexOf(a.group) - gOrder.indexOf(b.group)).map((o) => o.name);
       return {
         ...x, date: x.date.slice(5).replace('-', '/'), dur: isImg(x) ? '图片' : x.dur,
         projName: projOf(x.proj).name, projDot: dotOf(x.proj, 10),
@@ -463,11 +516,21 @@ class Component extends DCLogic {
       const id = 'prj_' + Date.now().toString(36);
       this.setState({
         projects: t.projects.concat({ id, name, prefix, g: PALETTE[t.projects.length % PALETTE.length] }),
-        tagsBy: Object.assign({}, t.tagsBy, { [id]: DEFAULT_TAGS.map((n, i) => ({ id: id + '_t' + i, name: n })) }),
-        proj: id, tagF: 'all', projForm: null, formErr: ''
+        tagsBy: Object.assign({}, t.tagsBy, { [id]: defaultTags(id) }),
+        groupsBy: Object.assign({}, t.groupsBy, { [id]: defaultGroups(id) }),
+        proj: id, tagF: {}, projForm: null, formErr: ''
       });
     };
 
+    // 贴 / 取消标签：单选组内只保留一个
+    const toggleTag = (pid, arr, tid) => {
+      if (arr.includes(tid)) return arr.filter((k) => k !== tid);
+      const tl = this.state.tagsBy[pid] || [];
+      const t = tl.find((o) => o.id === tid);
+      const g = (this.state.groupsBy[pid] || []).find((o) => o.id === t.group);
+      const kept = g && g.single ? arr.filter((k) => (tl.find((o) => o.id === k) || {}).group !== g.id) : arr;
+      return kept.concat(tid);
+    };
     // —— 详情 ——
     const cur = s.items.find((x) => x.id === s.detail);
     let dt = {}, player = {};
@@ -485,13 +548,13 @@ class Component extends DCLogic {
           { k: '上传人', v: cur.by },
           { k: '上传时间', v: cur.date.replace(/-/g, '/') + ' ' + cur.time }
         ],
-        tagToggles: (s.tagsBy[cur.proj] || []).map((t) => {
-          const on = cur.tags.includes(t.id);
-          return {
-            name: t.name, on: on ? 'true' : 'false', style: chip(on),
-            pick: () => this.setState({ items: this.state.items.map((x) => (x.id === cur.id ? { ...x, tags: on ? x.tags.filter((k) => k !== t.id) : x.tags.concat(t.id) } : x)) })
-          };
-        })
+        groups: (s.groupsBy[cur.proj] || []).map((g) => ({
+          name: g.name,
+          tags: (s.tagsBy[cur.proj] || []).filter((t) => t.group === g.id).map((t) => {
+            const on = cur.tags.includes(t.id);
+            return { name: t.name, on: on ? 'true' : 'false', style: chip(on), pick: () => this.setState({ items: this.state.items.map((x) => (x.id === cur.id ? { ...x, tags: toggleTag(x.proj, x.tags, t.id) } : x)) }) };
+          })
+        }))
       };
       player = {
         frame: thumb(cur.c, 'border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(20,16,60,0.6)' + (s.playState === 'playing' ? '; filter: saturate(1.15) brightness(1.05)' : '')),
@@ -523,7 +586,7 @@ class Component extends DCLogic {
     const upTagNames = s.upTags.map((t) => tagName(s.upProj, t)).filter(Boolean);
 
     return {
-      projTabs, typeTabs, tagTabs, items, isEmpty: list.length === 0,
+      projTabs, typeTabs, items, isEmpty: list.length === 0,
       // 项目表单
       showRenameBtn: s.proj !== 'all',
       startRename: () => this.setState({ projForm: 'rename', formName: projOf(this.state.proj).name, formErr: '' }),
@@ -536,25 +599,26 @@ class Component extends DCLogic {
       formPrefixStyle: inputStyle(['prefix', 'dupPrefix'].includes(s.formErr), 150),
       projFormErr: !!s.formErr, projFormErrText: errText,
       submitProjForm, cancelProjForm: () => this.setState({ projForm: null, formErr: '' }),
-      // 标签行
-      hasProj: s.proj !== 'all',
-      tagViewing: !s.tagEdit, tagEditing: s.tagEdit, tagEditOn: s.tagEdit ? 'true' : 'false',
-      tagEditLabel: s.tagEdit ? '完成' : '编辑',
-      toggleTagEdit: () => this.setState({ tagEdit: !this.state.tagEdit, newTagOpen: false }),
-      // 改名：清空后离开输入框会恢复原名（后端不允许空名和同项目内重名）
-      tagEditList: projTags.map((t) => ({
-        name: t.name,
-        rename: (e) => {
-          const n = e.target.value.trim();
-          const list2 = this.state.tagsBy[this.state.proj];
-          if (!n || list2.some((o) => o.id !== t.id && o.name === n)) return;
-          this.setState({ tagsBy: Object.assign({}, this.state.tagsBy, { [this.state.proj]: list2.map((o) => (o.id === t.id ? { ...o, name: n } : o)) }) });
-        }
-      })),
-      newTagOpen: s.newTagOpen, newTagClosed: !s.newTagOpen && !s.tagEdit, newTagName: s.newTagName,
-      openNewTag: () => this.setState({ newTagOpen: true, newTagName: '' }),
-      onNewTagName: (e) => this.setState({ newTagName: e.target.value }),
-      addTag: () => { this.addTagTo(this.state.proj, this.state.newTagName); this.setState({ newTagOpen: false, newTagName: '' }); },
+      // 标签分组
+      hasProj: s.proj !== 'all', groupRows,
+      tagEditOn: s.tagEdit ? 'true' : 'false', tagEditLabel: s.tagEdit ? '完成' : '编辑',
+      toggleTagEdit: () => this.setState({ tagEdit: !this.state.tagEdit, newTagFor: null, groupForm: false }),
+      newTagName: s.newTagName, onNewTagName: (e) => this.setState({ newTagName: e.target.value }),
+      groupFormOpen: s.groupForm && !s.tagEdit, groupFormClosed: !s.groupForm && !s.tagEdit,
+      openGroup: () => this.setState({ groupForm: true, groupName: '', groupSingle: true, groupErr: false }),
+      cancelGroup: () => this.setState({ groupForm: false }),
+      groupName: s.groupName, onGroupName: (e) => this.setState({ groupName: e.target.value, groupErr: false }),
+      groupNameStyle: inputBase + 'width: 160px; border: 1.5px solid ' + (s.groupErr ? '#F04438' : 'rgba(40,36,90,0.2)'),
+      gSingleOn: s.groupSingle ? 'true' : 'false', gMultiOn: s.groupSingle ? 'false' : 'true',
+      gSingleStyle: s.groupSingle ? segOn : segOff, gMultiStyle: s.groupSingle ? segOff : segOn,
+      setGSingle: () => this.setState({ groupSingle: true }), setGMulti: () => this.setState({ groupSingle: false }),
+      // 新建分组：名称必填，同项目内不能重名
+      addGroup: () => {
+        const t = this.state; const n = (t.groupName || '').trim(); const gl = t.groupsBy[t.proj] || [];
+        if (!n || gl.some((o) => o.name === n)) { this.setState({ groupErr: true }); return; }
+        const gid = t.proj + '_g' + Date.now().toString(36);
+        this.setState({ groupsBy: Object.assign({}, t.groupsBy, { [t.proj]: gl.concat({ id: gid, name: n, single: t.groupSingle }) }), groupForm: false, newTagFor: gid, newTagName: '' });
+      },
       // 排序、视图
       isGrid: s.view === 'grid', isList: s.view === 'list',
       gridOn: s.view === 'grid' ? 'true' : 'false', listOn: s.view === 'list' ? 'true' : 'false',
@@ -569,23 +633,19 @@ class Component extends DCLogic {
       pause: () => this.setState({ playState: 'idle' }),
       // 上传表单
       panel: s.panel,
-      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? this.state.projects[0].id : this.state.proj, upTags: this.state.tagF !== 'all' ? [this.state.tagF] : [], upNewOpen: false, queue: [], queueErr: false, uploading: false }),
-      closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false, upNewOpen: false }); },
+      openUpload: () => this.setState({ panel: true, upProj: this.state.proj === 'all' ? this.state.projects[0].id : this.state.proj, upTags: Object.values(this.state.tagF).filter((v) => v !== 'all'), queue: [], queueErr: false, uploading: false }),
+      closeUpload: () => { clearInterval(this._timer); this.setState({ panel: false, uploading: false }); },
       upIcon: 'width: 40px; height: 33px; border-radius: 6px 10px 10px 10px; flex: none; background: linear-gradient(140deg, ' + projOf(s.upProj).g[0] + ', ' + projOf(s.upProj).g[1] + ')',
       upSub: projOf(s.upProj).name,
       upFoot: '上传到「' + projOf(s.upProj).name + '」' + (upTagNames.length ? ' · ' + upTagNames.join('、') : ''),
-      projChoices: s.projects.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, upTags: [], upNewOpen: false }); } })),
-      upTagChoices: (s.tagsBy[s.upProj] || []).map((t) => {
-        const on = s.upTags.includes(t.id);
-        return { name: t.name, checked: on ? 'true' : 'false', style: pill(on), pick: () => { if (!this.state.uploading) this.setState({ upTags: on ? this.state.upTags.filter((k) => k !== t.id) : this.state.upTags.concat(t.id) }); } };
-      }),
-      upNewOpen: s.upNewOpen, upNewClosed: !s.upNewOpen, upNewName: s.upNewName,
-      openUpNew: () => this.setState({ upNewOpen: true, upNewName: '' }),
-      onUpNewName: (e) => this.setState({ upNewName: e.target.value }),
-      upAddTag: () => {
-        const id = this.addTagTo(this.state.upProj, this.state.upNewName);
-        this.setState({ upNewOpen: false, upNewName: '', upTags: id && !this.state.upTags.includes(id) ? this.state.upTags.concat(id) : this.state.upTags });
-      },
+      projChoices: s.projects.map((p) => ({ name: p.name, dot: dotOf(p.id, 14), checked: s.upProj === p.id ? 'true' : 'false', style: pill(s.upProj === p.id), pick: () => { if (!this.state.uploading) this.setState({ upProj: p.id, upTags: [] }); } })),
+      upGroups: (s.groupsBy[s.upProj] || []).map((g) => ({
+        name: g.name,
+        tags: (s.tagsBy[s.upProj] || []).filter((t) => t.group === g.id).map((t) => {
+          const on = s.upTags.includes(t.id);
+          return { name: t.name, checked: on ? 'true' : 'false', style: chip(on), pick: () => { if (!this.state.uploading) this.setState({ upTags: toggleTag(this.state.upProj, this.state.upTags, t.id) }); } };
+        })
+      })),
       dropStyle: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 200px; border-radius: 20px; font: inherit; cursor: pointer; '
         + (s.queueErr ? 'border: 2px dashed #F04438; background: #FFF5F4' : 'border: 2px dashed rgba(106,91,255,0.35); background: linear-gradient(160deg, rgba(255,255,255,0.8), rgba(238,234,255,0.7))'),
       queueError: s.queueErr,
@@ -622,7 +682,7 @@ class Component extends DCLogic {
               date: '2026-12-09', time: now.toTimeString().slice(0, 5), by: 'LM', name: x.name, size: x.meta.split(' · ')[0],
               tags: t.upTags.slice(), c: x.c, isNew: true
             }));
-            this.setState({ queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: 'all', items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
+            this.setState({ queue: q, uploading: false, seqBy: Object.assign({}, t.seqBy, { [pj.id]: n }), proj: pj.id, tagF: {}, items: added.concat(t.items.map((it) => ({ ...it, isNew: false }))) });
           } else {
             this.setState({ queue: q });
           }
