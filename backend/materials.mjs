@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { isIPv4 } from 'node:net';
 import { dirname, join } from 'node:path';
 import { describeUpload, incompleteUpload, receiveFile, sendDownload, storedFilePath } from './file-storage.mjs';
 import { HttpError } from './http-error.mjs';
@@ -10,6 +11,13 @@ import { createCatalog, seedCatalog } from './catalog.mjs';
 import { createMediaReader } from './media-reader.mjs';
 
 const initialProjects = new URL('./projects.json', import.meta.url);
+
+function connectionIp(request) {
+  const ip = request.socket.remoteAddress;
+  if (ip?.startsWith('::ffff:') && isIPv4(ip.slice(7))) return ip.slice(7);
+  return ip ?? null;
+}
+
 export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmpeg }) {
   const scheduling = validateUploadScheduling(uploadScheduling);
   const projectsFile = join(dataDir, 'projects.json');
@@ -85,12 +93,13 @@ export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmp
     return (await ensureReady()).catalog;
   }
 
-  async function download(response, id, userId) {
+  async function download(request, response, id, userId) {
+    const ip = connectionIp(request);
     const store = await ensureReady();
     const record = store.catalog.byId(id);
     await sendDownload(response, dataDir, record);
-    store.db.prepare('INSERT INTO downloads (material_id, downloaded_by, downloaded_at, size) VALUES (?, ?, ?, ?)')
-      .run(id, userId, new Date(now()).toISOString(), record.size);
+    store.db.prepare('INSERT INTO downloads (material_id, downloaded_by, downloaded_at, size, download_ip) VALUES (?, ?, ?, ?, ?)')
+      .run(id, userId, new Date(now()).toISOString(), record.size, ip);
   }
 
   async function readMedia(request, response, id, action, format) {
@@ -132,7 +141,7 @@ export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmp
     return (await ensureReady()).jobs.batch(batchId, userId);
   }
 
-  async function register(store, project, selected, file, tempPath, jobId, userId, disconnected) {
+  async function register(store, project, selected, file, tempPath, jobId, userId, ip, disconnected) {
     const { db, jobs, catalog: index } = store;
     await recoverPending(db);
     if (disconnected()) throw incompleteUpload();
@@ -172,6 +181,7 @@ export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmp
           uploadedAt,
         };
         materialInsert(db)(item);
+        db.prepare('UPDATE materials SET upload_ip = ? WHERE id = ?').run(ip, id);
         index.applyTags(id, selected.tagIds);
         index.applyLinks(id, selected.linkIds, userId);
         jobs.complete(jobId, id);
@@ -190,10 +200,11 @@ export function createMaterials({ dataDir, maxBytes, now, uploadScheduling, ffmp
   }
 
   async function transfer(request, response, store, project, selected, file, jobId, userId) {
+    const ip = connectionIp(request);
     const tempPath = join(tempDir, `${jobId}.part`);
     try {
       await receiveFile(request, tempPath, file.size);
-      const work = () => register(store, project, selected, file, tempPath, jobId, userId, () => response.destroyed);
+      const work = () => register(store, project, selected, file, tempPath, jobId, userId, ip, () => response.destroyed);
       registration = registration.then(work, work);
       return await registration;
     } finally {
