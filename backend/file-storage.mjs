@@ -16,17 +16,15 @@ const types = new Map([
   ['.webp', 'image/webp'],
 ]);
 
-export function describeUpload(request, originalName, maxBytes, imagesOnly) {
+export function describeUpload(request, originalName, maxBytes) {
   if (!originalName?.trim() || [...originalName].length > 255 || /[/\\\p{Cc}]/u.test(originalName)) {
     throw new HttpError(400, 'FILENAME_INVALID', '文件名无效');
   }
   const suffix = extname(originalName);
   const extension = suffix.toLowerCase();
   const mimeType = types.get(extension);
-  if (!mimeType || (imagesOnly && !mimeType.startsWith('image/')) ||
-      request.headers['content-type']?.toLowerCase() !== mimeType) {
-    const message = imagesOnly ? '只支持 JPG、PNG、WEBP' : '只支持 MP4、MOV、JPG、PNG、WEBP';
-    throw new HttpError(415, 'FILE_TYPE_NOT_ALLOWED', message);
+  if (!mimeType || request.headers['content-type']?.toLowerCase() !== mimeType) {
+    throw new HttpError(415, 'FILE_TYPE_NOT_ALLOWED', '只支持 MP4、MOV、JPG、PNG、WEBP');
   }
   const length = request.headers['content-length'];
   if (!/^\d+$/.test(length ?? '')) throw new HttpError(411, 'LENGTH_REQUIRED', '缺少文件大小');

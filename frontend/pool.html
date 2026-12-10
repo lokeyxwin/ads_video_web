@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>素材池 · 广告素材库</title>
+  <link rel="stylesheet" href="/pool.css">
+  <script type="module" src="/pool.js"></script>
+  <script type="module" src="/auth.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">▶</span>广告素材库</a>
+      <nav aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/pool" aria-current="page">素材池</a>
+      </nav>
+      <button id="logout" type="button" class="button button-quiet">退出登录</button>
+      <p id="auth-error" class="error" role="alert" hidden></p>
+    </aside>
+    <main class="workspace">
+      <header class="page-header">
+        <h1>素材池</h1>
+        <div class="header-actions">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="搜索编号或标题" placeholder="搜索编号或标题"></label>
+          <button id="open-upload" type="button" class="button primary">＋ 上传素材</button>
+        </div>
+      </header>
+      <section class="projects" aria-label="项目">
+        <div id="project-tabs" class="chips"></div>
+        <button id="rename-project" type="button" class="button compact" hidden>重命名</button>
+        <button id="new-project" type="button" class="button compact">＋ 新建项目</button>
+      </section>
+      <section class="library" aria-label="素材列表">
+        <div class="filters">
+          <div id="type-tabs" class="chips" aria-label="素材类型"></div>
+          <div class="toolbar">
+            <button id="sort" type="button" class="button compact">最新在前</button>
+            <button id="view-grid" type="button" class="button compact" aria-pressed="true">大图</button>
+            <button id="view-list" type="button" class="button compact" aria-pressed="false">列表</button>
+          </div>
+        </div>
+        <div id="group-filters" class="groups" hidden></div>
+        <p id="library-error" class="error" role="alert" hidden></p>
+        <div id="materials" class="materials"></div>
+        <div id="empty" class="empty" hidden><span class="empty-icon" aria-hidden="true">▤</span><p id="result-text" role="status"></p><button id="empty-upload" type="button" class="button" hidden>上传素材</button></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="manage-dialog" aria-labelledby="manage-title">
+    <form id="manage-form" class="dialog-form">
+      <header class="dialog-header"><h2 id="manage-title"></h2><button type="button" class="button icon-button" data-close aria-label="关闭">×</button></header>
+      <div class="dialog-body" id="manage-fields"></div>
+      <footer class="dialog-footer"><p id="manage-error" class="error" role="alert" hidden></p><button type="submit" class="button primary" id="manage-save">保存</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="upload-dialog" class="wide-dialog" aria-labelledby="upload-title">
+    <form id="upload-form" class="dialog-form">
+      <header class="dialog-header"><h2 id="upload-title">上传素材</h2><button type="button" class="button icon-button" data-close aria-label="关闭上传">×</button></header>
+      <div class="dialog-body">
+        <label class="field">项目<select id="upload-project" required></select></label>
+        <section aria-labelledby="upload-tags-title"><h3 id="upload-tags-title">标签</h3><div id="upload-tags" class="groups"></div></section>
+        <section aria-labelledby="upload-links-title">
+          <div class="section-header"><h3 id="upload-links-title">关联素材</h3><button id="pick-upload" type="button" class="button compact">选择关联素材</button></div>
+          <div id="upload-links" class="chips"></div>
+        </section>
+        <label class="file-field"><span>选择视频或图片</span><input id="files" type="file" multiple accept=".mp4,.mov,.jpg,.jpeg,.png,.webp"><small>MP4、MOV、JPG、PNG、WEBP</small></label>
+        <ul id="queue" class="queue" aria-label="上传队列"></ul>
+      </div>
+      <footer class="dialog-footer">
+        <p id="upload-status" class="feedback" role="status"></p>
+        <button id="upload-submit" type="submit" class="button primary">开始上传</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-form">
+      <header class="dialog-header">
+        <div><span id="detail-code" class="code"></span><h2 id="detail-title"></h2></div>
+        <div class="toolbar"><a id="download" class="button primary" download>下载素材</a><button type="button" class="button icon-button" data-close aria-label="关闭详情">×</button></div>
+      </header>
+      <div class="dialog-body detail-content">
+        <div id="media-preview" class="media-preview"></div>
+        <div class="detail-fields">
+          <dl id="metadata"></dl>
+          <section><h3>标签</h3><div id="detail-tags" class="groups"></div></section>
+          <section>
+            <div class="section-header"><h3>关联素材</h3><button id="pick-detail" type="button" class="button compact">选择关联素材</button></div>
+            <div id="detail-links"></div>
+          </section>
+          <p id="detail-error" class="error" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="picker-dialog" aria-labelledby="picker-title">
+    <div class="dialog-form">
+      <header class="dialog-header"><h2 id="picker-title">选择关联素材</h2><button type="button" class="button icon-button" data-close aria-label="取消">×</button></header>
+      <div class="dialog-body">
+        <label class="search picker-search"><input id="picker-search" type="search" aria-label="搜索关联素材" placeholder="搜索编号或标题"></label>
+        <div id="picker-options" class="picker-options"></div><p id="picker-error" class="error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-footer"><p id="picker-count" role="status"></p><button id="picker-confirm" type="button" class="button primary">确定</button></footer>
+    </div>
+  </dialog>
+</body>
+</html>

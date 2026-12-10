@@ -7,7 +7,7 @@ import { transaction } from './material-db.mjs';
 const queuedLifetime = 120_000;
 const readyLifetime = 20_000;
 const jobColumns = `
-  upload_jobs.id, filename, upload_jobs.status, upload_jobs.size, upload_jobs.kind,
+  upload_jobs.id, filename, upload_jobs.status, upload_jobs.size,
   upload_jobs.project_id AS projectId, upload_jobs.mime_type AS mimeType,
   upload_jobs.error_code AS errorCode, upload_jobs.error_message AS errorMessage,
   materials.code AS materialCode
@@ -34,10 +34,10 @@ export function createUploadQueue(db, now, { concurrency, largeConcurrency, larg
   const timestamp = () => new Date(now()).toISOString();
   const insert = db.prepare(`
     INSERT INTO upload_jobs (id, batch_id, project_id, kind, filename, size, mime_type, uploaded_by,
-      status, queued_at, finished_at, expires_at, error_code, error_message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      status, queued_at, finished_at, expires_at, error_code, error_message, selection) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const getJob = db.prepare(`
-    SELECT ${jobColumns} FROM upload_jobs LEFT JOIN materials ON materials.id = upload_jobs.material_id
+    SELECT ${jobColumns}, upload_jobs.selection FROM upload_jobs LEFT JOIN materials ON materials.id = upload_jobs.material_id
     WHERE upload_jobs.id = ? AND upload_jobs.uploaded_by = ?
   `);
   const getJobs = db.prepare(`
@@ -106,14 +106,15 @@ export function createUploadQueue(db, now, { concurrency, largeConcurrency, larg
     }
   }
 
-  function enqueue(projectId, kind, files, userId) {
+  function enqueue(projectId, files, userId, selection) {
     const batchId = randomUUID();
+    const selectionJson = JSON.stringify(selection);
     const queuedAt = timestamp();
     transaction(db, () => {
       for (const { originalName, size, mimeType, error } of files) {
-        insert.run(randomUUID(), batchId, projectId, kind, originalName, size, mimeType, userId,
+        insert.run(randomUUID(), batchId, projectId, 'raw', originalName, size, mimeType, userId,
           error ? 'failed' : 'queued', queuedAt, error ? queuedAt : null,
-          error ? null : now() + queuedLifetime, error?.code ?? null, error?.message ?? null);
+          error ? null : now() + queuedLifetime, error?.code ?? null, error?.message ?? null, selectionJson);
       }
       advance();
     });

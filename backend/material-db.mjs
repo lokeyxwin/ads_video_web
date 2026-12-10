@@ -3,11 +3,6 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { readLegacyMaterials } from './legacy-materials.mjs';
 
-export const publicMaterialColumns = `
-  id, code, project_id AS projectId, kind, folder, title, original_name AS originalName,
-  size, mime_type AS mimeType, uploaded_by AS uploadedBy, uploaded_at AS uploadedAt
-`;
-
 export function transaction(db, task) {
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -30,12 +25,12 @@ export function materialInsert(db) {
   return (record) => insert.run(record);
 }
 
-export async function openMaterialsDb(dataDir) {
+export async function openMaterialsDb(dataDir, migrateCatalog) {
   const db = new DatabaseSync(join(dataDir, 'materials.sqlite'));
   try {
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     const version = db.prepare('PRAGMA user_version').get().user_version;
-    if (version > 2) throw new Error('素材数据库由更新的服务版本创建');
+    if (version > 3) throw new Error('素材数据库由更新的服务版本创建');
     if (version === 0) {
       const schema = await readFile(new URL('./migrations/001-materials.sql', import.meta.url), 'utf8');
       transaction(db, () => {
@@ -53,6 +48,15 @@ export async function openMaterialsDb(dataDir) {
           for (const [kind, number] of Object.entries(values)) count.run(projectId, kind, number);
         }
         db.exec('PRAGMA user_version = 2');
+      });
+    }
+    if (version < 3) {
+      const schema = await readFile(new URL('./migrations/002-projects-tags.sql', import.meta.url), 'utf8');
+      const seed = await migrateCatalog();
+      transaction(db, () => {
+        db.exec(schema);
+        seed(db);
+        db.exec('PRAGMA user_version = 3');
       });
     }
     return db;

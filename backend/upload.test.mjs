@@ -14,9 +14,10 @@ const ad = 'prj_4k9t2a';
 const cj = 'prj_7m3x8c';
 const origin = 'http://ads.test';
 const video = Buffer.from('00000018667479706d703432000000006d70343269736f6d', 'hex');
-const listPath = (project) => `/api/projects/${project}/raw-materials`;
-const uploadPath = (project, name) => `${listPath(project)}?filename=${encodeURIComponent(name)}`;
-const downloadPath = (id) => `/api/raw-materials/${id}/download`;
+const listPath = (project) => `/api/materials?projectId=${project}`;
+const projectMaterials = (project) => `/api/projects/${project}/materials`;
+const uploadPath = (project, name) => `${projectMaterials(project)}?filename=${encodeURIComponent(name)}`;
+const downloadPath = (id) => `/api/materials/${id}/download`;
 const serversByTest = new WeakMap();
 
 async function dataFolder(t) {
@@ -50,13 +51,13 @@ async function startApp(t, dataDir, uploadMaxBytes = 128, now = Date.now, upload
   const get = (path, authenticated = true) => fetch(base + path, {
     redirect: 'manual', headers: authenticated ? { Cookie: cookie } : {},
   });
-  const upload = (project = ad, name = '夏季 素材.mp4', body = video, headers = {}, category = 'raw-materials') => fetch(
-    base + uploadPath(project, name).replace('/raw-materials?', `/${category}?`), {
+  const upload = (project = ad, name = '夏季 素材.mp4', body = video, headers = {}) => fetch(
+    base + uploadPath(project, name), {
       method: 'POST', body,
       headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'video/mp4', ...headers },
     },
   );
-  const batch = (files) => fetch(`${base}${listPath(ad)}/upload-batches`, {
+  const batch = (files) => fetch(`${base}${projectMaterials(ad)}/upload-batches`, {
     method: 'POST', headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify({ files }),
   });
@@ -66,69 +67,44 @@ async function startApp(t, dataDir, uploadMaxBytes = 128, now = Date.now, upload
   return { base, close, cookie, get, upload, batch, putFile };
 }
 
-test('同一项目的三类素材独立上传、编号、查询和下载', async (t) => {
+test('同一项目的视频和图片共用流水号，并按媒体类型筛选', async (t) => {
   const dataDir = await dataFolder(t);
   const { get, upload } = await startApp(t, dataDir);
   const image = Buffer.from('89504e470d0a1a0a', 'hex');
-  const png = { 'Content-Type': 'image/png' };
-  const responses = await Promise.all([
-    upload(),
-    upload(ad, '成片.mp4', video, {}, 'cuts'),
-    upload(ad, '封面.png', image, png, 'covers'),
-  ]);
-  const [raw, cut, cover] = await Promise.all(responses.map(uploaded));
-  assert.deepEqual([raw.code, cut.code, cover.code], ['AD-0001', 'AD-P0001', 'AD-C0001']);
-  assert.deepEqual([raw.kind, cut.kind, cover.kind], ['raw', 'cut', 'cover']);
-  const rejected = await upload(ad, '视频封面.mp4', video, {}, 'covers');
-  assert.equal(rejected.status, 415);
-  assert.deepEqual(await rejected.json(), { code: 'FILE_TYPE_NOT_ALLOWED', message: '只支持 JPG、PNG、WEBP' });
-  const cover2 = await uploaded(upload(ad, '封面2.png', image, png, 'covers'));
-  assert.equal(cover2.code, 'AD-C0002');
-  for (const [category, items, body] of [
-    ['raw-materials', [raw], video], ['cuts', [cut], video], ['covers', [cover2, cover], image],
-  ]) {
-    const { materials } = await (await get(`/api/projects/${ad}/${category}`)).json();
-    assert.deepEqual(materials, items);
-    const rows = queryDb(dataDir, 'SELECT id FROM materials WHERE kind = ?', items[0].kind);
-    assert.deepEqual(rows.map(({ id }) => id).sort(), items.map(({ id }) => id).sort());
-    for (const item of items) {
-      const download = await get(`/api/${category}/${item.id}/download`);
-      assert.equal(download.status, 200);
-      assert.deepEqual(Buffer.from(await download.arrayBuffer()), body);
-    }
+  const videoItem = await uploaded(upload());
+  const photoItem = await uploaded(upload(ad, '图片.png', image, { 'Content-Type': 'image/png' }));
+  assert.deepEqual([videoItem.code, photoItem.code], ['AD-0001', 'AD-0002']);
+  for (const [item, payload] of [[videoItem, video], [photoItem, image]]) {
+    assert.deepEqual((await (await get(listPath(ad) + '&type=' + item.mediaType)).json()).materials, [item]);
+    assert.deepEqual(Buffer.from(await (await get(downloadPath(item.id))).arrayBuffer()), payload);
   }
-  assert.equal((await get(`/api/cuts/${raw.id}/download`)).status, 404);
-  assert.equal((await get(`/api/covers/${cover.id}/download`, false)).status, 401);
-  assert.deepEqual(queryDb(dataDir, 'SELECT kind, last_number FROM material_counters WHERE project_id = ? ORDER BY kind', ad),
-    [{ kind: 'cover', last_number: 2 }, { kind: 'cut', last_number: 1 }, { kind: 'raw', last_number: 1 }]);
+  assert.equal((await get('/api/cuts/' + videoItem.id + '/download')).status, 404);
+  assert.deepEqual(queryDb(dataDir, 'SELECT kind, last_number FROM material_counters WHERE project_id = ?', ad),
+    [{ kind: 'raw', last_number: 2 }]);
 });
 
-test('各分类按北京时间统计跨日、跨月和项目范围', async (t) => {
+test('视频与图片按北京时间统计跨日、跨月和项目范围', async (t) => {
   let time = Date.parse('2026-11-30T15:59:59.999Z');
   const { get, upload } = await startApp(t, await dataFolder(t), undefined, () => time);
-  const stats = (category, suffix = '', project = ad, authenticated = true) =>
-    get(`/api/projects/${project}/${category}/stats${suffix}`, authenticated);
   await uploaded(upload());
   time += 1;
   await uploaded(upload());
   time = Date.parse('2026-12-01T16:00:00Z');
   await uploaded(upload());
-  await uploaded(upload());
   await uploaded(upload(cj));
-  await uploaded(upload(ad, '成片.mp4', video, {}, 'cuts'));
-  assert.deepEqual(await (await stats('raw-materials')).json(), {
-    total: 4, month: '2026-12', days: [{ date: '2026-12-01', count: 1 }, { date: '2026-12-02', count: 2 }],
-  });
-  assert.deepEqual(await (await stats('raw-materials', '?month=2026-11')).json(), {
-    total: 4, month: '2026-11', days: [{ date: '2026-11-30', count: 1 }],
-  });
-  assert.deepEqual(await (await stats('cuts')).json(),
-    { total: 1, month: '2026-12', days: [{ date: '2026-12-02', count: 1 }] });
-  assert.deepEqual(await (await stats('covers')).json(), { total: 0, month: '2026-12', days: [] });
-  assert.equal((await stats('raw-materials', '?month=2026-13')).status, 400);
-  assert.equal((await stats('cuts', '?month=2026-12&month=2026-11')).status, 400);
-  assert.equal((await stats('cuts', '', ad, false)).status, 401);
-  assert.equal((await stats('covers', '', 'missing')).status, 404);
+  await uploaded(upload(ad, '图片.png', Buffer.from('89504e47', 'hex'), { 'Content-Type': 'image/png' }));
+  const current = await (await get('/api/stats')).json();
+  assert.equal(current.month, '2026-12');
+  assert.deepEqual(current.projects.find(({ projectId }) => projectId === ad), { projectId: ad, total: 4, video: 3, image: 1 });
+  assert.deepEqual(current.days.filter(({ projectId }) => projectId === ad), [
+    { date: '2026-12-01', projectId: ad, video: 1, image: 0 },
+    { date: '2026-12-02', projectId: ad, video: 1, image: 1 },
+  ]);
+  assert.deepEqual((await (await get('/api/stats?month=2026-11')).json()).days,
+    [{ date: '2026-11-30', projectId: ad, video: 1, image: 0 }]);
+  assert.equal((await get('/api/stats?month=2026-13')).status, 400);
+  assert.equal((await get('/api/stats?month=2026-12&month=2026-11')).status, 400);
+  assert.equal((await get('/api/stats', false)).status, 401);
 });
 
 async function uploaded(response) {
@@ -180,7 +156,8 @@ test('项目通用上传、登记和下载，下载内容与原文件一致', as
   assert.deepEqual([first.code, second.code, otherProject.code], ['AD-0001', 'AD-0002', 'CJ-0001']);
   assert.equal(first.title, '夏季 素材');
   assert.equal(first.originalName, '夏季 素材.mp4');
-  assert.equal(first.kind, 'raw');
+  assert.equal(first.mediaType, 'video');
+  assert.equal(first.kind, undefined);
   assert.equal(first.folder, '默认目录');
   assert.equal(first.uploadedBy, 'team');
   assert.equal(first.size, video.length);
@@ -211,13 +188,15 @@ test('并发编号连续，重启后可查询下载，项目改名不影响归�
     uploaded(original.upload(ad, `素材-${index}.mp4`))));
   assert.deepEqual(records.map(({ code }) => code).sort(),
     ['AD-0001', 'AD-0002', 'AD-0003', 'AD-0004', 'AD-0005', 'AD-0006']);
+  const renamed = await fetch(original.base + '/api/projects/' + ad, {
+    method: 'PATCH', headers: { Cookie: original.cookie, Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: '改名后的广告项目' }),
+  });
+  assert.equal(renamed.status, 200);
+  await renamed.json();
   await original.close();
-  const projectFile = join(dataDir, 'projects.json');
-  const projects = JSON.parse(await readFile(projectFile, 'utf8'));
-  projects[0].name = '改名后的广告项目';
-  await writeFile(projectFile, JSON.stringify(projects));
   const restarted = await startApp(t, dataDir);
-  assert.equal((await (await restarted.get('/api/projects')).json()).projects[0].name, projects[0].name);
+  assert.equal((await (await restarted.get('/api/projects')).json()).projects[0].name, '改名后的广告项目');
   const result = await (await restarted.get(listPath(ad))).json();
   assert.deepEqual(result.materials.map(({ code }) => code).sort(), records.map(({ code }) => code).sort());
   assert.deepEqual(Buffer.from(await (await restarted.get(downloadPath(records[0].id))).arrayBuffer()), video);
@@ -226,8 +205,9 @@ test('并发编号连续，重启后可查询下载，项目改名不影响归�
 
 test('校验登录、来源、项目、文件名、类型和大小', async (t) => {
   const { base, cookie, get, upload } = await startApp(t, await dataFolder(t));
-  assert.equal((await get('/upload', false)).headers.get('location'), '/login');
-  assert.equal((await get('/upload')).status, 200);
+  assert.equal((await get('/pool', false)).headers.get('location'), '/login');
+  assert.equal((await get('/upload')).headers.get('location'), '/pool');
+  assert.equal((await get('/pool')).status, 200);
   for (const path of ['/api/projects', listPath(ad), downloadPath('mat_不存在')]) {
     assert.equal((await get(path, false)).status, 401);
   }
@@ -335,14 +315,15 @@ test('SQLite 导入已有素材、保留编号且重启不会重复导入', asyn
   await writeFile(join(dataDir, 'counters.json'), JSON.stringify({ [ad]: 7 }));
   const updated = await startApp(t, dataDir);
   const { materials } = await (await updated.get(listPath(ad))).json();
-  const { storagePath, ...publicRecord } = record;
-  assert.deepEqual(materials, [publicRecord]);
+  const { storagePath, kind, ...publicRecord } = record;
+  assert.deepEqual(materials.map(({ tags, linkCount, mediaType, thumbnailUrl, ...item }) => item), [publicRecord]);
+  assert.deepEqual(materials[0].tags.map(({ name }) => name), ['素材']);
   assert.deepEqual(Buffer.from(await (await updated.get(downloadPath(record.id))).arrayBuffer()), video);
   assert.equal((await uploaded(updated.upload())).code, 'AD-0008');
-  assert.equal((await uploaded(updated.upload(ad, '成片.mp4', video, {}, 'cuts'))).code, 'AD-P0001');
+  assert.equal((await uploaded(updated.upload(ad, '成片.mp4', video))).code, 'AD-0009');
   await updated.close();
   const restarted = await startApp(t, dataDir);
-  assert.equal((await (await restarted.get(listPath(ad))).json()).materials.length, 2);
+  assert.equal((await (await restarted.get(listPath(ad))).json()).materials.length, 3);
   assert.equal(await readFile(legacyFile, 'utf8'), source);
 });
 
